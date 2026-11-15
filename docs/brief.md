@@ -1,0 +1,75 @@
+# What Haunts This House (working name)
+
+Brief written Nov 14, 2026 by Claude Code with the entrant, before any Kiro work on this repo. The write-up discloses it. Kiro turns it into steering, specs, code, tests and hooks.
+
+## One line
+
+Type any US address and meet what haunts it. Every flood zone, natural hazard and past disaster on federal record for that place appears as a ghost in a drawn house, each with its source. The app then writes the questions to put to the seller or landlord before you sign.
+
+## Category
+
+Costume Contest: a haunting interface where the spooky design serves the function. Here the ghosts are the data. Each one is a real federal record, and the house is empty when the records are quiet.
+
+## Who it is for
+
+Someone about to buy or rent a home. The judge is the first user: they type their own address and get an answer in under ten seconds.
+
+## The loop
+
+1. **Address in.** One text field. A US street address.
+2. **Place.** The Census geocoder returns coordinates, state, county and census tract.
+3. **Records.** Three federal sources are read for that place (table below).
+4. **Ghosts.** One ghost per hazard rated "Relatively High" or "Very High" for the tract. One for the flood zone when the point is in a special flood hazard area. One for the county's disaster history. Each ghost has a name, one line written by the model from its record, the record itself, and a link to the source. Hazards rated low, or "Not Applicable", are shown as quiet rooms, so the visitor sees what was checked.
+5. **The deed.** A letter to the seller or landlord, built from the ghosts that appeared: written questions about past flood damage, insurance claims and repairs, plus the documents to request. When the point is in a special flood hazard area, the page says plainly that a federally backed mortgage there requires flood insurance. The letter can be copied or printed.
+
+## Data (each source answered without a key on Nov 14, 2026)
+
+| Source | What we take | Endpoint |
+|---|---|---|
+| Census geocoder | Coordinates, state, county and tract for an address | https://geocoding.geo.census.gov/geocoder/geographies/onelineaddress (with `layers=Census Tracts`) |
+| FEMA National Flood Hazard Layer | Flood zone at the point (`FLD_ZONE`, `ZONE_SUBTY`, `SFHA_TF`) | https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query |
+| FEMA National Risk Index, census tracts | Rating for 18 hazards (fields ending `_RISKR`), overall `RISK_RATNG`, version `NRI_VER` ("December 2025" on Nov 14) | https://services.arcgis.com/XG15cJAlne2vxtgt/arcgis/rest/services/National_Risk_Index_Census_Tracts/FeatureServer/0/query |
+| OpenFEMA disaster declarations | Every federal disaster declared for the county, with type and date | https://www.fema.gov/api/open/v2/DisasterDeclarationsSummaries |
+
+Test address used: 1300 Perdido St, New Orleans, LA 70112. It resolved to tract 22071013400, overall rating "Very High", with hurricane "Very High" and inland flooding, hail, lightning and cold wave "Relatively High".
+
+**Not confirmed yet.** Check these before building on them:
+- NFIP flood insurance claims by ZIP code (my request returned 404; the dataset exists, but the URL was probably wrong).
+- EPA Superfund sites near a point (the table name I tried was wrong).
+- Which states require sellers to disclose flood history (the NRDC scorecard is the likely source).
+- Free rivals that give address-level climate risk, such as First Street's Risk Factor (from memory, unchecked). The answer decides what we claim is new.
+
+## Honesty rules (these become steering)
+
+- The risk index describes the census tract, not the building. Ghost copy says "this tract" or "this county", never "your house", except for the flood zone, which is read at the point.
+- Every number and date in model-written text must appear in the records returned for that address. This is property-tested, and text that fails is replaced by a plain template line.
+- The app never says a home is safe. A quiet house reads "no high ratings on these records", with the list of what was checked.
+- No accounts. Addresses are not stored beyond a short response cache. No personal data in logs.
+- Every ghost links to its source record.
+
+## Headline number (one real run)
+
+Using the full tract table of the risk index (December 2025 version), compute the share of US census tracts with at least one hazard rated "Relatively High" or "Very High". Compute it once, store the query and the result, and cite the dataset version. Do not guess the value before it is computed.
+
+## Design
+
+Costume-grade, mobile first. The house is drawn in code. Each ghost's form comes from its hazard: the flood ghost rises from the floorboards, the wildfire ghost is smoke at the eaves, the hurricane ghost pulls at the shutters. Motion explains the hazard and stops when reduced motion is requested. Type and copy are calm and plain. The spookiness is in the drawing, not the wording of the facts.
+
+## Scope: about three days of Kiro work
+
+| Spec | Feature |
+|---|---|
+| 01-address-to-records | Address to place to the three record sets, with source links, timeouts, a 24-hour cache, and a clear message for each failure |
+| 02-ghost-house | The drawn house, ghosts and quiet rooms, the source panel for each ghost, mobile and reduced-motion versions |
+| 03-the-letter | The seller or landlord letter, built from the ghosts, with the number-and-date check on model text |
+| 04-headline-and-deploy | The headline number, a live URL, a README a judge can follow |
+
+Out of scope: accounts, saved searches, map tiles, paid data, anything claimed about a specific building beyond its flood zone, and any country other than the US.
+
+## Stack (Kiro proposes the final design)
+
+TypeScript. Next.js with server route handlers that call the federal APIs, since browsers cannot call most of them directly. Hosted on AWS Amplify. One model on Amazon Bedrock for the ghost lines and the letter; prefer the smallest Claude model that writes well, and look up the current Bedrock model id instead of guessing it. Vitest and fast-check for tests. Apache-2.0 licence.
+
+## Not the same project as Unghost
+
+The rules allow several entries only if each is "unique and substantially different" (Rules.md, Multiple Submissions). This repo shares no code, data, user or stack with Unghost: Unghost is Python over insurer and NPI records, while this is TypeScript over hazard records, for home buyers and renters.
