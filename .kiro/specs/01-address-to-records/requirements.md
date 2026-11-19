@@ -4,29 +4,34 @@
 
 | Rev | Date | Author | Change |
 |---|---|---|---|
-| 0.1 | 2026-11-18 | Kiro | First draft. Built from docs/brief.md (spec 01 row), the step 1 answers (water system as source 6, radon zones, NFIP claims by ZIP, fixtures with 16 EXAMPLE AVE), .kiro/steering and docs/sources/verified.md. Not yet reviewed. |
+| 0.1 | 2026-11-18 | Kiro | First draft. Built from docs/brief.md (spec 01 row), the step 1 answers (water system as source 6, radon zones, NFIP claims by ZIP, fixtures with 16 EXAMPLE AVE), .kiro/steering and docs/sources/verified.md. |
+| 0.2 | 2026-11-18 | Kiro | Applies the answers to the 0.1 open questions. NFIP claims: the house comes first, the claims are marked "pending" and fetched later from our own route with ZIP5 in a POST body (01:10.8 to 01:10.11, 01:11.5). Copper and plastic: non-lead, with the recorded word shown (01:7.7). Radon: zone 1 only; zones 2 and 3 still advise testing (01:9.3). Disaster history: a quiet room and a letter fact, never a finding (requirement 5, P01.11). Cache: in memory, capped at 500 entries, oldest out first (01:12.8, P01.17). New requirement 17, the rate limit, with P01.25. Water system wording moved to H9 (01:8.5). ZIP5 dropped from logs (01:16.2, P01.22). Approval pending. |
 
 ## Introduction
 
-Spec 01 turns one typed US address into a record bundle: the place, the records from each public source, a classification of each record as a finding (a future ghost), a quiet room or a failure, a plain template line for each, and a source link for each. Spec 02 draws the bundle. Spec 03 writes the letter and the model text, and runs the number-and-date check on model text.
+Spec 01 turns one typed US address into a record bundle: the place, the records from each public source, a classification of each record as a finding (a future ghost), a quiet room, a letter fact or a failure, a plain template line for each, and a source link for each. Spec 02 draws the bundle. Spec 03 writes the letter and the model text, and runs the number-and-date check on model text.
 
 Spec 01 calls no model. Every line it produces is a template line.
 
 In scope:
 
-- the server route that takes the address and returns the bundle;
-- the eight sources in .kiro/steering/data.md, with timeouts, at most one retry, and the 24-hour cache;
+- the records route that takes the address and returns the bundle, and the claims route that returns the NFIP letter facts later;
+- the eight sources in .kiro/steering/data.md, with timeouts, at most one retry, and the 24-hour in-memory cache;
 - the New York lead service line inventory: address-level and street-level matching, and the `sl_category` normalizer;
 - a plain message for each failure;
-- honesty rules H1 to H8 as they apply to records and template lines.
+- a per-client rate limit on the records route;
+- honesty rules H1 to H9 as they apply to records and template lines.
 
-Out of scope: the drawing (spec 02), model text and the letter (spec 03), the headline number and deployment (spec 04), Superfund sites, inventories other than New York State, and anything in the product's out-of-scope list.
+Out of scope: the drawing (spec 02), model text and the letter (spec 03), the headline number and deployment (spec 04), Superfund sites, inventories other than New York State, a shared or persistent cache, streaming responses, and anything in the product's out-of-scope list.
 
 ## Glossary
 
 | Term | Meaning |
 |---|---|
-| The records service | The server route handler and the code behind it that this spec specifies. |
+| The records service | The records route, the claims route and the code behind them that this spec specifies. |
+| Records route | Our own server route that takes an address and returns the record bundle. |
+| Claims route | Our own server route that takes ZIP5 in a POST body and returns the NFIP letter facts. |
+| App | Our own front end. It calls only the records route and the claims route. |
 | Visitor | The person who types the address. |
 | Address | The text the visitor types. |
 | Matched address | `matchedAddress` from the Census geocoder, for example "1300 PERDIDO ST, NEW ORLEANS, LA, 70112". |
@@ -36,13 +41,14 @@ Out of scope: the drawing (spec 02), model text and the letter (spec 03), the he
 | Tract | The 11-digit census tract `GEOID`. |
 | County FIPS | `STATE` followed by `COUNTY`, five digits, for example "22071". |
 | Record source | One of sources 2 to 8 in data.md. The geocoder (source 1) is not a record source. |
-| Source result | For one record source: exactly one of "answered" (with its records) or "failed" (with a failure kind and message). |
+| Source result | For one record source: exactly one of "answered" (with its records), "failed" (with a failure kind and message) or, for source 8 only, "pending". |
 | Failure kind | "timeout", "error" (HTTP error, network error, an ArcGIS `error` body, or a body that does not have the expected shape) or "skipped" (the source was not called, with the reason). |
+| Pending | Source 8 has started and has not finished within its 10 second budget at the moment the record bundle is returned. |
 | No data | The source answered, but holds nothing for this place, for example no flood zone at the point. No data is an answer, not a failure. |
 | Record bundle | The full response for one address: place, every source result, findings, quiet rooms, letter facts and messages. |
-| Finding | A record that becomes a ghost in spec 02. The finding kinds are: service line, hazard, flood zone, disaster history and radon. |
+| Finding | A record that becomes a ghost in spec 02. The finding kinds are: service line, hazard, flood zone and radon. |
 | Quiet room | A record that was checked and did not make a finding. It is shown so the visitor sees what was checked. |
-| Letter facts | Records that spec 03 uses in the letter or the water system request, and that do not make a ghost: the likely water system and the NFIP claims. |
+| Letter facts | Records that spec 03 uses in the letter or the water system request: the disaster history, the likely water system and the NFIP claims. |
 | Template line | A plain sentence the records service builds from a record without the model. Spec 03 also uses it in place of model text that fails the number-and-date check. |
 | Normalized category | The `sl_category` value after the normalizer: "lead", "galvanized requiring replacement", "unknown", "non-lead" or "no service". |
 | Letter-folded | A string lowercased with every character that is not a letter a to z removed. For example "Non -Lead" folds to "nonlead". |
@@ -53,10 +59,12 @@ Out of scope: the drawing (spec 02), model text and the letter (spec 03), the he
 | Likely water system | A community water system whose EPA service area boundary contains the point. |
 | Radon zone | `RadonZone` for the county: 1, 2 or 3. Zone 1 has the highest predicted indoor radon levels. |
 | Source link | An https URL to the public record or dataset that a finding, quiet room or letter fact came from. |
-| Budget | The time allowed: 5 seconds for the geocoder, 5 seconds for each record source, 9 seconds for the whole address, and 10 seconds for the NFIP claims (source 8). |
-| Cache entry | A stored source response, keyed by a SHA-256 hash, kept for at most 24 hours. |
+| Budget | The time allowed: 5 seconds for the geocoder, 5 seconds for each of sources 2 to 7, 9 seconds for the records route as a whole, and 10 seconds for source 8 from the moment it starts. |
+| Cache entry | A stored source response, keyed by a SHA-256 hash, kept in server memory for at most 24 hours. |
+| Client key | A SHA-256 hash of the client IP and a random salt made at process start. |
+| Rate window | One minute, starting at a client key's first lookup in that window. |
 
-Criterion ids are `01:<req>.<n>`. Correctness property ids are `P01.<n>`. Honesty rule ids H1 to H8 refer to .kiro/steering/honesty.md.
+Criterion ids are `01:<req>.<n>`. Correctness property ids are `P01.<n>`. Honesty rule ids H1 to H9 refer to .kiro/steering/honesty.md.
 
 ## Requirements
 
@@ -64,11 +72,12 @@ Criterion ids are `01:<req>.<n>`. Correctness property ids are `P01.<n>`. Honest
 
 User story: as a visitor, I want to type one US address in one field, so that I get its records without an account.
 
-1. WHEN the records service receives a request with an address, THE records service SHALL trim it, collapse runs of white space to one space, and remove control characters before using it.
-2. IF the address is empty after step 1, or longer than 200 characters, THEN THE records service SHALL return the message "Please type a US street address, for example 1300 Perdido St, New Orleans, LA 70112." and call no source.
+1. WHEN the records route receives a request with an address, THE records service SHALL trim it, collapse runs of white space to one space, and remove control characters before using it.
+2. IF the address is empty after 01:1.1, or longer than 200 characters, THEN THE records service SHALL return the message "Please type a US street address, for example 1300 Perdido St, New Orleans, LA 70112." and call no source.
 3. IF the request is not a JSON object with one string field `address`, or its body is larger than 2 KB, THEN THE records service SHALL reject it with HTTP status 400 and call no source.
 4. THE records service SHALL need no account, key, cookie or login from the visitor.
-5. THE records service SHALL make every call to a source from the server. The browser SHALL call only the records service.
+5. THE records service SHALL make every call to a source from the server. The App SHALL call only the records route and the claims route.
+6. THE records route and the claims route SHALL accept the address and ZIP5 only in a POST body, never in a URL or a query string.
 
 ### Requirement 2. Place from the Census geocoder
 
@@ -77,9 +86,9 @@ User story: as a visitor, I want the app to find my address and its census tract
 1. WHEN an address passes requirement 1, THE records service SHALL call the Census geocoder with the parameters in data.md, source 1.
 2. WHEN the geocoder returns at least one match, THE records service SHALL take, from the first match, the matched address, the point, the tract, `STATE`, `COUNTY` and `TRACT`, and SHALL derive the house part, ZIP5 and county FIPS.
 3. WHEN the geocoder returns a match, THE record bundle SHALL include the matched address, so the visitor can see which address was read.
-4. IF the geocoder returns no match, THEN THE records service SHALL return the message for "geocoder, no match" in requirement 13 and call no record source.
+4. IF the geocoder returns no match, THEN THE records service SHALL return the message for "geocoder, no data" in requirement 13 and call no record source.
 5. IF the geocoder times out or fails, THEN THE records service SHALL return the matching geocoder message in requirement 13 and call no record source.
-6. IF the matched address has no ZIP5, THEN THE records service SHALL mark the New York inventory and the NFIP claims as skipped, with the reason "no ZIP code in the matched address", and still call the other record sources.
+6. IF the matched address has no ZIP5, THEN THE records service SHALL mark the New York inventory and the NFIP claims as skipped, with the message in 01:13.3, and still call the other record sources.
 7. THE records service SHALL NOT guess a place. It SHALL NOT use a partial match, a ZIP centroid or a city centroid in place of a geocoder match.
 
 ### Requirement 3. Flood zone at the point (source 2)
@@ -104,27 +113,29 @@ User story: as a visitor, I want to see which natural hazards are rated high for
 3. WHEN a hazard's rating is "Very High" or "Relatively High", THE records service SHALL make one hazard finding for it.
 4. WHEN a hazard's rating is any other value, including "Not Applicable", "No Rating", "Insufficient Data", blank or a value not seen before, THE records service SHALL make a hazard quiet room that shows the rating as recorded.
 5. THE records service SHALL account for each of the 18 hazards exactly once, as a finding or a quiet room.
-6. THE hazard template lines SHALL say "this tract" or "this census tract", and SHALL NOT contain the banned building phrases in H1.
+6. THE hazard template lines SHALL say "this tract" or "this census tract", and SHALL NOT contain the building phrases banned in H1.
 7. IF no feature is returned for the tract, THEN THE records service SHALL return the "no data" message for the risk index and make no hazard finding.
 8. IF the response body holds an `error` object, THEN THE records service SHALL treat the source as failed with kind "error".
 
 ### Requirement 5. Disaster history for the county (source 4)
 
-User story: as a visitor, I want to know how many federal disasters were declared for this county and of what kinds, so that I can ask the seller about them.
+User story: as a visitor, I want to know how many federal disasters were declared for this county and which was the most recent, so that I can ask the seller about them.
 
 1. WHEN the place is known, THE records service SHALL query OpenFEMA Disaster Declarations Summaries for the county with the parameters in data.md, source 4, and page with `$skip` until every row in `metadata.count` is read or the budget ends.
 2. THE records service SHALL count distinct `disasterNumber` values, not rows.
-3. WHEN at least one declaration is found, THE records service SHALL make one disaster history finding with: the distinct count, the count by `incidentType`, the most recent `declarationDate`, and the full list of distinct disasters with their number, type, title and declaration date.
-4. WHEN no declaration is found, THE records service SHALL make a disaster history quiet room with the "no data" line from requirement 13.
-5. IF the budget ends before every row is read, THEN THE records service SHALL mark the finding as partial and SHALL word the count as "at least <n>".
-6. THE disaster history template line SHALL say "this county", or "this parish" or "this borough" when the county name ends with that word (H1).
+3. THE records service SHALL NOT make a finding from the disaster history, whatever the count. (There is no sourced threshold, and nearly every county has a declaration.)
+4. WHEN at least one declaration is found, THE records service SHALL make one disaster history quiet room showing the distinct count, and the `declarationDate` and `declarationTitle` of the most recent declaration.
+5. WHEN at least one declaration is found, THE records service SHALL make one disaster history letter fact with the distinct count, the count by `incidentType`, and the full list of distinct disasters with their number, type, title and declaration date.
+6. WHEN no declaration is found, THE records service SHALL make a disaster history quiet room with the "no data" line from requirement 13, and no letter fact.
+7. IF the budget ends before every row is read, THEN THE records service SHALL mark the quiet room and the letter fact as partial, and SHALL word the count as "at least <n>".
+8. THE disaster history template lines SHALL say "this county", or "this parish" or "this borough" when the county name ends with that word (H1).
 
 ### Requirement 6. New York lead service line inventory (source 5)
 
 User story: as a New York visitor, I want to know what the water system recorded for the service line at this address, so that I know whether to ask for a replacement and a water test.
 
 1. WHEN the geocoder's `STATE` is "36" and ZIP5 is known, THE records service SHALL query the New York inventory for rows in ZIP5 that can be an address-level or a street-level match.
-2. WHEN the geocoder's `STATE` is not "36", THE records service SHALL mark the inventory as skipped, with the message for "inventory, outside New York" in requirement 13.
+2. WHEN the geocoder's `STATE` is not "36", THE records service SHALL mark the inventory as skipped, with the message in 01:13.2.
 3. THE records service SHALL put every value taken from the address into a SoQL query only as a single-quoted string literal, with each single quote doubled.
 4. THE records service SHALL keep only rows that are an address-level or a street-level match, and SHALL drop every other row before caching or returning the result.
 5. WHEN at least one address-level match exists, THE records service SHALL use only the address-level matches and SHALL ignore street-level matches.
@@ -153,12 +164,13 @@ User story: as the builder, I want every `sl_category` spelling mapped to one of
    | gslrr, grr, galvanizedrequiringreplacement | galvanized requiring replacement | "GSLRR" |
    | unknown, unknownsl, unknownleadstatusunknown | unknown | "Unknown", "unknown", "UNKNOWN-SL", "unknown SL", "Unknown - Lead Status Unknown", "un?known" |
    | nonlead | non-lead | "Non-Lead", "non lead", "Non-lead", "non-Lead", "Non lead", "non-lead", "Non -Lead" |
-   | copper, plastic | non-lead | "copper", "Copper", "plastic" (see open question 2) |
+   | copper, plastic | non-lead | "copper", "Copper", "plastic" |
    | noservice, noserv, ns | no service | "no service", "no serv.", "no.serv.", "n.s." |
 
 4. THE normalizer SHALL map a missing value, a blank value, a spreadsheet error such as "Err:508" or "#REF!", and every value not in the table to unknown.
 5. THE normalizer SHALL map all 27 values observed on Nov 18, 2026 as the table says. The test SHALL list each observed spelling verbatim.
 6. THE record SHALL keep `sl_category` exactly as recorded beside the normalized category.
+7. WHEN the letter-folded value is "copper" or "plastic", THE template line SHALL give the recorded `sl_category` word for word, for example "recorded as copper", so the visitor sees what the system named.
 
 ### Requirement 8. Water system that likely serves the address (source 6)
 
@@ -168,7 +180,7 @@ User story: as a visitor with a lead or unknown service line, I want the name of
 2. WHEN one feature is returned, THE records service SHALL make a likely water system letter fact with `PWSID`, `PWS_Name`, `Symbology_Field`, `Data_Provider_Type`, `Population_Served_Count` and `Detailed_Facility_Report`.
 3. WHEN more than one feature is returned, THE records service SHALL list every system and SHALL NOT pick one.
 4. WHEN no feature is returned, THE records service SHALL record "no water system found" with the "no data" line from requirement 13.
-5. EVERY template line about the water system SHALL say "the water system that likely serves this address", or "the water systems that likely serve this address" when there is more than one, and SHALL NOT say a system does serve it.
+5. EVERY template line about the water system SHALL follow H9.
 6. WHEN `Symbology_Field` is "Modeled", THE record SHALL say the boundary was modeled by EPA.
 7. IF no likely water system is known, because none was found or the source failed, and a service line finding exists, THEN THE letter facts SHALL give the inventory row's `locality` and the line "The inventory does not name the water system."
 
@@ -178,13 +190,13 @@ User story: as a visitor, I want to know the county's EPA radon zone, so that I 
 
 1. WHEN the place is known, THE records service SHALL query the EPA radon zone layer by county FIPS with the parameters in data.md, source 7.
 2. WHEN `RadonZone` is 1, THE records service SHALL make one radon finding.
-3. WHEN `RadonZone` is 2 or 3, THE records service SHALL make a radon quiet room that shows the zone.
+3. WHEN `RadonZone` is 2 or 3, THE records service SHALL make a radon quiet room that shows the zone. Its line SHALL still say EPA advises testing every home for radon.
 4. IF no feature is returned, or `RadonZone` is not 1, 2 or 3, THEN THE records service SHALL make a radon quiet room with the "no data" line for the radon map.
-5. THE radon template line SHALL say "this county" (or "this parish" or "this borough", as in 01:5.6), SHALL say the zone is EPA's prediction for the county, and SHALL say EPA advises testing every home for radon (H1).
+5. EVERY radon template line SHALL say "this county" (or "this parish" or "this borough", as in 01:5.8), SHALL say the zone is EPA's prediction for the county, and SHALL say EPA advises testing every home for radon (H1).
 
 ### Requirement 10. NFIP flood insurance claims by ZIP code (source 8)
 
-User story: as a visitor, I want to know how many flood insurance claims were paid or filed in this ZIP code and in which years, so that the letter can ask the seller about flood history.
+User story: as a visitor, I want to know how many flood insurance claims were made in this ZIP code and in which years, so that the letter can ask the seller about flood history, without waiting for it before the house appears.
 
 1. WHEN ZIP5 is known, THE records service SHALL query OpenFEMA NFIP Redacted Claims v3 with the parameters in data.md, source 8, paging with `$skip` until a page holds fewer than 1000 rows or the source's budget ends.
 2. THE records service SHALL take only `metadata.count` and `yearOfLoss`. It SHALL NOT request, keep or return any other claim field.
@@ -193,16 +205,20 @@ User story: as a visitor, I want to know how many flood insurance claims were pa
 5. WHEN the count is 0, THE letter facts SHALL hold the "no data" line for NFIP claims.
 6. THE NFIP template line SHALL say "in this ZIP code" and SHALL NOT refer to any one building (H1).
 7. THE NFIP claims SHALL make no finding and no quiet room. They are letter facts only.
+8. THE records route SHALL start source 8 at the same time as sources 2 to 7, and SHALL cache its result under the ZIP5 key in 01:12.2 when it finishes, whether or not the record bundle has already been returned.
+9. WHEN the records route returns the record bundle before source 8 has finished, THE record bundle SHALL mark the NFIP letter facts "pending".
+10. WHEN the claims route receives ZIP5 in a POST body, THE records service SHALL return the NFIP letter facts from the cache if an entry exists; otherwise wait for a source 8 call already running for that ZIP5, up to the rest of its 10 second budget; otherwise start source 8 for that ZIP5 with a new 10 second budget.
+11. IF the claims route receives a body that is not a JSON object with one string field `zip5` of exactly five digits, THEN THE records service SHALL reject it with HTTP status 400 and call no source.
 
 ### Requirement 11. Order, timeouts and retries
 
 User story: as the judge, I want an answer in under ten seconds, so that the first visit works.
 
-1. THE records service SHALL call the geocoder first, and SHALL call record sources 2 to 8 in parallel once the place is known.
+1. THE records service SHALL call the geocoder first, and SHALL start record sources 2 to 8 in parallel once the place is known.
 2. THE records service SHALL stop waiting for the geocoder after 5 seconds.
 3. THE records service SHALL stop waiting for each of sources 2 to 7 after 5 seconds, or when 9 seconds have passed since the request arrived, whichever comes first.
-4. THE records service SHALL stop waiting for source 8 after 10 seconds from the request's arrival.
-5. WHEN source 8 has not finished but sources 2 to 7 have, THE records service SHALL return the record bundle without waiting for source 8, and SHALL deliver the NFIP letter facts separately once source 8 finishes or times out. (How the second part is delivered is a design decision.)
+4. THE records service SHALL stop a source 8 call 10 seconds after it started, and SHALL record it as a timeout.
+5. WHEN sources 2 to 7 all have a result, THE records route SHALL return the record bundle without waiting for source 8 (01:10.9).
 6. WHEN a source call fails with a network error or HTTP status 5xx, and at least 1.5 seconds remain in that source's budget, THE records service SHALL retry it once. It SHALL NOT retry any call more than once.
 7. THE records service SHALL send a descriptive `User-Agent` header with the app name on every call.
 8. WHEN one record source fails, THE records service SHALL still return every other source result.
@@ -214,11 +230,12 @@ User story: as the builder, I want repeat lookups to be fast and light on the pu
 
 1. THE records service SHALL cache each answered source response for at most 24 hours from the time it was fetched.
 2. THE records service SHALL key each cache entry by a SHA-256 hash of the source name and the value the call depends on: the normalized address for the geocoder; the point for sources 2 and 6; the tract for source 3; the county FIPS for sources 4 and 7; the house part and ZIP5 for source 5; and ZIP5 for source 8.
-3. THE records service SHALL NOT store an address, a house part, a matched address or a point in plain text in any cache key or file name.
+3. THE records service SHALL NOT store an address, a house part, a matched address, ZIP5 or a point in plain text in any cache key or file name.
 4. THE records service SHALL NOT cache a failed source result.
 5. WHEN a cache entry is 24 hours old or older, THE records service SHALL NOT serve it, and SHALL delete it no later than the next cache access.
 6. THE record bundle SHALL show, for each source result, the time the record was fetched from the source.
-7. THE records service SHALL keep the cache in server memory and SHALL NOT write it to disk.
+7. THE records service SHALL keep the cache in server memory and SHALL NOT write it to disk or to a shared or cloud store.
+8. THE cache SHALL hold at most 500 entries. WHEN an entry is added to a full cache, THE records service SHALL first remove the oldest entry by fetch time.
 
 ### Requirement 13. A plain message for each failure
 
@@ -239,10 +256,11 @@ User story: as a visitor, I want to know which source did not answer and what st
 
 2. THE skipped message for the inventory outside New York SHALL be "This app reads a lead service line inventory only for New York State addresses."
 3. THE skipped message for a missing ZIP5 SHALL be "The matched address has no ZIP code, so this record was not read."
-4. WHEN a record source fails and at least one other record source answered, THE records service SHALL add "The other records are below." after the failure message.
-5. WHEN the county name ends with "Parish" or "Borough", THE messages that say "this county" SHALL say "this parish" or "this borough" instead.
-6. EVERY message SHALL follow copy.md: no emoji, no em or en dash, no exclamation mark, and none of the words banned in H4.
-7. THE records service SHALL NOT show a stack trace, an HTTP body or a source's own error text to the visitor.
+4. THE pending line for the NFIP letter facts SHALL be "The FEMA flood insurance claims for this ZIP code are still loading."
+5. WHEN a record source fails and at least one other record source answered, THE records service SHALL add "The other records are below." after the failure message.
+6. WHEN the county name ends with "Parish" or "Borough", THE messages that say "this county" SHALL say "this parish" or "this borough" instead.
+7. EVERY message SHALL follow copy.md: no emoji, no em or en dash, no exclamation mark, and none of the words banned in H4.
+8. THE records service SHALL NOT show a stack trace, an HTTP body or a source's own error text to the visitor.
 
 ### Requirement 14. Source links and versions (H6)
 
@@ -251,7 +269,7 @@ User story: as a visitor, I want every record to link to its source, so that I c
 1. EVERY finding, quiet room and letter fact SHALL carry a non-empty https source link.
 2. THE source link SHALL point to the record itself where the source allows it (for ArcGIS and Socrata sources, the exact query URL with `f=json` or the `.json` resource), and otherwise to the dataset's public page.
 3. EVERY finding, quiet room and letter fact SHALL carry the dataset version or update date where the source gives one: `NRI_VER` for the risk index, the inventory's update date for source 5, and the ECHO `Detailed_Facility_Report` link for source 6.
-4. THE record bundle SHALL include a list of every source checked, with its result: answered, no data, failed or skipped (H4).
+4. THE record bundle SHALL include a list of every source checked, with its result: answered, no data, failed, skipped or pending (H4).
 
 ### Requirement 15. Template lines and honesty
 
@@ -260,7 +278,7 @@ User story: as a visitor, I want every line to say only what the record says, at
 1. THE records service SHALL build one template line for each finding, quiet room and letter fact, without the model.
 2. EVERY number and every date in a template line SHALL appear in the record it was built from, after the normalization in H5 (thousands separators removed, dates reduced to ISO form).
 3. NO template line or message SHALL contain "safe", "safely", "safety", "risk-free" or "no risk", in any letter case (H4).
-4. NO template line built from the risk index, disasters, radon or NFIP claims SHALL contain "your house", "your home", "your building", "this house", "this home" or "this building", in any letter case (H1).
+4. NO template line built from the risk index, disasters, radon, the water system or NFIP claims SHALL contain "your house", "your home", "your building", "this house", "this home" or "this building", in any letter case (H1).
 5. WHEN the record bundle has no finding, THE record bundle SHALL hold the line "No high ratings on these records." followed by the list in 01:14.4 (H4).
 6. THE record bundle SHALL keep every raw value it shows, so that spec 03 can check model text against the records (H5).
 7. THE record bundle SHALL hold the flag `floodInsuranceStatement`, true if and only if the point is in an SFHA (H7).
@@ -269,11 +287,22 @@ User story: as a visitor, I want every line to say only what the record says, at
 
 User story: as a visitor, I want my address not to be kept, so that looking up a home leaves no trail.
 
-1. THE records service SHALL NOT write the address, the house part, the matched address, the point or a ZIP+4 to any log, metric, error report, the evidence log or any storage other than the cache.
-2. THE records service MAY log, for each call: the source name, the result kind, the HTTP status, the duration, the tract, the county FIPS and ZIP5.
-3. WHEN a source call fails, THE log line SHALL NOT include the request URL, because it holds the point or the address.
+1. THE records service SHALL NOT write the address, the house part, the matched address, ZIP5, a ZIP+4, the point, the client IP or the client key to any log, metric, error report, the evidence log or any storage other than the cache and the rate limit table in requirement 17.
+2. THE records service MAY log, for each call, only: the source name, the result kind, the HTTP status, the duration, the tract and the county FIPS.
+3. WHEN a source call fails, THE log line SHALL NOT include the request URL, because it holds the point, ZIP5 or the address.
 4. THE records service SHALL need no account and SHALL set no cookie.
 5. THE recorded fixtures SHALL hold no street address other than 1300 Perdido St and the placeholder street EXAMPLE, and New York rows SHALL use 16 EXAMPLE AVE in place of the real house number and street, with the row's coordinates replaced.
+
+### Requirement 17. Rate limit on the records route
+
+User story: as the builder, I want each client limited to a few lookups a minute, so that the route cannot be used to flood the federal APIs.
+
+1. THE records route SHALL allow at most 10 lookups per client key in one rate window.
+2. THE records service SHALL make the client key from a SHA-256 hash of the client IP and a random salt of at least 16 bytes, made once at process start and never stored or logged.
+3. THE records service SHALL hold client keys in server memory only, and SHALL delete each key when its rate window ends, no later than the next access to the rate limit table.
+4. WHEN a client is over the limit, THE records route SHALL return HTTP status 429, call no source, and show "Too many lookups from this connection. Please try again in <n> seconds.", where <n> is the whole number of seconds, rounded up, until the client's rate window ends.
+5. A request rejected by requirement 1 or by 01:17.4 SHALL still count as a lookup in the client's rate window.
+6. THE records service SHALL NOT write the client IP or the client key to any log or error report (H8).
 
 ## Correctness properties
 
@@ -291,38 +320,39 @@ Each property is a fast-check property test named `P01.<n>: ...`. Tests read rec
 | P01.8 | For any installation date value, "0", blank and non-dates give "no date recorded", and a valid ISO date is kept as it was written. | 01:6.12 |
 | P01.9 | For any address text, every SoQL query built from it holds that text only inside quoted literals, and parsing the literal back gives the original text. | 01:6.3 |
 | P01.10 | For any assignment of ratings to the 18 hazards, each hazard appears exactly once, and it is a finding if and only if its rating is "Very High" or "Relatively High". | 01:4.3, 01:4.4, 01:4.5 |
-| P01.11 | For any list of declaration rows, with duplicates and in any order, the distinct count equals the number of distinct `disasterNumber` values, and the counts by type sum to it. | 01:5.2, 01:5.3 |
+| P01.11 | For any list of declaration rows, with duplicates and in any order: the distinct count equals the number of distinct `disasterNumber` values; the counts by type sum to it; the quiet room shows the date and title of the row with the latest `declarationDate`; and no disaster history finding is ever made. | 01:5.2 to 01:5.6 |
 | P01.12 | For any set of flood zone features, `floodInsuranceStatement` is true if and only if some feature has `SFHA_TF` "T", and a flood zone finding exists if and only if it is true. | 01:3.4, 01:3.5, 01:3.6, H7 |
-| P01.13 | For any `RadonZone` value, 1 makes a finding, 2 and 3 make a quiet room showing the zone, and anything else makes the "no data" quiet room. | 01:9.2, 01:9.3, 01:9.4 |
-| P01.14 | For any list of `yearOfLoss` values read in full, the year list is sorted and distinct, and the counts by year sum to the number of rows read. When fewer rows were read than `metadata.count`, no year list is given. | 01:10.3, 01:10.4 |
-| P01.15 | For any number of water system features (0, 1 or more), the letter fact lists every system and never picks one, and every template line about it contains "likely". | 01:8.2, 01:8.3, 01:8.4, 01:8.5 |
-| P01.16 | For any latency and outcome for each source, on a fake clock, the bundle holds exactly one source result per record source; no source of 2 to 7 is waited on past its 5 second limit or the 9 second total; source 8 is not waited on past 10 seconds; and no call is made more than twice. | 01:11.2 to 01:11.6, 01:11.9 |
-| P01.17 | For any sequence of requests and times on a fake clock, a cache entry is served if and only if it is younger than 24 hours, a failed result is never cached, and no cache key contains the address, the house part or the point as text. | 01:12.1 to 01:12.5 |
-| P01.18 | For any record bundle built from any combination of source results, every template line and message is free of the H4 banned words, of emoji and of em and en dashes. Lines built from the risk index, disasters, radon and NFIP claims are also free of the H1 building phrases. | 01:13.6, 01:15.3, 01:15.4, H1, H4 |
-| P01.19 | For any service line result, an unknown category gives a line containing "has not yet identified" and none of "safe", "lead-free" or "non-lead", and a street-level result gives a line containing "this street" and neither "your" nor the house number. | 01:6.13, 01:6.14, H2, H3 |
+| P01.13 | For any `RadonZone` value, 1 makes a finding, 2 and 3 make a quiet room showing the zone, and anything else makes the "no data" quiet room. Every radon line, finding or quiet room, says EPA advises testing every home. | 01:9.2 to 01:9.5 |
+| P01.14 | For any list of `yearOfLoss` values read in full, the year list is sorted and distinct, and the counts by year sum to the number of rows read. When fewer rows were read than `metadata.count`, no year list or range is given. | 01:10.3, 01:10.4 |
+| P01.15 | For any number of water system features (0, 1 or more), the letter fact lists every system and never picks one, and every template line about it follows H9. | 01:8.2 to 01:8.5, H9 |
+| P01.16 | For any latency and outcome for each source, on a fake clock: the bundle holds exactly one source result per record source; no source of 2 to 7 is waited on past its 5 second limit or the 9 second total; the bundle is returned without waiting for source 8; no source 8 call runs past 10 seconds; and no call is made more than twice. | 01:11.2 to 01:11.6, 01:11.9 |
+| P01.17 | For any sequence of requests and times on a fake clock: a cache entry is served if and only if it is younger than 24 hours; a failed result is never cached; no cache key contains the address, the house part, ZIP5 or the point as text; the cache never holds more than 500 entries; and when it is full, the entry removed is the one with the oldest fetch time. | 01:12.1 to 01:12.5, 01:12.8 |
+| P01.18 | For any record bundle built from any combination of source results, every template line and message is free of the H4 banned words, of emoji and of em and en dashes. Lines built from the risk index, disasters, radon, the water system and NFIP claims are also free of the H1 building phrases. | 01:13.7, 01:15.3, 01:15.4, H1, H4 |
+| P01.19 | For any service line result, an unknown category gives a line containing "has not yet identified" and none of "safe", "lead-free" or "non-lead"; a street-level result gives a line containing "this street" and neither "your" nor the house number; and a "copper" or "plastic" row gives a line containing its recorded `sl_category` word for word. | 01:6.13, 01:6.14, 01:7.7, H2, H3 |
 | P01.20 | For any records, every number and every date in every template line appears in the record that line was built from, after H5 normalization. | 01:15.2, H5 |
 | P01.21 | For any record bundle, every finding, quiet room and letter fact has a non-empty https source link, and the checked list names every record source exactly once. | 01:14.1, 01:14.4, H6 |
-| P01.22 | For any address and any combination of source outcomes, the captured log output contains no part of the address, the house part, the matched address or the point, beyond ZIP5, the tract and the county FIPS. | 01:16.1 to 01:16.3, H8 |
+| P01.22 | For any address, any client IP and any combination of source outcomes, the captured log output contains no part of the address, the house part, the matched address, ZIP5, the point, the client IP or the client key. Each log line holds only the fields in 01:16.2. | 01:16.1 to 01:16.3, 01:17.6, H8 |
 | P01.23 | For any record bundle with no finding, the bundle holds "No high ratings on these records." followed by the checked list. | 01:15.5, H4 |
+| P01.24 | For any timing of source 8 on a fake clock, the record bundle either holds the final NFIP letter facts or marks them "pending"; and for a pending bundle, a claims route request with the same ZIP5 returns the same result source 8 produced, or a timeout no later than 10 seconds after source 8 started, and makes no second source 8 call while one is running for that ZIP5. | 01:10.8 to 01:10.10, 01:11.4, 01:11.5 |
+| P01.25 | For any sequence of requests from any set of client IPs on a fake clock: no client key gets more than 10 lookups served in one rate window; a rejected request calls no source and its "<n> seconds" equals the time left in its window, rounded up; and no key is held after its window ends. | 01:17.1, 01:17.3, 01:17.4, 01:17.5 |
 
 Example tests, named `01:<req>.<n> ...`, cover the rest. The ones that must exist:
 
 - 01:7.5, the 27 observed spellings, verbatim;
+- 01:7.7, a "copper" row whose line reads "recorded as copper";
 - 01:4.2 and 01:4.3, the Perdido St tract fixture: hurricane Very High; inland flooding, hail, lightning and cold wave Relatively High; the other 13 hazards quiet;
 - 01:3.5, the Perdido St flood fixture: zone X, "AREA WITH REDUCED FLOOD RISK DUE TO LEVEE", no finding, `floodInsuranceStatement` false;
+- 01:5.3 and 01:5.4, the Orleans Parish declarations fixture: a quiet room worded "this parish" and no finding;
 - 01:6.8 and 01:6.12, a 16 EXAMPLE AVE lead row with `customer_sl_installation` "0";
 - 01:6.6 and 01:6.14, an EXAMPLE AVE street-level row;
+- 01:9.3, a zone 3 county whose quiet room still advises testing;
+- 01:10.11, a claims route body with a ZIP+4, rejected with 400;
 - 01:13.1, each message in the table;
+- 01:17.4, the eleventh lookup in a minute, with its message;
 - 01:3.3, an ArcGIS HTTP 200 response with an `error` body.
 
 ## Open questions
 
-1. NFIP claims timing. One page took 0.1 to 2.9 seconds, and two pages once took 11.8 seconds. 01:11.5 returns the house first and sends the claims later. Is a second delivery acceptable, or should the letter wait for the claims, up to 10 seconds?
-2. "copper" (78 rows) and "plastic" (47 rows) in `sl_category`. These are materials, not categories. The draft maps them to non-lead, as EPA's non-lead category covers such materials. The other choice is unknown, which would show a ghost that says the system "has not yet identified" a material it did name. Which do you want?
-3. Radon threshold. The draft makes a ghost for zone 1 only and shows zones 2 and 3 as quiet rooms. Should zone 2 also make a ghost?
-4. Disaster history ghost. The draft makes it whenever the county has at least one declaration. Almost every US county has one, so the ghost will nearly always appear. Should it need a threshold, for example a declaration in the last 10 years?
-5. Large ZIP codes. Some ZIP codes have tens of thousands of claims, and paging them takes more than 10 seconds. The draft then gives the count without years (01:10.4). Is that enough, or should years come from a precomputed table (more work, in spec 04)?
-6. Cache store. The draft keeps the cache in server memory (01:12.7). On Amplify, each server instance has its own cache, and a cold start empties it. Is that acceptable, or do you want a shared store (for example DynamoDB with a TTL), which means a cloud resource holding hashed keys and records for 24 hours?
-7. Rate limiting. The records service makes up to about ten public API calls per address. Should spec 01 add a per-client rate limit on the route, so it cannot be used to flood the federal APIs?
-8. Water system wording as an honesty rule. "The water system that likely serves this address" is in data.md, honesty.md H1 and 01:8.5. Should it become its own rule, H9?
-9. The git history of commit 5d68450 still holds the Buffalo address's coordinates in docs/sources/verified.md. I removed them from the working copy. Removing them from history needs a history rewrite, which I have not done.
+1. Claims route and the rate limit. 01:17.1 limits the records route only. Should claims route requests count toward the same limit, or have their own (for example 10 per minute), so the claims route cannot be used to page the NFIP API for many ZIP codes?
+2. Several server instances. On Amplify, the claims request may reach a different instance from the records request, whose memory holds no cache entry and no running call. 01:10.10 then starts a new source 8 call with a fresh 10 second budget, so the letter can wait up to about 20 seconds in the worst case. Is that acceptable?
+3. Client IP behind Amplify. The client IP must come from a proxy header such as `X-Forwarded-For`, which a client can forge. The design will take the address the platform adds last. Is a forgeable limit acceptable for a contest entry, given that the limit is about load, not security?

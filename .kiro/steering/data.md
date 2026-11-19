@@ -67,7 +67,7 @@ Never add a source that needs a key or a login. Never invent an endpoint or a fi
 - Endpoint: `https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/Water_System_Boundaries/FeatureServer/0/query`
 - Parameters: `geometry=<x>,<y>`, `geometryType=esriGeometryPoint`, `inSR=4326`, `spatialRel=esriSpatialRelIntersects`, `outFields=PWSID,PWS_Name,Symbology_Field,Data_Provider_Type,Population_Served_Count,Detailed_Facility_Report`, `returnGeometry=false`, `f=json`.
 - What we take: `PWSID`, `PWS_Name`, `Symbology_Field` ("Modeled" or "System Sourced"), `Data_Provider_Type`, `Population_Served_Count` and `Detailed_Facility_Report` (an ECHO link).
-- The boundaries are estimates. Always word it as "the water system that likely serves this address". Never say it does serve the address.
+- The boundaries are estimates. Word it as honesty rule H9 says: "the water system that likely serves this address".
 - No feature means no water system was found for the point. More than one feature means overlapping boundaries: list each, and do not pick one.
 
 ## 7. EPA radon zones by county
@@ -92,7 +92,7 @@ Never add a source that needs a key or a login. Never invent an endpoint or a fi
   - each record source: 5 seconds;
   - the record sources run in parallel after the geocoder;
   - total budget for one address: 9 seconds;
-  - the NFIP claims source (8) has its own 10 second budget, runs in parallel with the others, and does not hold back the house. Only the letter waits for it.
+  - the NFIP claims source (8) has its own 10 second budget, starts with the others, and does not hold back the house. Its result is cached. While it is running, the bundle marks the NFIP letter facts "pending", and the App fetches them later from our own route, with ZIP5 in a POST body, never in a URL.
 - A source that times out or errors becomes a named, plain message for that source, for example "The flood map did not answer in time." The other sources still show.
 - Send a descriptive `User-Agent`. Do not retry more than once.
 
@@ -101,10 +101,17 @@ Never add a source that needs a key or a login. Never invent an endpoint or a fi
 - Cache each source's response for 24 hours, keyed by a SHA-256 hash of the normalized address or of the tract or county id.
 - The address itself is never a key in plain text, and never sits in a file name.
 - Nothing about an address outlives the 24-hour cache entry.
+- The cache lives in server memory only, never on disk or in a shared cloud store. It holds at most 500 entries. When it is full, the oldest entry goes first.
+
+## Rate limit
+
+- The records route allows 10 lookups per client per minute.
+- The client key is a SHA-256 hash of the client IP with a random salt made at process start. It is held in memory only, kept only as long as its window lasts, and never logged.
+- Over the limit, the route returns a plain message that says when to try again.
 
 ## Privacy
 
-- No address, coordinates, matched address or full ZIP+4 goes into logs, analytics, error reports, the evidence log or any storage other than the cache.
-- Logs may hold the source name, the status, the duration and the tract or county FIPS code.
+- No address, coordinates, matched address, ZIP code or client IP goes into logs, analytics, error reports, the evidence log or any storage other than the cache.
+- Logs may hold only the source name, the result kind, the HTTP status, the duration, the tract and the county FIPS code.
 - Recorded fixtures may hold only the test address, 1300 Perdido St, New Orleans, LA 70112, and the placeholder street EXAMPLE. New York inventory rows go into fixtures with the house number and street replaced by 16 EXAMPLE AVE, other fields kept. Coordinates from a real New York row are replaced too. The fixture-check hook and `npm run check:fixtures` enforce the address part.
 - The Buffalo address used to check the sources stays out of the repository: no house number, street or coordinates.

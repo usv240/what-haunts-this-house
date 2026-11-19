@@ -25,7 +25,7 @@ inclusion: always
   - a property test: `it('P01.4: normalizer never maps an unrecognized category to non-lead', ...)`;
   - an example test: `it('01:2.3 shows a timeout message for the flood map', ...)`.
 - The Vitest evidence reporter, scripts/vitest-evidence-reporter.ts, logs every failed test whose name holds a `P<spec>.<n>` id to .kiro/EVIDENCE.md, marked `via: reporter`. Keep the id in the test name so failures are recorded.
-- Honesty rules have ids H1 to H8 (see honesty.md). Name them in the criterion or test that covers them.
+- Honesty rules have ids H1 to H9 (see honesty.md). Name them in the criterion or test that covers them.
 
 ## Fixtures
 

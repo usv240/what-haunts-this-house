@@ -13,11 +13,11 @@ These rules come from the "Honesty rules" section of docs/brief.md. Each rule is
 - Text built from a National Risk Index record says "this tract" or "this census tract".
 - Text built from a disaster declaration record or a radon zone record says "this county", or "this parish" or "this borough" where the county name ends that way.
 - Text built from NFIP claims says "in this ZIP code".
-- Text built from the water system boundary says "the water system that likely serves this address". It never drops "likely".
+- Text built from the water system boundary follows H9.
 - No user-facing text contains "your house", "your home", "your building", "this house", "this home" or "this building", with two exceptions:
   - text built from the flood zone record, which is read at the address point;
   - text built from an address-level service line record.
-- Check: for every ghost whose source is not the flood zone or the service line, the text matches none of the phrases above, case-insensitive.
+- Check: for every ghost, quiet room and letter fact whose source is not the flood zone or the service line, the text matches none of the phrases above, case-insensitive.
 
 ## H2. Unknown service lines are not yet identified
 
@@ -61,5 +61,12 @@ These rules come from the "Honesty rules" section of docs/brief.md. Each rule is
 
 - No accounts.
 - The address and its records live only in the 24-hour response cache.
-- Logs, analytics, error reports and the evidence log hold no address. See data.md.
-- Check: run a test request and scan the captured log output for the address or any part of it longer than the ZIP code.
+- Logs, analytics, error reports and the evidence log hold no address, no ZIP code and no coordinates. A log line may hold only the source name, the result kind, the HTTP status, the duration, the tract and the county FIPS. See data.md.
+- The rate limit keys clients by a salted SHA-256 hash of the IP, kept in memory only for its window, and never logged.
+- Check: run a test request and scan the captured log output for any part of the address, the ZIP code, the coordinates and the client IP.
+
+## H9. The water system is the one that likely serves the address
+
+- EPA's service area boundaries are estimates. Text built from them says "the water system that likely serves this address", or "the water systems that likely serve this address" when there is more than one.
+- The text never drops "likely" and never says a system does serve the address.
+- Check: every line built from the water system boundary contains "likely serve" and none of "serves this address" without "likely" before it.

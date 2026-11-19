@@ -16,7 +16,8 @@ fileMatchPattern: "**/*.{tsx,jsx,css,scss,svg}"
   - the wildfire ghost is smoke at the eaves;
   - the hurricane ghost pulls at the shutters;
   - the lead line ghost waits under the sink;
-  - the disaster history ghost is a row of dated marks on the door frame.
+  - the radon ghost seeps up through the cellar floor.
+  - The disaster history is a quiet room, not a ghost: a row of dated marks on the door frame, drawn still.
   - Other hazards follow the same idea: the form says where the hazard enters the house.
 - Quiet rooms are drawn, lit and empty, with a label naming what was checked.
 - Reduced motion:

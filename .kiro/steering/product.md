@@ -8,7 +8,7 @@ Source: docs/brief.md, written with Claude Code on Nov 14, 2026, before any Kiro
 
 ## One line
 
-Type any US address and meet what haunts it. The lead in the water pipe, the flood zone, the natural hazards and the past disasters on public record for that place appear as ghosts in a drawn house, each with its source. The app then writes the questions to put to the seller or landlord before you sign.
+Type any US address and meet what haunts it. The lead in the water pipe, the flood zone, the natural hazards and the radon zone on public record for that place appear as ghosts in a drawn house, each with its source. The county's past disasters are shown with what was checked. The app then writes the questions to put to the seller or landlord before you sign.
 
 Category: Kiroween 2026 Costume Contest. The ghosts are the data. Each ghost is a real federal or state record. The house is empty when the records are quiet.
 
@@ -25,13 +25,13 @@ Someone about to buy or rent a home. The judge is the first user: they type thei
    - The water service line, first and most serious. It appears when the inventory lists the line as lead, as galvanized requiring replacement, or as unknown. It shows the material and the installation date the water system recorded.
    - One ghost per hazard rated "Relatively High" or "Very High" for the tract.
    - One ghost for the flood zone when the point is in a special flood hazard area.
-   - One ghost for the county's disaster history.
-   - One ghost for radon when the county is in EPA radon zone 1, worded as "this county". Zones 2 and 3 are quiet rooms. (Proposed in spec 01; see its open questions.)
+   - One ghost for radon when the county is in EPA radon zone 1, worded as "this county". Zones 2 and 3 are quiet rooms, and their line still says EPA advises testing every home.
+   - The county's disaster history is a quiet room, not a ghost: almost every county has a declaration, and there is no sourced threshold. It shows the number of distinct declarations and the date and title of the most recent one, and it is a letter fact.
    - Each ghost has a name, one line written by the model from its record, the record itself, and a link to the source.
    - Hazards rated lower, or "Not Applicable", show as quiet rooms, so the visitor sees what was checked.
 5. The deed.
    - For a lead or unknown service line: the name of the water system that likely serves the address (or, if none is found, the locality and a note that the inventory does not name the system), and a request to send it asking for the line's verified material, the replacement schedule and a water test.
-   - A letter to the seller or landlord, built from the ghosts that appeared. It asks in writing about past flood damage, insurance claims and repairs, and lists the documents to request. It gives the NFIP claims count and years for the ZIP code.
+   - A letter to the seller or landlord, built from the ghosts that appeared and the letter facts. It asks in writing about past flood damage, insurance claims and repairs, and lists the documents to request. It gives the county's disaster declarations and the NFIP claims count and years for the ZIP code.
    - When the point is in a special flood hazard area, the page says plainly that a federally backed mortgage there requires flood insurance.
    - The letter can be copied or printed.
 
