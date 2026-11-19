@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Check fixture on save",
+      "trigger": "PostFileSave",
+      "description": "On save of a file under fixtures/, check it parses as JSON and holds no street address other than 1300 Perdido St.",
+      "matcher": "(^|[\\\\/])fixtures[\\\\/]",
+      "action": {
+        "type": "command",
+        "command": "node scripts/check-fixture.ts \"{{filePath}}\"",
+        "timeout": 30
+      }
+    }
+  ]
+}

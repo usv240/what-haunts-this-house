@@ -1,0 +1,26 @@
+{
+  "name": "what-haunts-this-house",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Type any US address and meet what haunts it: lead service lines, flood zone, natural hazards and past disasters on public record.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "vitest --run",
+    "typecheck": "tsc --noEmit",
+    "evidence:verify": "node scripts/evidence.ts verify",
+    "check:fixtures": "node scripts/check-fixture.ts --all"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "fast-check": "^4.10.3",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.1"
+  }
+}

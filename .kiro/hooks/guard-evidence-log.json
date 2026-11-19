@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Block direct edits of the evidence log",
+      "trigger": "PreToolUse",
+      "description": "Before agent file and shell tools run, block any call that targets .kiro/EVIDENCE.md or runs the hook's append command. Exit 2 blocks.",
+      "matcher": "^(fs_write|fs_append|str_replace|delete_file|smart_relocate|execute_pwsh|execute_bash|control_pwsh_process)$",
+      "action": {
+        "type": "command",
+        "command": "node scripts/guard-evidence.ts",
+        "timeout": 15
+      }
+    }
+  ]
+}

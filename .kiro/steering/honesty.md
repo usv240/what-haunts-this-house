@@ -1,0 +1,63 @@
+---
+inclusion: always
+---
+
+# Honesty rules
+
+These rules come from the "Honesty rules" section of docs/brief.md. Each rule is written so that a test can check it. Cite the rule id (H1, H2 and so on) in the test name or in the spec criterion that covers it.
+
+"User-facing text" means every string the app shows or prints. That covers ghost names, ghost lines, quiet rooms, source panels, error messages, the water system request and the seller or landlord letter. "Model text" means any part of that text written by the model on Bedrock.
+
+## H1. Scope words: tract, county, point
+
+- Text built from a National Risk Index record says "this tract" or "this census tract".
+- Text built from a disaster declaration record says "this county", or "this parish" or "this borough" where the record's county name ends that way.
+- No user-facing text contains "your house", "your home", "your building", "this house", "this home" or "this building", with two exceptions:
+  - text built from the flood zone record, which is read at the address point;
+  - text built from an address-level service line record.
+- Check: for every ghost whose source is not the flood zone or the service line, the text matches none of the phrases above, case-insensitive.
+
+## H2. Unknown service lines are not yet identified
+
+- When the normalized category of a service line is unknown, the text says the water system "has not yet identified" the line's material.
+- That text never calls the line "lead", "safe", "non-lead" or "lead-free".
+- Check: for every unknown-category record, the ghost line contains "not yet identified" and contains none of the words "safe", "lead-free" or "non-lead". It does not say the line is lead.
+
+## H3. Street-level matches say so
+
+- An inventory row with no house number, or a match made on the street name without the house number, is a street-level match.
+- A street-level match is never presented as the address's own line.
+- Its text says the record is for the street, for example "a service line on this street", and the source panel shows the row's street_address as recorded.
+- Check: for every street-level match, the text contains "this street" and does not contain "your" or the visitor's house number.
+
+## H4. Never "safe"
+
+- No user-facing text contains the words "safe", "safely", "safety", "risk-free" or "no risk", case-insensitive, in any state.
+- A house with no ghosts reads "No high ratings on these records." and is followed by the list of every source checked, with its result.
+- Check: scan all user-facing text, including model text, templates and the letter, for the banned words. The quiet-house text equals the line above, and the checked list names every source that was read.
+
+## H5. Numbers and dates in model text come from the records
+
+- Every number and every date in model text must appear in the records returned for that address. This covers integers, decimals, percentages, years, month and year pairs, and full dates.
+- Before comparing, normalize both sides: strip thousands separators, and reduce dates to ISO form (YYYY, YYYY-MM or YYYY-MM-DD).
+- If any number or date in a piece of model text is not found in its records, the whole piece is replaced by the plain template line for that ghost or letter section. The model text is never shown in part.
+- Check: this is a property test. For any records and any model output, the shown text either passes the check or equals the template line.
+
+## H6. Every ghost links to its source
+
+- Every ghost and every quiet room has a source link to the public record or dataset it came from.
+- It also shows the dataset version or update date where the source gives one, for example NRI_VER "December 2025".
+- Check: no ghost or quiet room renders without a non-empty https source URL.
+
+## H7. Flood insurance statement
+
+- When the point is in a special flood hazard area (SFHA_TF is "T"), the page states that a federally backed mortgage there requires flood insurance.
+- When SFHA_TF is not "T", the page does not make that statement.
+- Check: the statement appears if and only if SFHA_TF is "T".
+
+## H8. No personal data kept
+
+- No accounts.
+- The address and its records live only in the 24-hour response cache.
+- Logs, analytics, error reports and the evidence log hold no address. See data.md.
+- Check: run a test request and scan the captured log output for the address or any part of it longer than the ZIP code.

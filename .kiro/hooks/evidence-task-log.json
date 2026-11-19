@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Log completed spec task to evidence",
+      "trigger": "PostTaskExec",
+      "description": "After a spec task completes, append a hash-chained entry to .kiro/EVIDENCE.md. Only scripts/evidence.ts writes that file.",
+      "action": {
+        "type": "command",
+        "command": "node scripts/evidence.ts task",
+        "timeout": 30
+      }
+    }
+  ]
+}
