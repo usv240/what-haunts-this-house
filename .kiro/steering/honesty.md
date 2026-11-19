@@ -11,7 +11,7 @@ These rules come from the "Honesty rules" section of docs/brief.md. Each rule is
 ## H1. Scope words: tract, county, point
 
 - Text built from a National Risk Index record says "this tract" or "this census tract".
-- Text built from a disaster declaration record or a radon zone record says "this county", or "this parish" or "this borough" where the county name ends that way.
+- Text built from a disaster declaration record or a radon zone record uses the scope word from the last word of the Census county name: "this county", "this parish", "this borough", "this city", or "this area" for any other ending.
 - Text built from NFIP claims says "in this ZIP code".
 - Text built from the water system boundary follows H9.
 - No user-facing text contains "your house", "your home", "your building", "this house", "this home" or "this building", with two exceptions:

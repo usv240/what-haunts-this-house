@@ -7,6 +7,7 @@
 | 0.1 | 2026-11-18 | Kiro | First draft. Built from docs/brief.md (spec 01 row), the step 1 answers (water system as source 6, radon zones, NFIP claims by ZIP, fixtures with 16 EXAMPLE AVE), .kiro/steering and docs/sources/verified.md. |
 | 0.2 | 2026-11-18 | Kiro | Applies the answers to the 0.1 open questions. NFIP claims: the house comes first, the claims are marked "pending" and fetched later from our own route with ZIP5 in a POST body (01:10.8 to 01:10.11, 01:11.5). Copper and plastic: non-lead, with the recorded word shown (01:7.7). Radon: zone 1 only; zones 2 and 3 still advise testing (01:9.3). Disaster history: a quiet room and a letter fact, never a finding (requirement 5, P01.11). Cache: in memory, capped at 500 entries, oldest out first (01:12.8, P01.17). New requirement 17, the rate limit, with P01.25. Water system wording moved to H9 (01:8.5). ZIP5 dropped from logs (01:16.2, P01.22). |
 | 0.3 | 2026-11-18 | Kiro | Applies the answers to the 0.2 open questions. The claims route gets its own per-client limit (01:17.2). The App waits at most 12 seconds for the claims route, then uses the NFIP timeout message and adds nothing later (01:10.12). The client IP is the last `X-Forwarded-For` entry, to be checked on the deployed app in spec 04 (01:17.6). A cap for all clients on one server instance (01:17.4). Fixed rate windows and the named limits table (requirement 17). 01:17.7 rewritten in EARS form. P01.25 extended. Approved. |
+| 0.4 | 2026-11-18 | Kiro | Applies the answers to the design 0.1 open questions. The county name (Counties layer `NAME`) joins 01:2.2. New 01:2.8: the scope word follows the last word of the county name, with observed examples; 01:5.8, 01:9.5 and 01:13.6 use it; new property P01.26. The 405 and 500 messages join 01:13.1. Two corrections found while checking county names (docs/sources/verified.md Part 5): the radon layer is queried at the point, not by county FIPS (01:9.1, 01:12.2), because its codes drop the leading zero; and Connecticut's disaster declarations are skipped with a plain message (01:5.9, 01:13.9), because OpenFEMA uses the former counties. Approved, except the two corrections, which await review. |
 
 ## Introduction
 
@@ -41,6 +42,8 @@ Out of scope: the drawing (spec 02), model text and the letter (spec 03), the he
 | Point | The geocoder's `coordinates.x` (longitude) and `coordinates.y` (latitude). |
 | Tract | The 11-digit census tract `GEOID`. |
 | County FIPS | `STATE` followed by `COUNTY`, five digits, for example "22071". |
+| County name | The Counties layer's `NAME` from the geocoder, for example "Orleans Parish". |
+| Scope word | "this county", "this parish", "this borough", "this city" or "this area", from the last word of the county name (01:2.8). |
 | Record source | One of sources 2 to 8 in data.md. The geocoder (source 1) is not a record source. |
 | Source result | For one record source: exactly one of "answered" (with its records), "failed" (with a failure kind and message) or, for source 8 only, "pending". |
 | Failure kind | "timeout", "error" (HTTP error, network error, an ArcGIS `error` body, or a body that does not have the expected shape) or "skipped" (the source was not called, with the reason). |
@@ -86,12 +89,27 @@ User story: as a visitor, I want to type one US address in one field, so that I 
 User story: as a visitor, I want the app to find my address and its census tract and county, so that the right records are read.
 
 1. WHEN an address passes requirement 1, THE records service SHALL call the Census geocoder with the parameters in data.md, source 1.
-2. WHEN the geocoder returns at least one match, THE records service SHALL take, from the first match, the matched address, the point, the tract, `STATE`, `COUNTY` and `TRACT`, and SHALL derive the house part, ZIP5 and county FIPS.
+2. WHEN the geocoder returns at least one match, THE records service SHALL take, from the first match, the matched address, the point, the tract, `STATE`, `COUNTY` and `TRACT`, and the Counties layer's `NAME`, and SHALL derive the house part, ZIP5, the county FIPS and the scope word.
 3. WHEN the geocoder returns a match, THE record bundle SHALL include the matched address, so the visitor can see which address was read.
 4. IF the geocoder returns no match, THEN THE records service SHALL return the message for "geocoder, no data" in requirement 13 and call no record source.
 5. IF the geocoder times out or fails, THEN THE records service SHALL return the matching geocoder message in requirement 13 and call no record source.
 6. IF the matched address has no ZIP5, THEN THE records service SHALL mark the New York inventory and the NFIP claims as skipped, with the message in 01:13.3, and still call the other record sources.
 7. THE records service SHALL NOT guess a place. It SHALL NOT use a partial match, a ZIP centroid or a city centroid in place of a geocoder match.
+8. THE records service SHALL derive the scope word from the last word of the Counties layer's `NAME`, compared without regard to letter case: "County" gives "this county", "Parish" gives "this parish", "Borough" gives "this borough", "city" gives "this city", and any other last word, or a missing `NAME`, gives "this area". Observed examples (docs/sources/verified.md Part 5):
+
+   | NAME | Scope word |
+   |---|---|
+   | Erie County | this county |
+   | Orleans Parish | this parish |
+   | Fairbanks North Star Borough | this borough |
+   | Juneau City and Borough | this borough |
+   | Richmond city | this city |
+   | Carson City | this city |
+   | Anchorage Municipality | this area |
+   | Bethel Census Area | this area |
+   | San Juan Municipio | this area |
+   | District of Columbia | this area |
+   | Capitol Planning Region | this area |
 
 ### Requirement 3. Flood zone at the point (source 2)
 
@@ -130,7 +148,8 @@ User story: as a visitor, I want to know how many federal disasters were declare
 5. WHEN at least one declaration is found, THE records service SHALL make one disaster history letter fact with the distinct count, the count by `incidentType`, and the full list of distinct disasters with their number, type, title and declaration date.
 6. WHEN no declaration is found, THE records service SHALL make a disaster history quiet room with the "no data" line from requirement 13, and no letter fact.
 7. IF the budget ends before every row is read, THEN THE records service SHALL mark the quiet room and the letter fact as partial, and SHALL word the count as "at least <n>".
-8. THE disaster history template lines SHALL say "this county", or "this parish" or "this borough" when the county name ends with that word (H1).
+8. THE disaster history template lines SHALL use the scope word from 01:2.8 (H1).
+9. WHEN the geocoder's `STATE` is "09" (Connecticut), THE records service SHALL mark the disaster declarations as skipped, with the message in 01:13.9, because OpenFEMA files Connecticut declarations under the former counties and the geocoder gives the planning regions (docs/sources/verified.md Part 5).
 
 ### Requirement 6. New York lead service line inventory (source 5)
 
@@ -190,11 +209,11 @@ User story: as a visitor with a lead or unknown service line, I want the name of
 
 User story: as a visitor, I want to know the county's EPA radon zone, so that I know whether to ask for a radon test.
 
-1. WHEN the place is known, THE records service SHALL query the EPA radon zone layer by county FIPS with the parameters in data.md, source 7.
+1. WHEN the place is known, THE records service SHALL query the EPA radon zone layer at the point with the parameters in data.md, source 7. (A query by county FIPS fails for states whose code starts with 0 and for Connecticut's planning regions, docs/sources/verified.md Part 5.)
 2. WHEN `RadonZone` is 1, THE records service SHALL make one radon finding.
 3. WHEN `RadonZone` is 2 or 3, THE records service SHALL make a radon quiet room that shows the zone. Its line SHALL still say EPA advises testing every home for radon.
 4. IF no feature is returned, or `RadonZone` is not 1, 2 or 3, THEN THE records service SHALL make a radon quiet room with the "no data" line for the radon map.
-5. EVERY radon template line SHALL say "this county" (or "this parish" or "this borough", as in 01:5.8), SHALL say the zone is EPA's prediction for the county, and SHALL say EPA advises testing every home for radon (H1).
+5. EVERY radon template line SHALL use the scope word from 01:2.8, SHALL say the zone is EPA's prediction for that county or area, and SHALL say EPA advises testing every home for radon (H1).
 
 ### Requirement 10. NFIP flood insurance claims by ZIP code (source 8)
 
@@ -232,7 +251,7 @@ User story: as the judge, I want an answer in under ten seconds, so that the fir
 User story: as the builder, I want repeat lookups to be fast and light on the public APIs, without keeping any address longer than a day.
 
 1. THE records service SHALL cache each answered source response for at most 24 hours from the time it was fetched.
-2. THE records service SHALL key each cache entry by a SHA-256 hash of the source name and the value the call depends on: the normalized address for the geocoder; the point for sources 2 and 6; the tract for source 3; the county FIPS for sources 4 and 7; the house part and ZIP5 for source 5; and ZIP5 for source 8.
+2. THE records service SHALL key each cache entry by a SHA-256 hash of the source name and the value the call depends on: the normalized address for the geocoder; the point for sources 2, 6 and 7; the tract for source 3; the county FIPS for source 4; the house part and ZIP5 for source 5; and ZIP5 for source 8.
 3. THE records service SHALL NOT store an address, a house part, a matched address, ZIP5 or a point in plain text in any cache key or file name.
 4. THE records service SHALL NOT cache a failed source result.
 5. WHEN a cache entry is 24 hours old or older, THE records service SHALL NOT serve it, and SHALL delete it no later than the next cache access.
@@ -257,13 +276,21 @@ User story: as a visitor, I want to know which source did not answer and what st
    | Radon | "The EPA radon zone map did not answer in time." | "The EPA radon zone map sent an error." | "The EPA radon zone map has no zone for this county." |
    | NFIP claims | "The FEMA flood insurance claims list did not answer in time." | "The FEMA flood insurance claims list sent an error." | "FEMA lists no flood insurance claims in this ZIP code." |
 
+   The two routes also use these messages:
+
+   | Case | HTTP status | Message |
+   |---|---|---|
+   | A request that is not POST | 405 | "Please use the address form." |
+   | An unexpected server error | 500 | "The records could not be read. Please try again." |
+
 2. THE skipped message for the inventory outside New York SHALL be "This app reads a lead service line inventory only for New York State addresses."
 3. THE skipped message for a missing ZIP5 SHALL be "The matched address has no ZIP code, so this record was not read."
 4. THE pending line for the NFIP letter facts SHALL be "The FEMA flood insurance claims for this ZIP code are still loading."
 5. WHEN a record source fails and at least one other record source answered, THE records service SHALL add "The other records are below." after the failure message.
-6. WHEN the county name ends with "Parish" or "Borough", THE messages that say "this county" SHALL say "this parish" or "this borough" instead.
+6. THE messages that say "this county" in 01:13.1 SHALL use the scope word from 01:2.8 instead.
 7. EVERY message SHALL follow copy.md: no emoji, no em or en dash, no exclamation mark, and none of the words banned in H4.
 8. THE records service SHALL NOT show a stack trace, an HTTP body or a source's own error text to the visitor.
+9. THE skipped message for disaster declarations in Connecticut (01:5.9) SHALL be "FEMA's disaster list uses Connecticut's former counties, which do not match the Census planning regions, so this record was not read."
 
 ### Requirement 14. Source links and versions (H6)
 
@@ -351,6 +378,7 @@ Each property is a fast-check property test named `P01.<n>: ...`. Tests read rec
 | P01.23 | For any record bundle with no finding, the bundle holds "No high ratings on these records." followed by the checked list. | 01:15.5, H4 |
 | P01.24 | For any timing of source 8 on a fake clock, the record bundle either holds the final NFIP letter facts or marks them "pending"; for a pending bundle, a claims route request with the same ZIP5 returns the same result source 8 produced, or a timeout no later than 10 seconds after source 8 started, and makes no second source 8 call while one is running for that ZIP5; and for any claims route answer time, the App's letter holds the claims if the answer came within 12 seconds and the NFIP timeout message otherwise, and never changes afterwards. | 01:10.8 to 01:10.10, 01:10.12, 01:11.4, 01:11.5 |
 | P01.25 | For any sequence of records route and claims route requests from any set of client IPs, at any times on a fake clock: no client key gets more than `RECORDS_PER_CLIENT` records requests or `CLAIMS_PER_CLIENT` claims requests served in one fixed window; the instance never serves more than `RECORDS_PER_INSTANCE` records requests in one instance window; a refused request calls no source, carries the per-client message when its client is over and the instance message otherwise, and its <n> equals the time left in the window that refused it, rounded up and at least 1; refused requests count toward the windows; each window lasts exactly `WINDOW_SECONDS` from its first request and does not slide; the client IP is the last `X-Forwarded-For` entry, or "no-forwarded-for" when there is none; and no key is held after its window ends. | 01:17.1 to 01:17.7, 01:17.9 |
+| P01.26 | For any county name, the scope word is "this county", "this parish", "this borough" or "this city" exactly when the last word, in any letter case, is "County", "Parish", "Borough" or "City", and "this area" otherwise, including for a missing or empty name; and every disaster and radon line and every message that names the county for that place uses that scope word and no other. | 01:2.8, 01:5.8, 01:9.5, 01:13.6 |
 
 Example tests, named `01:<req>.<n> ...`, cover the rest. The ones that must exist:
 
@@ -359,6 +387,9 @@ Example tests, named `01:<req>.<n> ...`, cover the rest. The ones that must exis
 - 01:4.2 and 01:4.3, the Perdido St tract fixture: hurricane Very High; inland flooding, hail, lightning and cold wave Relatively High; the other 13 hazards quiet;
 - 01:3.5, the Perdido St flood fixture: zone X, "AREA WITH REDUCED FLOOD RISK DUE TO LEVEE", no finding, `floodInsuranceStatement` false;
 - 01:5.3 and 01:5.4, the Orleans Parish declarations fixture: a quiet room worded "this parish" and no finding;
+- 01:2.8, each row of its example table;
+- 01:5.9, a Connecticut place: disasters skipped with the 01:13.9 message, no source 4 call;
+- 01:13.1, the 405 and 500 route messages;
 - 01:6.8 and 01:6.12, a 16 EXAMPLE AVE lead row with `customer_sl_installation` "0";
 - 01:6.6 and 01:6.14, an EXAMPLE AVE street-level row;
 - 01:9.3, a zone 3 county whose quiet room still advises testing;

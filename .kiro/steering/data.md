@@ -51,6 +51,7 @@ Never add a source that needs a key or a login. Never invent an endpoint or a fi
   - `$top` up to 1000, and page with `$skip`.
 - What we take: the fields in `$select` and `metadata.count`.
 - One disaster can have several rows, one per designated area. Count distinct `disasterNumber` values.
+- Connecticut (state "09"): OpenFEMA files declarations under the former counties, while the geocoder gives planning regions, so the query would wrongly find none. Skip this source for Connecticut with a plain message (verified.md Part 5).
 
 ## 5. New York State Lead Service Line Inventory (Socrata j63k-4n92)
 
@@ -74,9 +75,10 @@ Never add a source that needs a key or a login. Never invent an endpoint or a fi
 ## 7. EPA radon zones by county
 
 - Endpoint: `https://geodata.epa.gov/arcgis/rest/services/ORD/ROE_Radon/MapServer/0/query`
-- Parameters: `where=CountyFIPS='<STATE><COUNTY>'`, `outFields=CountyFIPS,CountyName,StateName,RadonZone`, `returnGeometry=false`, `f=json`.
+- Parameters: `geometry=<x>,<y>`, `geometryType=esriGeometryPoint`, `inSR=4326`, `spatialRel=esriSpatialRelIntersects`, `outFields=CountyFIPS,CountyName,StateName,RadonZone`, `returnGeometry=false`, `f=json`.
+- Query by point, never by county FIPS: the layer stores codes without the leading zero ("9003", not "09003") and uses Connecticut's former counties (verified.md Part 5).
 - What we take: `RadonZone`, which is 1, 2 or 3, and `CountyName`.
-- The map dates from 1993 and describes the county. Word it as "this county". EPA says the map does not show whether a given home needs a test, and that every home should be tested.
+- The map dates from 1993 and describes the county. Word it with the scope word from the geocoder's county name ("this county", "this parish", "this borough", "this city" or "this area"). EPA says the map does not show whether a given home needs a test, and that every home should be tested.
 
 ## 8. OpenFEMA NFIP Redacted Claims (v3), by ZIP
 

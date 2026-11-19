@@ -4,7 +4,8 @@
 
 | Rev | Date | Author | Change |
 |---|---|---|---|
-| 0.1 | 2026-11-18 | Kiro | First draft, against requirements rev 0.3. Not yet reviewed. |
+| 0.1 | 2026-11-18 | Kiro | First draft, against requirements rev 0.3. |
+| 0.2 | 2026-11-18 | Kiro | Against requirements rev 0.4. TypeScript 7 with Next.js 15: the rule for the packages/web task (decision 6). Scope word from the county name's last word (section 6, `scopeWordFor`, P01.26). Radon queried at the point (section 6, cache keys). Connecticut disasters skipped (section 6, 8). The 405 and 500 messages are in the requirements table. Made-up fixture points and fixtures/README.md (section 15.2). Approved, except the radon and Connecticut corrections, which await review with requirements rev 0.4. |
 
 ## 1. Overview
 
@@ -17,6 +18,8 @@ Decisions:
 3. **Everything injected.** The clock, the HTTP client, the logger and the rate limiter salt are parameters. Tests pass a fake clock and a fake HTTP client that reads fixtures, so no test touches the network (testing.md).
 4. **No work after the response.** Amplify Hosting does not support running code after a response (`unstable_after`, verified.md Part 4), so a source 8 call that outlives the records request may be frozen or lost. The claims route treats such a call as absent once its 10 second budget has passed (section 9).
 5. **One honesty gate.** Every template line passes through `finalizeLine` (section 12). It enforces copy.md and H1, H4 and H9 at run time, so a recorded value cannot smuggle a banned word into a line.
+6. **TypeScript 7 with Next.js 15.** The task that sets up `packages/web` runs `next build` under the repository's TypeScript 7.0.2. If Next's build-time type check fails under TypeScript 7, `next.config` sets `typescript.ignoreBuildErrors: true`, and the package's `build` script runs `npm run typecheck` before `next build`, so types are still checked on every build. No second TypeScript version is installed. That task records the result on the line below.
+   - Result: not yet checked (tasks.md, task 14.1).
 
 ## 2. Layout
 
@@ -145,7 +148,8 @@ export interface Place {
   x: number; y: number;        // the point
   state: string;               // "22"
   countyFips: string;          // "22071"
-  countyName: string;          // "Orleans Parish", from the Counties layer
+  countyName: string | null;   // "Orleans Parish", from the Counties layer (01:2.2)
+  scopeWord: ScopeWord;        // from countyName (01:2.8)
   tract: string;               // "22071013400"
 }
 
@@ -159,7 +163,7 @@ export type CheckedResult = 'answered' | 'no data' | 'failed' | 'skipped' | 'pen
 export interface Checked { source: RecordSourceId; label: string; result: CheckedResult; line: string }
 
 export type Scope = 'address' | 'point' | 'street' | 'tract' | 'county' | 'zip';
-export type ScopeWord = 'county' | 'parish' | 'borough';
+export type ScopeWord = 'this county' | 'this parish' | 'this borough' | 'this city' | 'this area';
 
 interface Item {
   id: string;                  // stable, for example "hazard:HRCN"
@@ -235,7 +239,7 @@ export function fetchX(deps: ServiceDeps, input: In, budget: Budget): Promise<So
 | 4 Disaster declarations | `disasters.ts` | Part 1 "OpenFEMA Disaster Declarations Summaries v2", filter on `fipsStateCode` and `fipsCountyCode`, `$top=1000`, `$skip`, `$count=true` | `disasterNumber`, `declarationType`, `incidentType`, `declarationTitle`, `declarationDate`, `incidentBeginDate`; `metadata.count` | `https://www.fema.gov/api/open/v2/DisasterDeclarationsSummaries?$filter=...` for the county |
 | 5 NY inventory | `nylsl.ts` | Part 1 "New York State Lead Service Line Inventory"; the `$where` forms `upper(street_address)='...' AND zip_code='...'` and `street_address like '...'` both answered (Part 1, Part 2 Buffalo query). Metadata from `api/views/j63k-4n92.json` (`rowsUpdatedAt`) | the 11 fields in 01:6.11 (column list in Part 1) | the resource URL for the row's ZIP and street |
 | 6 Water systems | `water.ts` | Part 3 "Source 6", point query, `outFields` as in data.md | `PWSID`, `PWS_Name`, `Symbology_Field`, `Data_Provider_Type`, `Population_Served_Count`, `Detailed_Facility_Report` | the query URL; ECHO report link as `version` |
-| 7 Radon zones | `radon.ts` | Part 3 "Source 7", `where=CountyFIPS='<fips>'` | `CountyFIPS`, `CountyName`, `StateName`, `RadonZone` | the query URL |
+| 7 Radon zones | `radon.ts` | Part 2 "EPA county radon zones", point query (the by-FIPS form fails for codes with a leading zero, Part 5) | `CountyFIPS`, `CountyName`, `StateName`, `RadonZone` | the query URL |
 | 8 NFIP claims | `claims.ts` | Part 3 "Source 8", `$filter=reportedZipCode eq '<zip5>'`, `$select=yearOfLoss`, `$top=1000`, `$skip`, `$count=true`. No `$apply` (ignored, Part 3) | `metadata.count`, each `yearOfLoss` | `https://www.fema.gov/api/open/v3/NfipClaims` with the same filter |
 
 Source-specific notes:
@@ -244,7 +248,8 @@ Source-specific notes:
 - **NY inventory query (source 5).** The house part splits into a house number and a street (`splitHousePart`). The query is `$where=zip_code=<q(zip5)> AND upper(street_address) like <q('%' + core + '%')>`, `$select` the 11 fields, `$limit=1000`, where `core` is the street name without its suffix (for "16 EXAMPLE AVE", "EXAMPLE") and `q` is `quoteLiteral` (01:6.3). `core` is cut to the characters A to Z, 0 to 9 and space before it goes in the pattern, so it holds no `%`, `_` or quote. The candidate rows are then filtered in code (section 7.2), and every row that is not a match is dropped before the result reaches the cache (01:6.4).
 - **NY metadata.** `rowsUpdatedAt` from the metadata endpoint gives the inventory's `version` (01:6.15). It is fetched with the rows, cached for 24 hours like any source response, and, if it fails, replaced by the configured date "2026-10-06" from verified.md Part 1.
 - **Geocoder ZIP5.** `zip5Of(matchedAddress)` takes the last comma-separated part if it is exactly five digits, else `null` (01:2.6).
-- **County name.** `Counties[0].NAME` gives the scope word: a name ending in " Parish" gives "parish", one ending in " Borough" gives "borough", every other name gives "county" (01:5.8, 01:13.6). If the Counties layer is missing from a response, the scope word is "county".
+- **County name and scope word.** `geocoder.parse` keeps `Counties[0].NAME` as `countyName` (01:2.2). `scopeWordFor(countyName)` in `templates.ts` takes the last space-separated word, lowercases it, and maps "county", "parish", "borough" and "city" to "this county", "this parish", "this borough" and "this city". Any other word, an empty name or a missing Counties layer gives "this area" (01:2.8). The observed names in 01:2.8 are the example test (verified.md Part 5).
+- **Connecticut.** When `place.state` is "09", `lookup` does not call source 4 and records it as skipped with the 01:13.9 message (01:5.9). Sources 3 and 7 are unaffected: the risk index uses the planning regions, and the radon layer is read at the point (verified.md Part 5).
 
 ### 6.1 Fakes
 
@@ -368,7 +373,7 @@ sequenceDiagram
 
 1. `t0 = clock.now()`. `deadline = t0 + LOOKUP_BUDGET_MS`.
 2. The geocoder runs with `{ perCallMs: GEOCODER_BUDGET_MS, deadline }`, through the cache.
-3. Sources 2 to 7 start together, each with `{ perCallMs: SOURCE_BUDGET_MS, deadline }`, through the cache. Sources 5 and 8 are skipped with their messages when ZIP5 is missing (01:2.6). Source 5 is skipped outside state "36" (01:6.2).
+3. Sources 2 to 7 start together, each with `{ perCallMs: SOURCE_BUDGET_MS, deadline }`, through the cache. Sources 5 and 8 are skipped with their messages when ZIP5 is missing (01:2.6). Source 5 is skipped outside state "36" (01:6.2). Source 4 is skipped in state "09" (01:5.9).
 4. Source 8 starts at the same time through `cache.getOrStart` (section 9), with its own `{ perCallMs: CLAIMS_BUDGET_MS, deadline: start + CLAIMS_BUDGET_MS }` (01:11.4).
 5. `lookup` awaits the six results of step 3 (`Promise.all`, each already bounded), then reads source 8 without waiting: if its promise has settled, the claims facts go in the bundle; otherwise `claims` is `{ state: 'pending' }` (01:10.9, 01:11.5).
 6. `assembleBundle` classifies each result (section 12) and fills `checked`, `messages`, `floodInsuranceStatement` and `quietHouseLine`.
@@ -393,7 +398,7 @@ class MemoryCache {
 - Entries are kept in a `Map` in insertion order, which is fetch-time order because `set` deletes and re-inserts a key. `set` on a full cache first deletes the first key of the map, the oldest (01:12.8).
 - `get` deletes and ignores an entry whose age is `ttlMs` or more (01:12.5). Every `get` and `set` also drops expired entries from the front of the map, so expired entries never outlive the next cache access.
 - `set` is called only for "answered" results (01:12.4).
-- Keys (01:12.2): geocoder `key('geocoder', normalizedAddress)`; flood and water `key(s, String(x), String(y))`; NRI `key('nri', tract)`; disasters and radon `key(s, countyFips)`; NY inventory `key('nylsl', housePart, zip5)`; claims `key('claims', zip5)`. Only the hex hash is stored (01:12.3).
+- Keys (01:12.2): geocoder `key('geocoder', normalizedAddress)`; flood, water and radon `key(s, String(x), String(y))`; NRI `key('nri', tract)`; disasters `key('disasters', countyFips)`; NY inventory `key('nylsl', housePart, zip5)`; claims `key('claims', zip5)`. Only the hex hash is stored (01:12.3).
 - The cache lives in module scope in server memory. It is never written to disk or to a shared store (01:12.7).
 
 ### 9.2 In-flight source 8 calls
@@ -454,12 +459,12 @@ export function handleClaimsRoute(svc: RecordsService, limits: Limiters, req: Pl
 
 Records route, in order:
 
-1. Not POST: 405 with `{ message: "Please use the address form." }`.
+1. Not POST: 405 with `{ message: "Please use the address form." }` (01:13.1).
 2. Rate limits (section 10): 429 with the message.
 3. Body over `MAX_BODY_BYTES`, not JSON, not an object with exactly one key `address` whose value is a string: 400 with `{ message: <the 01:1.2 message> }` (01:1.3).
 4. Clean the address (01:1.1). Empty or longer than `MAX_ADDRESS_CHARS`: 200 with `{ state: 'refused', message }` (01:1.2).
 5. `svc.lookup(address)`: 200 with the `RecordsResponse`.
-6. Any thrown error: 500 with `{ message: "The records could not be read. Please try again." }`, and a log event with kind "error" only (01:13.8).
+6. Any thrown error: 500 with `{ message: "The records could not be read. Please try again." }` (01:13.1), and a log event with kind "error" only (01:13.8).
 
 Claims route: the same steps with the claims limiter, the body `{ zip5 }` with exactly five digits (01:10.11), and `svc.claims(zip5)`. It has no instance cap, because requirement 17 sets that cap for records lookups only.
 
@@ -483,7 +488,7 @@ Neither route reads a query string, and neither sets a cookie (01:1.6, 01:16.4).
 
 ### 12.2 Template lines (`templates.ts`)
 
-`{x}` is a value from the item's `record`. `{scope}` is the scope word from section 6. Every line goes through `finalizeLine` (section 13) before it is stored. Exact wording:
+`{x}` is a value from the item's `record`. `{scope}` is the scope word from section 6, for example "this parish". Every line goes through `finalizeLine` (section 13) before it is stored. Exact wording:
 
 | Item | Template |
 |---|---|
@@ -492,8 +497,8 @@ Neither route reads a query string, and neither sets a cookie (01:1.6, 01:16.4).
 | Flood insurance line (page, H7) | "A federally backed mortgage for a building in a special flood hazard area requires flood insurance." |
 | Hazard finding | "The FEMA National Risk Index ({NRI_VER}) rates this census tract {rating} for {hazard name}." |
 | Hazard quiet | "The FEMA National Risk Index ({NRI_VER}) lists {hazard name} for this census tract as: {rating}." |
-| Disaster quiet | "FEMA lists {count} federal disaster declarations for this {scope}. The most recent was declared on {latestDate}: {latestTitle}." With `partial`, "{count}" reads "at least {count}". One declaration reads "1 federal disaster declaration". |
-| Disaster letter fact | "FEMA lists {count} federal disaster declarations for this {scope}: " then "{n} {incidentType}" for each type, joined by commas, then "." |
+| Disaster quiet | "FEMA lists {count} federal disaster declarations for {scope}. The most recent was declared on {latestDate}: {latestTitle}." With `partial`, "{count}" reads "at least {count}". One declaration reads "1 federal disaster declaration". |
+| Disaster letter fact | "FEMA lists {count} federal disaster declarations for {scope}: " then "{n} {incidentType}" for each type, joined by commas, then "." |
 | Service line, address, lead | "The New York inventory lists the service line at this address as lead. Customer side: {customer_sl_material}. Public side: {current_public_side_sl}. Public side installed: {public date}. Customer side installed: {customer date}." |
 | Service line, address, galvanized | The same, with "as galvanized requiring replacement". |
 | Service line, address, unknown | "The water system has not yet identified the material of the service line at this address." |
@@ -506,8 +511,8 @@ Neither route reads a query string, and neither sets a cookie (01:1.6, 01:16.4).
 | Water, one system | "{PWS_Name} ({PWSID}) is the water system that likely serves this address, by EPA's service area map." With "Modeled": "EPA modeled this boundary." |
 | Water, several | "These are the water systems that likely serve this address, by EPA's service area map: {PWS_Name} ({PWSID}), ..." |
 | Water unknown (01:8.7) | "The inventory does not name the water system. It lists the locality as {locality}." |
-| Radon finding | "EPA's radon map predicts zone 1 for this {scope}, the zone with the highest predicted indoor radon levels. EPA advises testing every home for radon." |
-| Radon quiet | "EPA's radon map predicts zone {RadonZone} for this {scope}. EPA advises testing every home for radon." |
+| Radon finding | "EPA's radon map predicts zone 1 for {scope}, the zone with the highest predicted indoor radon levels. EPA advises testing every home for radon." |
+| Radon quiet | "EPA's radon map predicts zone {RadonZone} for {scope}. EPA advises testing every home for radon." |
 | Claims, complete | "FEMA lists {count} flood insurance claims in this ZIP code, in {yearCount} years from {firstYear} to {lastYear}." One claim reads "1 flood insurance claim ... in {year}." |
 | Claims, incomplete | "FEMA lists {count} flood insurance claims in this ZIP code. The years of loss could not all be read in time." |
 | Quiet house | "No high ratings on these records." |
@@ -522,7 +527,7 @@ Rules for these lines:
 
 ### 12.3 Messages (`messages.ts`)
 
-`messages.ts` holds, as constants, every message in 01:13.1 to 01:13.4, the 01:1.2 message, the 429 messages in 01:17.3 and 01:17.4 (with `{n}`), and the three handler messages in section 11. `messageFor(source, kind, scope)` applies 01:13.5 ("The other records are below.") and 01:13.6 ("this parish", "this borough").
+`messages.ts` holds, as constants, every message in 01:13.1 to 01:13.4 and 01:13.9 (including the 405 and 500 route messages), the 01:1.2 message, and the 429 messages in 01:17.3 and 01:17.4 (with `{n}`). `messageFor(source, kind, scopeWord)` applies 01:13.5 ("The other records are below.") and 01:13.6 (the scope word in place of "this county").
 
 ## 13. Honesty: where each rule is enforced (`honesty.ts`)
 
@@ -545,7 +550,7 @@ export function finalizeLine(source: RecordSourceId, scope: Scope, line: string,
 
 | Rule | Enforced in | Tested by |
 |---|---|---|
-| H1 tract, county, point | `templates.ts` scope words; `finalizeLine` step 2; scope word from the county name (section 6) | P01.18, 01:5.3 example |
+| H1 tract, county, point | `templates.ts` scope words; `scopeWordFor` (section 6); `finalizeLine` step 2 | P01.18, P01.26, 01:2.8 and 01:5.3 examples |
 | H2 unknown lines | `templates.ts` unknown lines quote no material | P01.19 |
 | H3 street-level | `matchKind` (7.2); service line selection (01:6.5, 01:6.6); street-level lines have no numbers | P01.6, P01.7, P01.19 |
 | H4 never safe | `finalizeLine` step 2; `quietHouseLine` in `bundle.ts`; `checked` list | P01.18, P01.23 |
@@ -573,11 +578,11 @@ Recorded once from the real API, then committed. Rows from the New York inventor
 |---|---|
 | `geocoder/perdido.json` | recorded, with the Counties layer |
 | `geocoder/no-match.json` | recorded, for a nonsense address |
-| `geocoder/edited-16-example-ave-ny.json` | a recorded New York response, house part replaced by "16 EXAMPLE AVE", coordinates replaced by made-up values, ZIP kept |
+| `geocoder/edited-16-example-ave-ny-delaware-park-point.json` | a recorded New York response, house part replaced by "16 EXAMPLE AVE", coordinates replaced by the Delaware Park point, ZIP kept |
 | `nfhl/perdido.json` | recorded: zone X, levee subtype, `SFHA_TF` "F" |
 | `nfhl/eff-date-error.json` | recorded: the HTTP 200 body with the `error` object (verified.md Part 1) |
-| `nfhl/empty.json` | recorded at a point outside the map, for example open ocean |
-| `nfhl/sfha.json` | recorded at a point in a mapped AE zone that is not an address (for example a river channel) |
+| `nfhl/empty-open-water-gulf-of-mexico.json` | recorded at a made-up point in open water, about 25 N, 90 W, far offshore |
+| `nfhl/sfha-public-land-bonnet-carre-spillway.json` | recorded at a made-up point on public land in the Bonnet Carre Spillway, Louisiana, expected to be in an SFHA. If the recorded `SFHA_TF` is not "T", the recording task picks another public-land point and renames the file |
 | `nri/perdido-tract.json` | recorded, tract 22071013400 |
 | `nri/empty.json` | recorded, for a tract id that does not exist |
 | `disasters/orleans-page-1.json` | recorded, the first 1000 rows (39 rows) |
@@ -587,13 +592,22 @@ Recorded once from the real API, then committed. Rows from the New York inventor
 | `nylsl/edited-unknown.json`, `nylsl/edited-copper.json` | recorded rows, edited the same way |
 | `nylsl/metadata.json` | recorded `api/views/j63k-4n92.json`, trimmed to `name` and `rowsUpdatedAt` |
 | `water/perdido.json` | recorded: LA1071009 |
-| `water/none.json` | recorded at an open-ocean point |
+| `water/none-open-water-gulf-of-mexico.json` | recorded at the same open-water point |
 | `water/synthetic-overlap.json` | two recorded features joined into one response |
-| `radon/orleans.json`, `radon/erie.json` | recorded: zones 3 and 1 |
+| `radon/orleans-perdido.json` | recorded at the Perdido St point: zone 3 |
+| `radon/zone-1-public-land-delaware-park-buffalo.json` | recorded at a made-up point in Delaware Park, Buffalo (public land): Erie County, zone 1 |
+| `radon/leading-zero-public-land-bushnell-park-hartford.json` | recorded at a made-up point in Bushnell Park, Hartford (public land): `CountyFIPS` "9003", zone 3 (verified.md Part 5) |
 | `claims/70112-page-1.json`, `claims/70112-page-2.json` | recorded: 1000 and 183 `yearOfLoss` rows |
 | `claims/zero.json` | recorded for a ZIP with no claims |
 
-The fixture-check hook and `npm run check:fixtures` cover the address part. Coordinates in edited New York cases are replaced by hand, and a test checks that `geocoder/edited-16-example-ave-ny.json` holds only round, made-up coordinates.
+Made-up points (approved for requirements rev 0.4):
+
+- Each is open water or public land, never a building.
+- Each file name says what the point is.
+- `fixtures/README.md` has one line per made-up point: the coordinates, what the point is, and why it was chosen. The recording task writes those lines.
+- `scripts/check-fixture.ts` today accepts only `.json` files under `fixtures/`. A task (tasks.md, task 2.1) lets it accept `fixtures/README.md`, test first, before the README is written.
+
+The fixture-check hook and `npm run check:fixtures` cover the address part. A test checks that every coordinate pair in the fixtures is either the Perdido St point or one of the points listed in `fixtures/README.md`.
 
 ### 15.3 Generators (`test/arbitraries.ts`)
 
@@ -637,13 +651,19 @@ All property tests live in `packages/records/test/` and are named `P01.<n>: ...`
 | P01.23 | `assembleBundle` | `arbBundleInputs` with no finding | `quietHouseLine` is the exact text and `checked` is complete |
 | P01.24 | `service.lookup`, `service.claims`, `loadClaimsForLetter` | a source 8 latency from 0 to 15 s, a claims request time, an App answer time | the bundle holds the final facts or "pending"; `claims` returns the same result, or a timeout by 10 s after the call started; `FakeHttp.calls` shows one source 8 call while one is running; the App result is the claims if the answer came by 12 s, else the timeout message, and does not change later |
 | P01.25 | `handleRecordsRoute`, `handleClaimsRoute`, `FixedWindowLimiter`, `clientIp` | `arbRequests` | at most `RECORDS_PER_CLIENT` and `CLAIMS_PER_CLIENT` served per key per window; at most `RECORDS_PER_INSTANCE` records requests served per instance window; refusals call no source and carry the right message; `<n>` equals the time left, rounded up, at least 1; windows are fixed; the IP used is the last header entry or "no-forwarded-for"; the limiter's map holds no expired key after a `hit` |
+| P01.26 | `scopeWordFor`, `templates.ts`, `messageFor` | `fc.oneof` of the observed names in 01:2.8, random words followed by "County", "Parish", "Borough" or "City" in random case, `arbAnyText`, empty and missing names | the scope word follows the last word as 01:2.8 says; every disaster and radon line and every county message contains that scope word and none of the other four |
 
 The example tests listed at the end of requirements.md use the fixtures in section 15.2 directly.
 
-## 16. Open questions
+## 16. Decisions from the 0.1 open questions
 
-1. TypeScript 7 and Next.js 15. The repository uses TypeScript 7.0.2. Next.js 15 runs its own type check during `next build` through the `typescript` package, and I have not checked that it works with TypeScript 7. If it does not, `packages/web` can set `typescript.ignoreBuildErrors` and rely on our own `npm run typecheck`, or pin TypeScript 5 for that package only. Which do you prefer, if it comes to that?
-2. Scope words for other county types. The Counties layer gives names such as "Orleans Parish". Names that end in "city" (Virginia's independent cities), "Census Area" or "Municipality" (Alaska) get "this county" under requirement 13.6, which is not their own word. Should the scope word follow the last word of the name for these too ("this city", "this census area"), which would need a requirements change?
-3. The geocoder's Counties layer is added to the source 1 call (data.md, verified.md Part 4) so that 01:5.8 and 01:13.6 can be met. Requirement 2.2 does not list `NAME`. Should 01:2.2 name it in a revision 0.4, or is the design note enough?
-4. Fixtures for an SFHA point and an empty flood map. Section 15.2 records them at points that are not addresses (a river channel, open ocean). Are made-up points acceptable in fixtures, given that the fixture check only covers street addresses?
-5. Handler messages not in requirements. Section 11 adds "Please use the address form." (405) and "The records could not be read. Please try again." (500). Are these wordings acceptable?
+1. TypeScript 7 with Next.js 15: decision 6 in section 1.
+2. Scope word: from the county name's last word, "this area" for other endings (requirements 01:2.8).
+3. County name: in 01:2.2.
+4. Made-up points: accepted on open water or public land, named in the file name and listed in `fixtures/README.md` (section 15.2).
+5. The 405 and 500 messages: in 01:13.1.
+
+## 17. Open questions
+
+1. The two corrections in requirements rev 0.4 (radon by point, Connecticut disasters skipped) came from checks made after your answers. Do you accept them?
+2. Connecticut disasters could be read rather than skipped: the radon layer's point query returns the former county code ("9003" for Hartford), which OpenFEMA uses. That would make source 4 wait for source 7 in Connecticut and tie two unrelated sources together, so the draft skips it. Is skipping right for spec 01?

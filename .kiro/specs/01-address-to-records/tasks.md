@@ -1,0 +1,361 @@
+# Spec 01: Address to records. Tasks
+
+Built from requirements.md rev 0.4 and design.md rev 0.2.
+
+## How every task runs
+
+Each task is test first:
+
+1. **Red.** Write the tests the task lists, named with their ids (`P01.<n>: ...` or `01:<req>.<n> ...`). Write no product code yet, beyond empty exports needed for the test file to load. Run only those test files with `npx vitest --run <files>`. Copy the summary line and the first failure reason into the "Test-first log" at the end of this file, under the task id. The tests must fail for the reason the task names, not for a typo or a missing file.
+2. **Green.** Write the code. Run the same files until they pass, then `npm test` and `npm run typecheck`. Both must exit 0.
+3. **Done.** The task is done when step 2 passes and no other test broke. Mark it complete. The PostTaskExec hook then logs it to .kiro/EVIDENCE.md, and the Vitest reporter will already have logged any failed property test from step 1.
+
+Rules for all tasks:
+
+- No task calls the network, except task 2.2 (recording fixtures) and the install step of task 14.1. Each of those asks the user first and stops if the answer is no.
+- Tests use `FakeClock`, `FakeHttp`, `CaptureLogger` and the recorded fixtures. `FakeHttp` throws on any URL it was not given.
+- Every new line of text follows copy.md.
+- Never edit .kiro/EVIDENCE.md by hand.
+
+## Tasks
+
+- [ ] 1. Package and test harness
+
+  - [ ] 1.1 Create `packages/records` and the named numbers
+    - Add `packages/records/package.json` ("@what-haunts/records", "type": "module", no dependencies) and add `packages/*/test/**/*.test.ts` to the root `vitest.config.ts` include list and `packages` to the root `tsconfig.json` include list.
+    - Red: `test/limits.test.ts` asserts every constant in design section 3 by name and value: `RECORDS_PER_CLIENT` 10, `CLAIMS_PER_CLIENT` 10, `RECORDS_PER_INSTANCE` 120, `WINDOW_SECONDS` 60, the budgets, `CACHE_TTL_MS`, `CACHE_MAX_ENTRIES` 500, `MAX_ADDRESS_CHARS` 200, `MAX_BODY_BYTES` 2048. Fails because `src/limits.ts` exports nothing.
+    - Green: `src/limits.ts`.
+    - _Criteria: requirement 17 named limits table, 01:1.2, 01:1.3, 01:11.2, 01:11.3, 01:11.4, 01:11.6, 01:12.1, 01:12.8, 01:10.12 (12 second wait value)_
+
+  - [ ] 1.2 Fake clock
+    - Red: `test/fake-clock.test.ts`: `sleep` resolves only after `advance` passes its time; timers fire in time order; an aborted `sleep` rejects with an AbortError; `runAll` empties the queue; `now` never goes back. Fails because `test/fake-clock.ts` is empty.
+    - Green: `test/fake-clock.ts` and the `Clock` interface in `src/deps.ts`.
+    - _Criteria: none directly; needed by P01.16, P01.17, P01.24, P01.25_
+
+  - [ ] 1.3 Fake HTTP client, fixture loader and capture logger
+    - Red: `test/fake-http.test.ts`: a scripted step returns its fixture after its latency on the fake clock; an unscripted URL throws; an abort before the latency rejects and is recorded in `calls`; "network-error" steps throw `NetworkError`. `test/capture-logger.test.ts`: events are kept and serialized exactly as `consoleLogger` would write them. Fails because the modules are empty.
+    - Green: `test/fake-http.ts`, `test/fixtures.ts`, `test/capture-logger.ts`, the `HttpClient` and `Logger` interfaces and `NetworkError` in `src/deps.ts`, and `src/log.ts` (`consoleLogger`, `LogEvent`).
+    - _Criteria: 01:16.2 (the `LogEvent` shape)_
+
+  - [ ] 1.4 Data shapes
+    - Red: `test/types.test.ts` uses `expectTypeOf` to assert the shapes in design section 5: `SourceResult` has exactly four states and only source 8 may be "pending" in the bundle; `HttpsUrl` rejects a string without "https://"; `ScopeWord` has five values; `RecordBundle.quietHouseLine` is the exact text or null. Fails at type check because `src/types.ts` is empty.
+    - Green: `src/types.ts`.
+    - _Criteria: 01:11.9 (one result per source, by type), 01:14.1 (link type), 01:15.7_
+
+- [ ] 2. Fixtures
+
+  - [ ] 2.1 Let the fixture check accept `fixtures/README.md`
+    - Red: in `scripts/check-fixture.test.ts`, add tests: `fixtures/README.md` passes when it holds no street address other than the allowed ones; a README with another street address fails; any other non-JSON file under `fixtures/` still fails. Fails because the check rejects every non-JSON file.
+    - Green: change `scripts/check-fixture.ts`.
+    - _Criteria: 01:16.5_
+
+  - [ ] 2.2 Record the fixtures (network; ask first)
+    - Ask the user before running any call. List the calls first: each URL from design section 15.2, with the Perdido St address, the made-up points, the Counties layer, and the inventory queries. Stop if the answer is no.
+    - Red: before recording, run `npm run check:fixtures` and the fixture tests to show the files are missing (the example tests in later tasks will fail on them).
+    - Record each response once and save it under `fixtures/<source>/` with the file names in design section 15.2. Confirm the SFHA point gives `SFHA_TF` "T", and the open-water point gives no flood or water feature. Pick another public-land or open-water point and rename the file if not.
+    - Write `fixtures/README.md` with one line per made-up point: coordinates, what the point is (open water or public land, never a building), and why it was chosen.
+    - Run `npm run check:fixtures`. It must pass.
+    - _Criteria: 01:16.5; enables every example test in requirements.md_
+
+  - [ ] 2.3 Edit the New York fixtures
+    - Red: `test/fixtures.test.ts` asserts that every `nylsl/edited-*.json` row has `street_address` "16 EXAMPLE AVE" or "EXAMPLE AVE", and that `geocoder/edited-16-example-ave-ny-delaware-park-point.json` holds "16 EXAMPLE AVE" and the Delaware Park point. Fails on the recorded, unedited rows.
+    - Green: edit the rows and the geocoder file as testing.md says: house number and street replaced, coordinates replaced by the Delaware Park point, other fields kept.
+    - _Criteria: 01:16.5_
+
+  - [ ] 2.4 Coordinate allow list
+    - Red: in `test/fixtures.test.ts`, assert that every coordinate pair found in any fixture is the Perdido St point or a point listed in `fixtures/README.md`. Write it first against a temporary fixture with an unlisted pair, and see it fail.
+    - Green: the helper that parses `fixtures/README.md` points; remove the temporary fixture.
+    - _Criteria: 01:16.5_
+
+- [ ] 3. Normalizers
+
+  - [ ] 3.1 Category normalizer
+    - Red: `test/category.test.ts`: P01.1, P01.2, P01.3, P01.4, and the example test 01:7.5 with all 27 observed spellings verbatim from verified.md Part 3 and their expected categories, including blank, "Err:508", "#REF!" and "un?known".
+    - Green: `src/normalize/category.ts` (`letterFold`, `normalizeCategory`, `SEVERITY`).
+    - _Criteria: 01:7.1, 01:7.2, 01:7.3, 01:7.4, 01:7.5. Properties: P01.1, P01.2, P01.3, P01.4_
+
+  - [ ] 3.2 Address normalization and matching
+    - Red: `test/address-match.test.ts`: P01.5, P01.6; examples for `splitHousePart` ("1300 PERDIDO ST", "37-10 999 ST", "12B EXAMPLE RD", "EXAMPLE AVE"), a ";"-tail row ("16 EXAMPLE AVE; BUFFALO, NY 14202"), and `zip5Of` (a five-digit ZIP, a ZIP+4 shape, no ZIP).
+    - Green: `src/normalize/address.ts`.
+    - _Criteria: 01:6.4, 01:2.6 (ZIP5 derivation). Properties: P01.5, P01.6_
+
+  - [ ] 3.3 Installation dates
+    - Red: `test/dates.test.ts`: P01.8 and examples "0", "", "1950-01-01", "1950-13-40".
+    - Green: `src/normalize/dates.ts`.
+    - _Criteria: 01:6.12. Properties: P01.8_
+
+  - [ ] 3.4 SoQL literals
+    - Red: `test/soql.test.ts`: round trip property part of P01.9 (`readLiteral(quoteLiteral(s)) === s`), and examples with quotes, percent signs and underscores.
+    - Green: `src/soql.ts`.
+    - _Criteria: 01:6.3. Properties: P01.9 (literal part)_
+
+  - [ ] 3.5 Scope word
+    - Red: `test/scope-word.test.ts`: every row of the example table in 01:2.8 as an example test, and the scope part of P01.26 (any name, any case, empty and missing names).
+    - Green: `scopeWordFor` in `src/templates.ts`.
+    - _Criteria: 01:2.8. Properties: P01.26 (scope word part)_
+
+- [ ] 4. Honesty module
+
+  - [ ] 4.1 Banned words, building phrases and value cleaning
+    - Red: `test/honesty.test.ts`: `BANNED_WORDS` matches "safe", "Safely", "SAFETY", "risk-free", "no risk" and not "unsafe" or "safeguard"; `BUILDING_PHRASES` matches the six H1 phrases in any case; `cleanValue` turns em and en dashes into "-", removes emoji and control characters.
+    - Green: those parts of `src/honesty.ts`.
+    - _Criteria: 01:13.7, 01:15.3, 01:15.4 (the checks themselves)_
+
+  - [ ] 4.2 Numbers and dates
+    - Red: in `test/honesty.test.ts`: examples for `numbersAndDates` ("1,183" gives "1183"; "December 2025" gives "2025-12"; "2026-01-24T00:00:00.000Z" and "January 24, 2026" give "2026-01-24"; "LA1071009" gives nothing; "12.5%" gives "12.5%"), and a property that every number and date written by a generator into a sentence is found.
+    - Green: `numbersAndDates` and `recordTokens`.
+    - _Criteria: 01:15.2 (the check), H5_
+
+  - [ ] 4.3 The line gate
+    - Red: in `test/honesty.test.ts`: `finalizeLine` replaces a line holding a banned word, a building phrase at tract, county, zip or water scope, a water line without "likely serve", or a number not in the record, with "The source record is linked below.", and logs one "honesty-fallback" event; it keeps a clean line unchanged.
+    - Green: `finalizeLine`.
+    - _Criteria: 01:8.5, 01:15.2, 01:15.3, 01:15.4, H1, H4, H5, H9_
+
+- [ ] 5. Messages
+
+  - [ ] 5.1 Fixed messages and `messageFor`
+    - Red: `test/messages.test.ts`: the example test 01:13.1 with every message in the table verbatim, including the 405 and 500 route messages; 01:13.2, 01:13.3, 01:13.4 and 01:13.9 verbatim; 01:1.2 verbatim; the 429 messages of 01:17.3 and 01:17.4 with `<n>` filled; `messageFor` adds "The other records are below." only when another source answered (01:13.5) and uses the scope word (01:13.6); every message passes the copy checks of 4.1 (01:13.7).
+    - Green: `src/messages.ts`.
+    - _Criteria: 01:1.2, 01:13.1, 01:13.2, 01:13.3, 01:13.4, 01:13.5, 01:13.6, 01:13.7, 01:13.9, 01:17.3, 01:17.4 (text). Properties: P01.26 (message part)_
+
+- [ ] 6. Budgets and retries
+
+  - [ ] 6.1 `callWithBudget`
+    - Red: `test/budget.test.ts` on `FakeClock`: a slow attempt is aborted at `min(perCallMs, deadline)` and gives "timeout"; a network error or HTTP 5xx with 1.5 s or more left is retried once; with less than 1.5 s left it is not; a 4xx is not retried; a property that, for any latencies and outcomes, there are at most two attempts and nothing runs past the end.
+    - Green: `src/budget.ts`.
+    - _Criteria: 01:11.2, 01:11.3, 01:11.4, 01:11.6. Properties: P01.16 (single-call part)_
+
+- [ ] 7. Cache
+
+  - [ ] 7.1 `MemoryCache` get, set, expiry and cap
+    - Red: `test/cache.test.ts`: P01.17 (cache part) on `FakeClock`: served if and only if younger than 24 h; expired entries dropped on the next access; size never above 500; the oldest by fetch time goes first; keys are 64 hex characters and contain no part of the input text.
+    - Green: `src/cache.ts` without `getOrStart`.
+    - _Criteria: 01:12.1, 01:12.2, 01:12.3, 01:12.5, 01:12.7, 01:12.8. Properties: P01.17 (cache part)_
+
+  - [ ] 7.2 In-flight calls
+    - Red: in `test/cache.test.ts`: `getOrStart` joins a running call younger than its budget; starts a new one when the running call is as old as its budget or older; puts an answered result in the cache when it settles; never caches a failed result.
+    - Green: `getOrStart`.
+    - _Criteria: 01:10.8, 01:10.10, 01:12.4. Properties: P01.24 (in-flight part), P01.17 (failed results part)_
+
+- [ ] 8. Source clients
+
+  Each sub-task: Red is `test/sources/<source>.test.ts` with `buildUrl` examples checked against the URLs in verified.md, `parse` examples on the recorded fixtures, and one `fetchX` test on `FakeHttp`. Green is `src/sources/<source>.ts`.
+
+  - [ ] 8.1 Geocoder
+    - Tests: `buildUrl` asks for `layers=Census Tracts,Counties`; `parse` of `geocoder/perdido.json` gives the place with tract 22071013400, county FIPS 22071 and `countyName` "Orleans Parish"; `geocoder/no-match.json` gives no match; a body without the Counties layer gives `countyName` null.
+    - _Criteria: 01:2.1, 01:2.2, 01:2.3, 01:2.4, 01:2.5, 01:2.7_
+  - [ ] 8.2 Flood zone
+    - Tests: `outFields` is exactly `FLD_ZONE,ZONE_SUBTY,SFHA_TF,DFIRM_ID`, with no `EFF_DATE`; `nfhl/eff-date-error.json` (HTTP 200 with `error`) parses as an error (example 01:3.3); `nfhl/perdido.json` gives one feature.
+    - _Criteria: 01:3.1, 01:3.2, 01:3.3_
+  - [ ] 8.3 Risk index
+    - Tests: `where` is `TRACTFIPS='<tract>'` built with `quoteLiteral`; `nri/perdido-tract.json` gives `NRI_VER` "December 2025" and all 18 ratings (example 01:4.2); `nri/empty.json` gives no data; an `error` body is an error.
+    - _Criteria: 01:4.1, 01:4.2, 01:4.7, 01:4.8_
+  - [ ] 8.4 Disaster declarations
+    - Tests: paging stops on a short page; the budget ending between pages gives `complete: false`; `disasters/orleans-page-1.json` parses.
+    - _Criteria: 01:5.1, 01:5.7_
+  - [ ] 8.5 New York inventory
+    - Tests: the query holds `zip_code` and the street core only inside literals (P01.9, query part); the core keeps only A to Z, 0 to 9 and space; non-matching candidate rows are dropped before the result is returned; `nylsl/metadata.json` gives the update date; a metadata failure falls back to "2026-10-06".
+    - _Criteria: 01:6.1, 01:6.3, 01:6.4, 01:6.15. Properties: P01.9 (query part)_
+  - [ ] 8.6 Water systems
+    - Tests: point query with the six `outFields`; `water/perdido.json` gives LA1071009; `water/none-open-water-gulf-of-mexico.json` gives no feature; `water/synthetic-overlap.json` gives two.
+    - _Criteria: 01:8.1_
+  - [ ] 8.7 Radon zones
+    - Tests: the query is a point query, never `CountyFIPS`; `radon/orleans-perdido.json` gives zone 3; `radon/zone-1-public-land-delaware-park-buffalo.json` gives zone 1; `radon/leading-zero-public-land-bushnell-park-hartford.json` gives zone 3 with `CountyFIPS` "9003".
+    - _Criteria: 01:9.1_
+  - [ ] 8.8 NFIP claims
+    - Tests: `$select=yearOfLoss` only and no `$apply`; the two 70112 pages give 1,183 rows; the budget ending between pages gives `complete: false`; `claims/zero.json` gives count 0.
+    - _Criteria: 01:10.1, 01:10.2_
+
+- [ ] 9. Classification
+
+  Each sub-task: Red is `test/classify/<source>.test.ts`. Green is `src/classify/<source>.ts`.
+
+  - [ ] 9.1 Flood zone
+    - Tests: P01.12; example 01:3.5 on `nfhl/perdido.json`; the SFHA fixture makes a finding and sets the flag; the empty fixture makes the "no data" quiet room; several features keep each distinct pair.
+    - _Criteria: 01:3.4, 01:3.5, 01:3.6, 01:3.7, 01:15.7, H7. Properties: P01.12_
+  - [ ] 9.2 Hazards
+    - Tests: P01.10; example 01:4.3 on the Perdido tract (hurricane Very High; inland flooding, hail, lightning, cold wave Relatively High; 13 quiet); an unseen rating is a quiet room shown as recorded.
+    - _Criteria: 01:4.3, 01:4.4, 01:4.5. Properties: P01.10_
+  - [ ] 9.3 Disaster history
+    - Tests: P01.11; example 01:5.3 and 01:5.4 on the Orleans fixture (quiet room, no finding, "this parish"); zero declarations make the "no data" quiet room and no letter fact; a partial read says "at least".
+    - _Criteria: 01:5.2, 01:5.3, 01:5.4, 01:5.5, 01:5.6, 01:5.7. Properties: P01.11_
+  - [ ] 9.4 Service line
+    - Tests: P01.7; examples 01:6.8 and 01:6.12 on the edited lead row with `customer_sl_installation` "0"; 01:6.6 on the edited street-level row; an unknown row makes a finding; a copper row makes a quiet room with `sl_category` kept as recorded; no match makes the "no data" quiet room.
+    - _Criteria: 01:6.5, 01:6.6, 01:6.7, 01:6.8, 01:6.9, 01:6.10, 01:6.11, 01:6.12, 01:7.6. Properties: P01.7_
+  - [ ] 9.5 Water system
+    - Tests: one, several and no systems; "Modeled" adds the modeled note; the 01:8.7 fallback appears only with a service line finding and no known system.
+    - _Criteria: 01:8.2, 01:8.3, 01:8.4, 01:8.6, 01:8.7. Properties: P01.15 (listing part)_
+  - [ ] 9.6 Radon
+    - Tests: P01.13 (classification part); zone 3 on the Orleans fixture is a quiet room; zone 1 on the Delaware Park fixture is a finding.
+    - _Criteria: 01:9.2, 01:9.3, 01:9.4. Properties: P01.13 (classification part)_
+  - [ ] 9.7 NFIP claims
+    - Tests: P01.14; the 70112 pages give 42 years from 1978 to 2026; an incomplete read gives no years; count 0 gives the "no data" line; no finding and no quiet room.
+    - _Criteria: 01:10.3, 01:10.4, 01:10.5, 01:10.7. Properties: P01.14_
+
+- [ ] 10. Template lines
+
+  - [ ] 10.1 Every template in design section 12.2
+    - Red: `test/templates.test.ts`: one example per row of the table in design section 12.2, filled from fixtures; P01.19; the line parts of P01.13, P01.15 and P01.26; example 01:7.7 ("recorded as copper"); the flood insurance line.
+    - Green: `src/templates.ts`, with every line passed through `finalizeLine`.
+    - _Criteria: 01:3.8, 01:4.6, 01:5.8, 01:6.13, 01:6.14, 01:7.7, 01:8.5, 01:9.3, 01:9.5, 01:10.6, 01:15.1, H1, H2, H3, H9. Properties: P01.19, P01.13 (line part), P01.15 (line part), P01.26 (line part)_
+
+- [ ] 11. Record bundle
+
+  - [ ] 11.1 `assembleBundle`
+    - Red: `test/bundle.test.ts`: P01.18, P01.20, P01.21, P01.23 on `arbBundleInputs`; the checked list names seven record sources in order with the right result; `messages` follow source order; `quietHouseLine` is set only with no finding.
+    - Green: `src/bundle.ts` and `test/arbitraries.ts`.
+    - _Criteria: 01:11.8, 01:11.9, 01:14.1, 01:14.2, 01:14.3, 01:14.4, 01:15.2, 01:15.3, 01:15.4, 01:15.5, 01:15.6, 01:15.7, H4, H5, H6. Properties: P01.18, P01.20, P01.21, P01.23_
+
+- [ ] 12. Service
+
+  - [ ] 12.1 `lookup`
+    - Red: `test/service-lookup.test.ts` on `FakeClock` and `FakeHttp`: P01.16 on `arbSourceScript`; the geocoder runs first and its no match or failure calls no record source; sources 2 to 8 start together; ZIP5 missing skips sources 5 and 8; state other than "36" skips source 5; state "09" skips source 4 with the 01:13.9 message and no source 4 call (example 01:5.9); cache hits make no HTTP call; `fetchedAt` is set on each result.
+    - Green: `src/service.ts` (`lookup`).
+    - _Criteria: 01:2.4, 01:2.5, 01:2.6, 01:5.9, 01:6.2, 01:11.1, 01:11.2, 01:11.3, 01:11.5, 01:11.6, 01:11.8, 01:11.9, 01:12.6. Properties: P01.16_
+  - [ ] 12.2 `claims` and the pending state
+    - Red: `test/service-claims.test.ts`: the service part of P01.24 (pending or final in the bundle; the claims call returns the same result; one source 8 call while one runs; a dead in-flight call is restarted); 01:10.9.
+    - Green: `claims` in `src/service.ts`.
+    - _Criteria: 01:10.8, 01:10.9, 01:10.10, 01:11.4. Properties: P01.24 (service part)_
+  - [ ] 12.3 Logging
+    - Red: `test/service-logging.test.ts`: the service part of P01.22 with `CaptureLogger`: no address token, ZIP5, coordinate, IP or key in any event; one event per source call; point-, address- and ZIP-keyed sources log no tract or FIPS; a failed call logs no URL; `User-Agent` is set on every `fetchHttpClient` call (checked with a stub `fetch`).
+    - Green: logging calls in `src/service.ts`, and `src/http.ts`.
+    - _Criteria: 01:11.7, 01:16.1, 01:16.2, 01:16.3. Properties: P01.22 (service part)_
+
+- [ ] 13. Rate limits, route handlers and the App helper
+
+  - [ ] 13.1 Limiter
+    - Red: `test/limiter.test.ts`: the limiter part of P01.25 on `arbRequests` and `FakeClock`: fixed windows of `WINDOW_SECONDS`; refused requests count; `retryAfterSeconds` is the time left rounded up and at least 1; no expired key stays after a `hit`; `clientIp` takes the last `X-Forwarded-For` entry or "no-forwarded-for"; `clientKey` is 64 hex characters and differs for two salts.
+    - Green: `src/limiter.ts`.
+    - _Criteria: 01:17.1, 01:17.2, 01:17.5, 01:17.6, 01:17.7, 01:17.8, 01:17.9. Properties: P01.25 (limiter part)_
+  - [ ] 13.2 Records route handler
+    - Red: `test/handlers-records.test.ts`: a GET gives 405 with its message; the rate limits run before body checks, client first, then instance (examples 01:17.3 and 01:17.4: the eleventh request from one client, the 121st on one instance); a body over 2 KB, a non-object, an extra key or a non-string gives 400; an empty or over-long address gives the 01:1.2 message and no source call; the address is cleaned; a thrown error gives 500 with its message and no stack text; no cookie is set; the route part of P01.25 and P01.22.
+    - Green: `handleRecordsRoute` in `src/handlers.ts`.
+    - _Criteria: 01:1.1, 01:1.2, 01:1.3, 01:1.4, 01:1.6, 01:13.1 (route messages), 01:13.8, 01:16.4, 01:17.1, 01:17.3, 01:17.4, 01:17.7, 01:17.10. Properties: P01.25 (route part), P01.22 (route part)_
+  - [ ] 13.3 Claims route handler
+    - Red: `test/handlers-claims.test.ts`: example 01:10.11 (a ZIP+4 body gives 400 and no source call); a five-digit `zip5` returns `svc.claims`; the claims limiter applies with its own window; no instance cap on this route.
+    - Green: `handleClaimsRoute`.
+    - _Criteria: 01:1.6, 01:10.10, 01:10.11, 01:17.2, 01:17.3. Properties: P01.25 (claims part)_
+  - [ ] 13.4 App helper `loadClaimsForLetter`
+    - Red: `test/claims-client.test.ts`: the App part of P01.24 on a fake sleep: an answer by 12 s is used; a later one gives the NFIP timeout message and does not change the result afterwards (example 01:10.12, an answer at 12.5 s); the POST body is `{"zip5":"..."}`; the module imports nothing from `node:`.
+    - Green: `src/app/claims-client.ts`.
+    - _Criteria: 01:1.5, 01:1.6, 01:10.12. Properties: P01.24 (App part)_
+
+- [ ] 14. packages/web (last)
+
+  - [ ] 14.1 Next.js 15 package and the TypeScript 7 check (installs; ask first)
+    - Ask the user before `npm install`, because it reaches the npm registry. Stop if the answer is no.
+    - Red: `packages/web/test/adapter.test.ts`: `toPlainRequest` turns a `Request` into `{ method, headers, bodyText }` and `toResponse` turns `{ status, json }` into a `Response`, with no cookie. Fails because the adapter is empty.
+    - Green: `packages/web` with `next@15` pinned, `react`, `react-dom`, `src/adapter.ts`, `next.config`, and a `build` script. Set `NEXT_TELEMETRY_DISABLED=1` in the script.
+    - TypeScript 7 check: run `next build` once. If Next's type check fails under TypeScript 7, set `typescript.ignoreBuildErrors: true` in `next.config` and make the `build` script run `npm run typecheck` first. Do not install a second TypeScript. Record what happened, with the error line if any, on the "Result" line of design.md decision 6.
+    - _Criteria: 01:1.5, 01:16.4_
+  - [ ] 14.2 The two route files
+    - Red: `packages/web/test/routes.test.ts` imports the `POST` and `GET` exports of both route files, with the service built on `FakeHttp` through a test-only factory: POST reaches the handler; GET gives 405; the claims route reads `zip5` from the body only.
+    - Green: `app/api/records/route.ts` and `app/api/claims/route.ts`, built once per process with `realClock`, `fetchHttpClient`, `consoleLogger` and a fresh salt.
+    - _Criteria: 01:1.5, 01:1.6, 01:13.1 (405). Properties: none new_
+
+- [ ] 15. Checkpoint
+
+  - [ ] 15.1 Full run and traceability
+    - Run `npm test`, `npm run typecheck`, `npm run check:fixtures` and `npm run evidence:verify`. All must exit 0. Record the summary lines here.
+    - Scan every file changed in spec 01 for em and en dashes, emoji and the H4 words outside the rules that list them.
+    - Fill the "Tests" column of the table below with the test file and test name for each row, and confirm that no row is empty.
+    - Ask the user to review before spec 02.
+
+## Traceability
+
+| Criterion or property | Task | Test file |
+|---|---|---|
+| 01:1.1, 01:1.2, 01:1.3, 01:1.4 | 13.2 | handlers-records.test.ts |
+| 01:1.2, 01:1.3 (limits) | 1.1 | limits.test.ts |
+| 01:1.5 | 13.4, 14.1, 14.2 | claims-client.test.ts, adapter.test.ts, routes.test.ts |
+| 01:1.6 | 13.2, 13.3, 13.4, 14.2 | handlers-records.test.ts, handlers-claims.test.ts, claims-client.test.ts, routes.test.ts |
+| 01:2.1, 01:2.2, 01:2.3, 01:2.7 | 8.1 | sources/geocoder.test.ts |
+| 01:2.4, 01:2.5 | 8.1, 12.1 | sources/geocoder.test.ts, service-lookup.test.ts |
+| 01:2.6 | 3.2, 12.1 | address-match.test.ts, service-lookup.test.ts |
+| 01:2.8 | 3.5 | scope-word.test.ts |
+| 01:3.1, 01:3.2, 01:3.3 | 8.2 | sources/flood.test.ts |
+| 01:3.4, 01:3.5, 01:3.6, 01:3.7 | 9.1 | classify/flood.test.ts |
+| 01:3.8 | 10.1 | templates.test.ts |
+| 01:4.1, 01:4.2, 01:4.7, 01:4.8 | 8.3 | sources/nri.test.ts |
+| 01:4.3, 01:4.4, 01:4.5 | 9.2 | classify/hazards.test.ts |
+| 01:4.6 | 10.1 | templates.test.ts |
+| 01:5.1 | 8.4 | sources/disasters.test.ts |
+| 01:5.2, 01:5.3, 01:5.4, 01:5.5, 01:5.6 | 9.3 | classify/disasters.test.ts |
+| 01:5.7 | 8.4, 9.3 | sources/disasters.test.ts, classify/disasters.test.ts |
+| 01:5.8 | 10.1 | templates.test.ts |
+| 01:5.9 | 12.1 | service-lookup.test.ts |
+| 01:6.1, 01:6.3, 01:6.15 | 8.5 | sources/nylsl.test.ts |
+| 01:6.2 | 12.1 | service-lookup.test.ts |
+| 01:6.3 | 3.4, 8.5 | soql.test.ts, sources/nylsl.test.ts |
+| 01:6.4 | 3.2, 8.5 | address-match.test.ts, sources/nylsl.test.ts |
+| 01:6.5, 01:6.6, 01:6.7, 01:6.8, 01:6.9, 01:6.10, 01:6.11 | 9.4 | classify/service-line.test.ts |
+| 01:6.12 | 3.3, 9.4 | dates.test.ts, classify/service-line.test.ts |
+| 01:6.13, 01:6.14 | 10.1 | templates.test.ts |
+| 01:7.1, 01:7.2, 01:7.3, 01:7.4, 01:7.5 | 3.1 | category.test.ts |
+| 01:7.6 | 9.4 | classify/service-line.test.ts |
+| 01:7.7 | 10.1 | templates.test.ts |
+| 01:8.1 | 8.6 | sources/water.test.ts |
+| 01:8.2, 01:8.3, 01:8.4, 01:8.6, 01:8.7 | 9.5 | classify/water.test.ts |
+| 01:8.5 | 4.3, 10.1 | honesty.test.ts, templates.test.ts |
+| 01:9.1 | 8.7 | sources/radon.test.ts |
+| 01:9.2, 01:9.4 | 9.6 | classify/radon.test.ts |
+| 01:9.3 | 9.6, 10.1 | classify/radon.test.ts, templates.test.ts |
+| 01:9.5 | 10.1 | templates.test.ts |
+| 01:10.1, 01:10.2 | 8.8 | sources/claims.test.ts |
+| 01:10.3, 01:10.4, 01:10.5, 01:10.7 | 9.7 | classify/claims.test.ts |
+| 01:10.6 | 10.1 | templates.test.ts |
+| 01:10.8 | 7.2, 12.2 | cache.test.ts, service-claims.test.ts |
+| 01:10.9 | 12.2 | service-claims.test.ts |
+| 01:10.10 | 7.2, 12.2, 13.3 | cache.test.ts, service-claims.test.ts, handlers-claims.test.ts |
+| 01:10.11 | 13.3 | handlers-claims.test.ts |
+| 01:10.12 | 1.1, 13.4 | limits.test.ts, claims-client.test.ts |
+| 01:11.1, 01:11.5, 01:11.8, 01:11.9 | 12.1 | service-lookup.test.ts |
+| 01:11.2, 01:11.3, 01:11.6 | 1.1, 6.1, 12.1 | limits.test.ts, budget.test.ts, service-lookup.test.ts |
+| 01:11.4 | 1.1, 6.1, 12.2 | limits.test.ts, budget.test.ts, service-claims.test.ts |
+| 01:11.7 | 12.3 | service-logging.test.ts |
+| 01:12.1, 01:12.2, 01:12.3, 01:12.5, 01:12.7, 01:12.8 | 7.1 | cache.test.ts |
+| 01:12.4 | 7.2 | cache.test.ts |
+| 01:12.6 | 12.1 | service-lookup.test.ts |
+| 01:13.1, 01:13.2, 01:13.3, 01:13.4, 01:13.5, 01:13.6, 01:13.7, 01:13.9 | 5.1 | messages.test.ts |
+| 01:13.1 (route messages), 01:13.8 | 13.2 | handlers-records.test.ts |
+| 01:14.1, 01:14.2, 01:14.3, 01:14.4 | 11.1 | bundle.test.ts |
+| 01:15.1 | 10.1 | templates.test.ts |
+| 01:15.2, 01:15.3, 01:15.4 | 4.1, 4.2, 4.3, 11.1 | honesty.test.ts, bundle.test.ts |
+| 01:15.5, 01:15.6, 01:15.7 | 11.1, 9.1 | bundle.test.ts, classify/flood.test.ts |
+| 01:16.1, 01:16.2, 01:16.3 | 12.3 | service-logging.test.ts |
+| 01:16.4 | 13.2, 14.1 | handlers-records.test.ts, adapter.test.ts |
+| 01:16.5 | 2.1, 2.2, 2.3, 2.4 | check-fixture.test.ts, fixtures.test.ts |
+| Requirement 17 named limits table | 1.1 | limits.test.ts |
+| 01:17.1, 01:17.7 | 13.1, 13.2 | limiter.test.ts, handlers-records.test.ts |
+| 01:17.2 | 13.1, 13.3 | limiter.test.ts, handlers-claims.test.ts |
+| 01:17.3, 01:17.4 | 5.1, 13.2 | messages.test.ts, handlers-records.test.ts |
+| 01:17.5, 01:17.6, 01:17.8, 01:17.9 | 13.1 | limiter.test.ts |
+| 01:17.10 | 13.2 | handlers-records.test.ts |
+| P01.1, P01.2, P01.3, P01.4 | 3.1 | category.test.ts |
+| P01.5, P01.6 | 3.2 | address-match.test.ts |
+| P01.7 | 9.4 | classify/service-line.test.ts |
+| P01.8 | 3.3 | dates.test.ts |
+| P01.9 | 3.4, 8.5 | soql.test.ts, sources/nylsl.test.ts |
+| P01.10 | 9.2 | classify/hazards.test.ts |
+| P01.11 | 9.3 | classify/disasters.test.ts |
+| P01.12 | 9.1 | classify/flood.test.ts |
+| P01.13 | 9.6, 10.1 | classify/radon.test.ts, templates.test.ts |
+| P01.14 | 9.7 | classify/claims.test.ts |
+| P01.15 | 9.5, 10.1 | classify/water.test.ts, templates.test.ts |
+| P01.16 | 6.1, 12.1 | budget.test.ts, service-lookup.test.ts |
+| P01.17 | 7.1, 7.2 | cache.test.ts |
+| P01.18 | 11.1 | bundle.test.ts |
+| P01.19 | 10.1 | templates.test.ts |
+| P01.20 | 11.1 | bundle.test.ts |
+| P01.21 | 11.1 | bundle.test.ts |
+| P01.22 | 12.3, 13.2 | service-logging.test.ts, handlers-records.test.ts |
+| P01.23 | 11.1 | bundle.test.ts |
+| P01.24 | 7.2, 12.2, 13.4 | cache.test.ts, service-claims.test.ts, claims-client.test.ts |
+| P01.25 | 13.1, 13.2, 13.3 | limiter.test.ts, handlers-records.test.ts, handlers-claims.test.ts |
+| P01.26 | 3.5, 5.1, 10.1 | scope-word.test.ts, messages.test.ts, templates.test.ts |
+
+Test files are under `packages/records/test/` unless they start with `packages/web` or `scripts/`. `check-fixture.test.ts` is `scripts/check-fixture.test.ts`. `adapter.test.ts` and `routes.test.ts` are under `packages/web/test/`.
+
+## Test-first log
+
+Each task adds its Red run here before any code: the task id, the command, the summary line and the first failure reason.

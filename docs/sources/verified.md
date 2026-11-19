@@ -341,3 +341,40 @@ The layer also has `COUNTY` (alias "County Name") and `COUNTYTYPE` (alias "Count
 - [Amplify support for Next.js](https://docs.aws.amazon.com/amplify/latest/userguide/ssr-amplify-support.html) says Amplify Hosting compute supports Next.js 12 through 15. The latest Next.js on npm on Nov 18, 2026 was 16.4.6.
 - The same page lists as unsupported: Edge API Routes, Next.js streaming, and running code after a response with `unstable_after`.
 - So work started by a request cannot be relied on to finish after that request's response is sent.
+
+## Part 5. County names and county codes (Nov 18, 2026, fourth session)
+
+### Counties layer NAME endings
+
+Call: `https://geocoding.geo.census.gov/geocoder/geographies/coordinates?x=<x>&y=<y>&benchmark=Public_AR_Current&vintage=Current_Current&layers=Counties&format=json`, at public city-centre points (no street address was sent).
+
+| Point | GEOID | NAME | Last word | Scope word |
+|---|---|---|---|---|
+| Buffalo, NY | 36029 | Erie County | County | this county |
+| Brooklyn, NY | 36047 | Kings County | County | this county |
+| New Orleans, LA | 22071 | Orleans Parish | Parish | this parish |
+| Fairbanks, AK | 02090 | Fairbanks North Star Borough | Borough | this borough |
+| Juneau, AK | 02110 | Juneau City and Borough | Borough | this borough |
+| Richmond, VA | 51760 | Richmond city | city | this city |
+| Carson City, NV | 32510 | Carson City | City | this city |
+| Anchorage, AK | 02020 | Anchorage Municipality | Municipality | this area |
+| Bethel, AK | 02050 | Bethel Census Area | Area | this area |
+| San Juan, PR | 72127 | San Juan Municipio | Municipio | this area |
+| Washington, DC | 11001 | District of Columbia | Columbia | this area |
+| Hartford, CT | 09110 | Capitol Planning Region | Region | this area |
+
+The last word is compared without regard to letter case, so "Carson City" gives "this city".
+
+### Radon layer: county codes without a leading zero
+
+- `where=STATEFP='09'` on `ORD/ROE_Radon/MapServer/0` returned 8 Connecticut counties with `CountyFIPS` such as "9003" (Hartford), not "09003". The same holds for `CNTYIDFP`.
+- `where=CountyFIPS='09003'` and `where=CountyFIPS='09110'` both returned no feature.
+- A point query at Hartford returned `CountyFIPS` "9003", `CountyName` "Hartford", `RadonZone` 3.
+- So a query by five-digit county FIPS fails for every state whose FIPS code starts with 0 (01 to 09), and for Connecticut's planning regions. A point query works in both cases. Spec 01 queries the radon layer by point.
+
+### Connecticut: planning regions and old counties
+
+- The geocoder gives Connecticut planning regions (Hartford is in 09110, "Capitol Planning Region").
+- The National Risk Index uses them too: tract 09110502100 answered with `STCOFIPS` "09110", `COUNTY` "Capitol".
+- OpenFEMA Disaster Declarations Summaries does not: `fipsStateCode eq '09' and fipsCountyCode eq '110'` returned `metadata.count` 0, while `fipsCountyCode eq '003'` (Hartford County) returned 30, the latest on 2024-10-24 with `designatedArea` "Hartford (County)(in PMSA 1170,3280,5440)".
+- So for Connecticut, a disaster query by the geocoder's county code would wrongly read as "no declarations". Spec 01 skips that source for state "09" with a plain message.
