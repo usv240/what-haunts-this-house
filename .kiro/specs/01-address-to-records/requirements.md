@@ -5,7 +5,8 @@
 | Rev | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 2026-11-18 | Kiro | First draft. Built from docs/brief.md (spec 01 row), the step 1 answers (water system as source 6, radon zones, NFIP claims by ZIP, fixtures with 16 EXAMPLE AVE), .kiro/steering and docs/sources/verified.md. |
-| 0.2 | 2026-11-18 | Kiro | Applies the answers to the 0.1 open questions. NFIP claims: the house comes first, the claims are marked "pending" and fetched later from our own route with ZIP5 in a POST body (01:10.8 to 01:10.11, 01:11.5). Copper and plastic: non-lead, with the recorded word shown (01:7.7). Radon: zone 1 only; zones 2 and 3 still advise testing (01:9.3). Disaster history: a quiet room and a letter fact, never a finding (requirement 5, P01.11). Cache: in memory, capped at 500 entries, oldest out first (01:12.8, P01.17). New requirement 17, the rate limit, with P01.25. Water system wording moved to H9 (01:8.5). ZIP5 dropped from logs (01:16.2, P01.22). Approval pending. |
+| 0.2 | 2026-11-18 | Kiro | Applies the answers to the 0.1 open questions. NFIP claims: the house comes first, the claims are marked "pending" and fetched later from our own route with ZIP5 in a POST body (01:10.8 to 01:10.11, 01:11.5). Copper and plastic: non-lead, with the recorded word shown (01:7.7). Radon: zone 1 only; zones 2 and 3 still advise testing (01:9.3). Disaster history: a quiet room and a letter fact, never a finding (requirement 5, P01.11). Cache: in memory, capped at 500 entries, oldest out first (01:12.8, P01.17). New requirement 17, the rate limit, with P01.25. Water system wording moved to H9 (01:8.5). ZIP5 dropped from logs (01:16.2, P01.22). |
+| 0.3 | 2026-11-18 | Kiro | Applies the answers to the 0.2 open questions. The claims route gets its own per-client limit (01:17.2). The App waits at most 12 seconds for the claims route, then uses the NFIP timeout message and adds nothing later (01:10.12). The client IP is the last `X-Forwarded-For` entry, to be checked on the deployed app in spec 04 (01:17.6). A cap for all clients on one server instance (01:17.4). Fixed rate windows and the named limits table (requirement 17). 01:17.7 rewritten in EARS form. P01.25 extended. Approved. |
 
 ## Introduction
 
@@ -62,7 +63,8 @@ Out of scope: the drawing (spec 02), model text and the letter (spec 03), the he
 | Budget | The time allowed: 5 seconds for the geocoder, 5 seconds for each of sources 2 to 7, 9 seconds for the records route as a whole, and 10 seconds for source 8 from the moment it starts. |
 | Cache entry | A stored source response, keyed by a SHA-256 hash, kept in server memory for at most 24 hours. |
 | Client key | A SHA-256 hash of the client IP and a random salt made at process start. |
-| Rate window | One minute, starting at a client key's first lookup in that window. |
+| Rate window | A fixed window of `WINDOW_SECONDS` seconds. A client's window starts with that client's first request after its previous window ended. The instance window starts with the first records route request after the previous instance window ended. Windows do not slide. |
+| Named limits | The four numbers in the table in requirement 17: `RECORDS_PER_CLIENT`, `CLAIMS_PER_CLIENT`, `RECORDS_PER_INSTANCE` and `WINDOW_SECONDS`. |
 
 Criterion ids are `01:<req>.<n>`. Correctness property ids are `P01.<n>`. Honesty rule ids H1 to H9 refer to .kiro/steering/honesty.md.
 
@@ -209,6 +211,7 @@ User story: as a visitor, I want to know how many flood insurance claims were ma
 9. WHEN the records route returns the record bundle before source 8 has finished, THE record bundle SHALL mark the NFIP letter facts "pending".
 10. WHEN the claims route receives ZIP5 in a POST body, THE records service SHALL return the NFIP letter facts from the cache if an entry exists; otherwise wait for a source 8 call already running for that ZIP5, up to the rest of its 10 second budget; otherwise start source 8 for that ZIP5 with a new 10 second budget.
 11. IF the claims route receives a body that is not a JSON object with one string field `zip5` of exactly five digits, THEN THE records service SHALL reject it with HTTP status 400 and call no source.
+12. WHEN the record bundle marks the NFIP letter facts "pending", THE App SHALL wait at most 12 seconds for the claims route. IF the claims route has not answered by then, THEN THE App SHALL use the NFIP timeout message from 01:13.1 in the letter, and SHALL NOT add the claims later, even if the claims route answers afterwards.
 
 ### Requirement 11. Order, timeouts and retries
 
@@ -287,22 +290,35 @@ User story: as a visitor, I want every line to say only what the record says, at
 
 User story: as a visitor, I want my address not to be kept, so that looking up a home leaves no trail.
 
-1. THE records service SHALL NOT write the address, the house part, the matched address, ZIP5, a ZIP+4, the point, the client IP or the client key to any log, metric, error report, the evidence log or any storage other than the cache and the rate limit table in requirement 17.
+1. THE records service SHALL NOT write the address, the house part, the matched address, ZIP5, a ZIP+4, the point, the client IP or the client key to any log, metric, error report, the evidence log or any storage other than the cache and the rate limit table in requirement 17. (The rate limit table holds client keys, never IPs.)
 2. THE records service MAY log, for each call, only: the source name, the result kind, the HTTP status, the duration, the tract and the county FIPS.
 3. WHEN a source call fails, THE log line SHALL NOT include the request URL, because it holds the point, ZIP5 or the address.
 4. THE records service SHALL need no account and SHALL set no cookie.
 5. THE recorded fixtures SHALL hold no street address other than 1300 Perdido St and the placeholder street EXAMPLE, and New York rows SHALL use 16 EXAMPLE AVE in place of the real house number and street, with the row's coordinates replaced.
 
-### Requirement 17. Rate limit on the records route
+### Requirement 17. Rate limits on the records route and the claims route
 
-User story: as the builder, I want each client limited to a few lookups a minute, so that the route cannot be used to flood the federal APIs.
+User story: as the builder, I want each client, and each server instance as a whole, limited to a few lookups a minute, so that our routes cannot be used to flood the federal APIs.
 
-1. THE records route SHALL allow at most 10 lookups per client key in one rate window.
-2. THE records service SHALL make the client key from a SHA-256 hash of the client IP and a random salt of at least 16 bytes, made once at process start and never stored or logged.
-3. THE records service SHALL hold client keys in server memory only, and SHALL delete each key when its rate window ends, no later than the next access to the rate limit table.
-4. WHEN a client is over the limit, THE records route SHALL return HTTP status 429, call no source, and show "Too many lookups from this connection. Please try again in <n> seconds.", where <n> is the whole number of seconds, rounded up, until the client's rate window ends.
-5. A request rejected by requirement 1 or by 01:17.4 SHALL still count as a lookup in the client's rate window.
-6. THE records service SHALL NOT write the client IP or the client key to any log or error report (H8).
+The named limits live in one place in the code, and every criterion below refers to them by name:
+
+| Name | Value | Meaning |
+|---|---|---|
+| `RECORDS_PER_CLIENT` | 10 | Records route requests one client key may make in one rate window. |
+| `CLAIMS_PER_CLIENT` | 10 | Claims route requests one client key may make in one rate window. |
+| `RECORDS_PER_INSTANCE` | 120 | Records route requests one server instance accepts from all clients together in one instance window. |
+| `WINDOW_SECONDS` | 60 | The length of every rate window. |
+
+1. THE records route SHALL serve at most `RECORDS_PER_CLIENT` requests per client key in one rate window.
+2. THE claims route SHALL serve at most `CLAIMS_PER_CLIENT` requests per client key in one rate window. The claims window SHALL be kept apart from the records window, with the same client key.
+3. WHEN a client is over a per-client limit, THE route SHALL return HTTP status 429, call no source, and show "Too many lookups from this connection. Please try again in <n> seconds."
+4. WHEN the client is within its limit and the instance has served `RECORDS_PER_INSTANCE` records route requests in the current instance window, THE records route SHALL return HTTP status 429, call no source, and show "This app has had too many lookups in the last minute. Please try again in <n> seconds."
+5. IN the messages of 01:17.3 and 01:17.4, <n> SHALL be the whole number of seconds, rounded up, until the window that caused the refusal ends, and at least 1.
+6. THE records service SHALL take the client IP from the last entry of the `X-Forwarded-For` header. IF the header is missing or its last entry is empty, THEN THE records service SHALL use the fixed text "no-forwarded-for" in place of the IP, so all such requests share one window. (Amazon CloudFront appends the viewer address as the last entry; Amplify Hosting does not document its own hop. Check on the deployed app in spec 04. See docs/sources/verified.md.)
+7. WHEN the route refuses a request for being over a limit, THE route SHALL still count that request in the client's window and, for the records route, in the instance window.
+8. THE records service SHALL make the client key from a SHA-256 hash of the client IP and a random salt of at least 16 bytes, made once at process start and never stored or logged.
+9. THE records service SHALL hold client keys and counts in server memory only, and SHALL delete each key when its rate window ends, no later than the next access to the rate limit table.
+10. THE records service SHALL NOT write the client IP or the client key to any log or error report (H8).
 
 ## Correctness properties
 
@@ -331,10 +347,10 @@ Each property is a fast-check property test named `P01.<n>: ...`. Tests read rec
 | P01.19 | For any service line result, an unknown category gives a line containing "has not yet identified" and none of "safe", "lead-free" or "non-lead"; a street-level result gives a line containing "this street" and neither "your" nor the house number; and a "copper" or "plastic" row gives a line containing its recorded `sl_category` word for word. | 01:6.13, 01:6.14, 01:7.7, H2, H3 |
 | P01.20 | For any records, every number and every date in every template line appears in the record that line was built from, after H5 normalization. | 01:15.2, H5 |
 | P01.21 | For any record bundle, every finding, quiet room and letter fact has a non-empty https source link, and the checked list names every record source exactly once. | 01:14.1, 01:14.4, H6 |
-| P01.22 | For any address, any client IP and any combination of source outcomes, the captured log output contains no part of the address, the house part, the matched address, ZIP5, the point, the client IP or the client key. Each log line holds only the fields in 01:16.2. | 01:16.1 to 01:16.3, 01:17.6, H8 |
+| P01.22 | For any address, any client IP and any combination of source outcomes, the captured log output contains no part of the address, the house part, the matched address, ZIP5, the point, the client IP or the client key. Each log line holds only the fields in 01:16.2. | 01:16.1 to 01:16.3, 01:17.10, H8 |
 | P01.23 | For any record bundle with no finding, the bundle holds "No high ratings on these records." followed by the checked list. | 01:15.5, H4 |
-| P01.24 | For any timing of source 8 on a fake clock, the record bundle either holds the final NFIP letter facts or marks them "pending"; and for a pending bundle, a claims route request with the same ZIP5 returns the same result source 8 produced, or a timeout no later than 10 seconds after source 8 started, and makes no second source 8 call while one is running for that ZIP5. | 01:10.8 to 01:10.10, 01:11.4, 01:11.5 |
-| P01.25 | For any sequence of requests from any set of client IPs on a fake clock: no client key gets more than 10 lookups served in one rate window; a rejected request calls no source and its "<n> seconds" equals the time left in its window, rounded up; and no key is held after its window ends. | 01:17.1, 01:17.3, 01:17.4, 01:17.5 |
+| P01.24 | For any timing of source 8 on a fake clock, the record bundle either holds the final NFIP letter facts or marks them "pending"; for a pending bundle, a claims route request with the same ZIP5 returns the same result source 8 produced, or a timeout no later than 10 seconds after source 8 started, and makes no second source 8 call while one is running for that ZIP5; and for any claims route answer time, the App's letter holds the claims if the answer came within 12 seconds and the NFIP timeout message otherwise, and never changes afterwards. | 01:10.8 to 01:10.10, 01:10.12, 01:11.4, 01:11.5 |
+| P01.25 | For any sequence of records route and claims route requests from any set of client IPs, at any times on a fake clock: no client key gets more than `RECORDS_PER_CLIENT` records requests or `CLAIMS_PER_CLIENT` claims requests served in one fixed window; the instance never serves more than `RECORDS_PER_INSTANCE` records requests in one instance window; a refused request calls no source, carries the per-client message when its client is over and the instance message otherwise, and its <n> equals the time left in the window that refused it, rounded up and at least 1; refused requests count toward the windows; each window lasts exactly `WINDOW_SECONDS` from its first request and does not slide; the client IP is the last `X-Forwarded-For` entry, or "no-forwarded-for" when there is none; and no key is held after its window ends. | 01:17.1 to 01:17.7, 01:17.9 |
 
 Example tests, named `01:<req>.<n> ...`, cover the rest. The ones that must exist:
 
@@ -348,11 +364,14 @@ Example tests, named `01:<req>.<n> ...`, cover the rest. The ones that must exis
 - 01:9.3, a zone 3 county whose quiet room still advises testing;
 - 01:10.11, a claims route body with a ZIP+4, rejected with 400;
 - 01:13.1, each message in the table;
-- 01:17.4, the eleventh lookup in a minute, with its message;
+- 01:17.3, the eleventh records lookup from one client in a window, with its message;
+- 01:17.4, the 121st records lookup on one instance in a window, from many clients, with its message;
+- 01:10.12, a claims route answer at 12.5 seconds that the App ignores;
 - 01:3.3, an ArcGIS HTTP 200 response with an `error` body.
 
-## Open questions
+## Decisions from earlier open questions
 
-1. Claims route and the rate limit. 01:17.1 limits the records route only. Should claims route requests count toward the same limit, or have their own (for example 10 per minute), so the claims route cannot be used to page the NFIP API for many ZIP codes?
-2. Several server instances. On Amplify, the claims request may reach a different instance from the records request, whose memory holds no cache entry and no running call. 01:10.10 then starts a new source 8 call with a fresh 10 second budget, so the letter can wait up to about 20 seconds in the worst case. Is that acceptable?
-3. Client IP behind Amplify. The client IP must come from a proxy header such as `X-Forwarded-For`, which a client can forge. The design will take the address the platform adds last. Is a forgeable limit acceptable for a contest entry, given that the limit is about load, not security?
+- Several server instances: a claims request that reaches another instance may start a new source 8 call, so the claims can take about 20 seconds in the worst case. This is accepted, because the house is already shown, and 01:10.12 caps the App's wait at 12 seconds.
+- Client IP: a forgeable key is accepted, because the limits are for load, not security (01:17.6).
+
+Open questions for the design are at the end of design.md.

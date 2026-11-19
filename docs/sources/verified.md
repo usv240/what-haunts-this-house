@@ -292,3 +292,52 @@ Confirmed. It answers without a key.
 
 - The guard hook ran on this session's own tool calls. The trace log shows the PreToolUse input keys: session_id, hook_event_name, cwd, tool_name and tool_input. This matches the sister repo's report.
 - PostTaskExec and PostFileSave payloads have not been seen first-hand yet.
+
+## Part 4. Checks for the spec 01 design (Nov 18, 2026, third session)
+
+### Census geocoder: the Counties layer
+
+- Call: the source 1 call with `layers=Census Tracts,Counties`.
+- Perdido St: `geographies` holds "Counties" and "Census Tracts". `Counties[0]` gives `GEOID` "22071", `NAME` "Orleans Parish", `BASENAME` "Orleans", `LSADC` "15", `STATE` "22", `COUNTY` "071".
+- The same match also holds `addressComponents`: zip, streetName, preType, city, preDirection, suffixDirection, fromAddress, state, suffixType, toAddress, suffixQualifier and preQualifier. For Perdido St: `zip` "70112", `streetName` "PERDIDO", `suffixType` "ST". `fromAddress` and `toAddress` ("1200" and "1416") are the range of the address segment, not the house number.
+
+### National Risk Index: hazard names
+
+The layer's own field aliases (`.../National_Risk_Index_Census_Tracts/FeatureServer/0?f=json`) name the 18 hazards. Each alias reads "<name> - Hazard Type Risk Index Rating":
+
+| Field | Name |
+|---|---|
+| AVLN_RISKR | Avalanche |
+| CFLD_RISKR | Coastal Flooding |
+| CWAV_RISKR | Cold Wave |
+| DRGT_RISKR | Drought |
+| ERQK_RISKR | Earthquake |
+| HAIL_RISKR | Hail |
+| HWAV_RISKR | Heat Wave |
+| HRCN_RISKR | Hurricane |
+| ISTM_RISKR | Ice Storm |
+| LNDS_RISKR | Landslide |
+| LTNG_RISKR | Lightning |
+| IFLD_RISKR | Inland Flooding |
+| SWND_RISKR | Strong Wind |
+| TRND_RISKR | Tornado |
+| TSUN_RISKR | Tsunami |
+| VLCN_RISKR | Volcanic Activity |
+| WFIR_RISKR | Wildfire |
+| WNTW_RISKR | Winter Weather |
+
+The layer also has `COUNTY` (alias "County Name") and `COUNTYTYPE` (alias "County Type"). Their values were not checked.
+
+### The client IP behind Amplify Hosting
+
+- Amazon CloudFront: when a viewer request already has an `X-Forwarded-For` header, CloudFront appends the address it got from the TCP connection to the end of that header. Otherwise it adds the header with that one address. Source: [Request and response behavior for custom origins](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/RequestAndResponseBehaviorCustomOrigin.html), section "Client IP addresses".
+- The same page says load balancers, firewalls, reverse proxies and API Gateway may append their own hop after CloudFront's entry.
+- Amplify Hosting: I found no Amplify page that says which hops sit between CloudFront and the compute that runs the route, or what they add to `X-Forwarded-For`. An AWS blog post says Amplify Hosting forwards CloudFront headers, including `cloudfront-viewer-*` headers ([CDN caching improvements](https://aws.amazon.com/blogs/mobile/cdn-caching-improvements-for-better-app-performance-with-aws-amplify-hosting/)). CloudFront documents `CloudFront-Viewer-Address` as the viewer's IP and source port ([Add CloudFront request headers](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/adding-cloudfront-headers.html)). A blog post is not documentation, so this is not relied on.
+- Status: not confirmed for Amplify Hosting. Spec 01 uses the last `X-Forwarded-For` entry. Check on the deployed app in spec 04.
+- Content was rephrased for compliance with licensing restrictions.
+
+### Amplify Hosting and Next.js
+
+- [Amplify support for Next.js](https://docs.aws.amazon.com/amplify/latest/userguide/ssr-amplify-support.html) says Amplify Hosting compute supports Next.js 12 through 15. The latest Next.js on npm on Nov 18, 2026 was 16.4.6.
+- The same page lists as unsupported: Edge API Routes, Next.js streaming, and running code after a response with `unstable_after`.
+- So work started by a request cannot be relied on to finish after that request's response is sent.

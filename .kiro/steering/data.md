@@ -13,11 +13,12 @@ Never add a source that needs a key or a login. Never invent an endpoint or a fi
 ## 1. Census geocoder
 
 - Endpoint: `https://geocoding.geo.census.gov/geocoder/geographies/onelineaddress`
-- Parameters: `address`, `benchmark=Public_AR_Current`, `vintage=Current_Current`, `layers=Census Tracts`, `format=json`.
+- Parameters: `address`, `benchmark=Public_AR_Current`, `vintage=Current_Current`, `layers=Census Tracts,Counties`, `format=json`.
 - What we take, from `result.addressMatches[0]`:
   - `matchedAddress`;
   - `coordinates.x`, the longitude, and `coordinates.y`, the latitude;
-  - from `geographies["Census Tracts"][0]`: `GEOID` (11 digits), `STATE`, `COUNTY` and `TRACT`.
+  - from `geographies["Census Tracts"][0]`: `GEOID` (11 digits), `STATE`, `COUNTY` and `TRACT`;
+  - from `geographies["Counties"][0]`: `NAME`, for example "Orleans Parish", which picks "this county", "this parish" or "this borough".
 - No match means no records. Say so plainly and do not guess a place.
 
 ## 2. FEMA National Flood Hazard Layer, Flood Hazard Zones (layer 28)
@@ -103,11 +104,13 @@ Never add a source that needs a key or a login. Never invent an endpoint or a fi
 - Nothing about an address outlives the 24-hour cache entry.
 - The cache lives in server memory only, never on disk or in a shared cloud store. It holds at most 500 entries. When it is full, the oldest entry goes first.
 
-## Rate limit
+## Rate limits
 
-- The records route allows 10 lookups per client per minute.
+- Named limits, kept in one module: `RECORDS_PER_CLIENT` 10, `CLAIMS_PER_CLIENT` 10, `RECORDS_PER_INSTANCE` 120, `WINDOW_SECONDS` 60. Spec 01 requirement 17 is the source of truth.
+- Each window is fixed: it starts with the first request after the previous window ended and lasts 60 seconds. It does not slide.
+- The client IP is the last `X-Forwarded-For` entry. CloudFront appends the viewer address there; Amplify Hosting does not document its own hop, so check it on the deployed app.
 - The client key is a SHA-256 hash of the client IP with a random salt made at process start. It is held in memory only, kept only as long as its window lasts, and never logged.
-- Over the limit, the route returns a plain message that says when to try again.
+- Over a limit, the route returns HTTP 429 and a plain message that says when to try again. The refused request still counts.
 
 ## Privacy
 
