@@ -20,17 +20,18 @@ Someone about to buy or rent a home. The judge is the first user: they type thei
 
 1. Address in. One text field for a US street address.
 2. Place. The Census geocoder returns coordinates, state, county and census tract.
-3. Records. Read the flood zone at the point, the risk index for the tract, the disaster declarations for the county and, in New York, the lead service line inventory for the address.
+3. Records. Read the flood zone at the point, the risk index for the tract, the disaster declarations and the radon zone for the county, the water system that likely serves the point, the NFIP claims count for the ZIP code and, in New York, the lead service line inventory for the address.
 4. Ghosts. In this order:
    - The water service line, first and most serious. It appears when the inventory lists the line as lead, as galvanized requiring replacement, or as unknown. It shows the material and the installation date the water system recorded.
    - One ghost per hazard rated "Relatively High" or "Very High" for the tract.
    - One ghost for the flood zone when the point is in a special flood hazard area.
    - One ghost for the county's disaster history.
+   - One ghost for radon when the county is in EPA radon zone 1, worded as "this county". Zones 2 and 3 are quiet rooms. (Proposed in spec 01; see its open questions.)
    - Each ghost has a name, one line written by the model from its record, the record itself, and a link to the source.
    - Hazards rated lower, or "Not Applicable", show as quiet rooms, so the visitor sees what was checked.
 5. The deed.
-   - For a lead or unknown service line: the water system's name, and a request to send it asking for the line's verified material, the replacement schedule and a water test.
-   - A letter to the seller or landlord, built from the ghosts that appeared. It asks in writing about past flood damage, insurance claims and repairs, and lists the documents to request.
+   - For a lead or unknown service line: the name of the water system that likely serves the address (or, if none is found, the locality and a note that the inventory does not name the system), and a request to send it asking for the line's verified material, the replacement schedule and a water test.
+   - A letter to the seller or landlord, built from the ghosts that appeared. It asks in writing about past flood damage, insurance claims and repairs, and lists the documents to request. It gives the NFIP claims count and years for the ZIP code.
    - When the point is in a special flood hazard area, the page says plainly that a federally backed mortgage there requires flood insurance.
    - The letter can be copied or printed.
 
@@ -38,7 +39,7 @@ Someone about to buy or rent a home. The judge is the first user: they type thei
 
 | Spec | Feature |
 |---|---|
-| 01-address-to-records | Address to place to the four record sets, including the New York lead inventory and its category normalizer, with source links, timeouts, a 24-hour cache, and a clear message for each failure |
+| 01-address-to-records | Address to place to the record sets (flood zone, risk index, disasters, New York lead inventory and its category normalizer, likely water system, radon zone, NFIP claims by ZIP), with source links, timeouts, a 24-hour cache, and a clear message for each failure |
 | 02-ghost-house | The drawn house, ghosts and quiet rooms, the source panel for each ghost, mobile and reduced-motion versions |
 | 03-the-letter | The seller or landlord letter, built from the ghosts, with the number-and-date check on model text |
 | 04-headline-and-deploy | The headline number, a live URL, a README a judge can follow |

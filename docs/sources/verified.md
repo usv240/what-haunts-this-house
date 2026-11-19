@@ -21,7 +21,7 @@ All five answered without a key.
   - This matches the brief.
 - the Buffalo address:
   - `matchedAddress` the Buffalo address, in a Buffalo ZIP code (kept out of the repository; house number and street kept out too);
-  - coordinates kept out of the repository;
+  - coordinates kept out of the repository, because at that precision they locate the house;
   - `GEOID` its tract (kept out of the repository), in Erie County (36029).
 
 ### FEMA NFHL, layer 28 "Flood Hazard Zones"
@@ -209,3 +209,86 @@ Partly confirmed.
   - I did not check a live Zillow listing.
 - None of these rivals showed lead service line status, OpenFEMA disaster history or a letter to the seller in the pages checked. This is a reading of their product pages, not a full survey.
 - Content was rephrased for compliance with licensing restrictions.
+
+## Part 3. Checks for spec 01 (Nov 18, 2026, second session)
+
+Run after the step 1 answers. No key, token or login was sent on any call.
+
+### Source 6: EPA community water system service area boundaries
+
+Confirmed. It answers without a key.
+
+- EPA page: https://www.epa.gov/ground-water-and-drinking-water/community-water-system-service-area-boundaries. Its "Community Water System Feature Service" link points to the service below.
+- Feature service: `https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/Water_System_Boundaries/FeatureServer`, one layer, id 0, named "Final".
+- ArcGIS item 80c6912ef14f46e480f5afd807767b4b, "Community Water Service Area Boundaries", owner ahall05_EPA, public, modified 2026-05-29.
+- Layer 0 is a Feature Layer with capabilities "Query,Extract", `maxRecordCount` 2000 and 44,615 features.
+- Fields: OBJECTID, Original_Data_Provider, Data_Provider_Type, Data_Source, PWSID, PWS_Name, Primacy_Agency, Pop_Cat_5, Population_Served_Count, Service_Connections_Count, Model_Method, Service_Area_Type, Symbology_Field, Modification_Method, Feature_Type, Method_Details, Verification_Status, Detailed_Facility_Report, Original_Data_Created_Date, Confirmed, Area_SqKM, Shape__Area and Shape__Length.
+- `Symbology_Field` has two values: "Modeled" and "System Sourced".
+- Call: `.../Water_System_Boundaries/FeatureServer/0/query?geometry=<x>,<y>&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=PWSID,PWS_Name,Symbology_Field,Data_Provider_Type,Population_Served_Count,Detailed_Facility_Report&returnGeometry=false&f=json`
+- Results:
+
+  | Point | Features | PWSID | PWS_Name | Symbology_Field |
+  |---|---|---|---|---|
+  | 1300 Perdido St | 1 | LA1071009 | NEW ORLEANS CARROLLTON WW | System Sourced |
+  | 65 Niagara Sq, Buffalo (City Hall) | 1 | NY1400422 | BUFFALO WATER AUTHORITY | System Sourced |
+  | the Buffalo address marked Lead | 1 | NY1400443 | ECWA DIRECT | System Sourced |
+
+- `Detailed_Facility_Report` is an ECHO link, for example `https://echo.epa.gov/detailed-facility-report?fid=LA1071009&sys=SDWIS`.
+- Finding: the inventory row for the Buffalo address gives locality "BUFFALO", but the boundary layer puts the point in ECWA DIRECT (Erie County Water Authority), not Buffalo Water Authority. The point is near the city line. This is why the wording must be "the water system that likely serves this address".
+- EPA's page says the modeled boundaries are estimates, not exact service areas. It also says a point may fall in no boundary, for example on a private well.
+- Polygons may overlap, so a point can return more than one feature. Both test points returned one.
+
+### NY inventory: every sl_category spelling
+
+- Call: `https://health.data.ny.gov/resource/j63k-4n92.json?$select=sl_category,count(*) as n&$group=sl_category&$order=n DESC&$limit=500`
+- 27 distinct values, counting blank as one. The total is 5,863,097 rows.
+
+  | sl_category (exact) | Rows |
+  |---|---|
+  | Non-Lead | 3,382,706 |
+  | (blank) | 889,385 |
+  | Unknown | 882,855 |
+  | Lead | 418,099 |
+  | Unknown - Lead Status Unknown | 237,857 |
+  | GSLRR | 48,066 |
+  | Err:508 | 3,163 |
+  | non lead | 240 |
+  | Non-lead | 177 |
+  | non-Lead | 151 |
+  | Non lead | 89 |
+  | copper | 77 |
+  | UNKNOWN-SL | 59 |
+  | plastic | 47 |
+  | non-lead | 28 |
+  | no service | 24 |
+  | unknown | 23 |
+  | unknown SL | 16 |
+  | no serv. | 13 |
+  | Non -Lead | 11 |
+  | n.s. | 5 |
+  | lead | 1 |
+  | Copper | 1 |
+  | no.serv. | 1 |
+  | #REF! | 1 |
+  | un?known | 1 |
+  | leads | 1 |
+
+- "Unknown" plus "Unknown - Lead Status Unknown" is 1,120,712 rows. This matches the brief's "about 1.12 million marked unknown in two spellings".
+
+### Source 7: EPA radon zones by county
+
+- Layer: `https://geodata.epa.gov/arcgis/rest/services/ORD/ROE_Radon/MapServer/0` (see Part 2).
+- `RadonZone` distinct values: 1, 2 and 3 (`returnDistinctValues=true`). The layer has 3,234 county features.
+- Query by county instead of by point: `.../MapServer/0/query?where=CountyFIPS='22071'&outFields=CountyFIPS,CountyName,StateName,RadonZone&returnGeometry=false&f=json` returned Orleans, LOUISIANA, `RadonZone` 3.
+
+### Source 8: NFIP claims by ZIP, count and years
+
+- OpenFEMA ignored `$apply=groupby(...)` on `v3/NfipClaims`. It returned unfiltered rows with an empty filter. Grouping must be done by us.
+- Working call: `https://www.fema.gov/api/open/v3/NfipClaims?$filter=reportedZipCode eq '70112'&$select=yearOfLoss&$top=1000&$skip=<n>&$count=true`
+- ZIP 70112: 1,183 rows in two pages, 42 distinct years from 1978 to 2026. The years with the most claims were 2005 (442), 1995 (120) and 2019 (112).
+- Timing for one page varied from 0.1 s to 2.9 s. Two pages once took 11.8 s. A count-only call took 5.6 s. The claims source cannot share the 5 second record budget reliably.
+
+### Hook payloads
+
+- The guard hook ran on this session's own tool calls. The trace log shows the PreToolUse input keys: session_id, hook_event_name, cwd, tool_name and tool_input. This matches the sister repo's report.
+- PostTaskExec and PostFileSave payloads have not been seen first-hand yet.

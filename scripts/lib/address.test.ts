@@ -4,7 +4,7 @@ import { findAddresses, isAllowedAddress, normalizeAddress, redactAddresses } fr
 
 describe('address detector', () => {
   it('finds street addresses with a house number and a suffix', () => {
-    expect(findAddresses('{"street_address":"16 EXAMPLE AVE","zip":"14202"}')).toEqual(['16 EXAMPLE AVE']);
+    expect(findAddresses('{"street_address":"16 OTHER AVE","zip":"14202"}')).toEqual(['16 OTHER AVE']);
     expect(findAddresses('at 37-10 999 St in Othertown')).toEqual(['37-10 999 St']);
     expect(findAddresses('16 other avenue')).toEqual(['16 other avenue']);
   });
@@ -14,6 +14,17 @@ describe('address detector', () => {
       expect(isAllowedAddress(a)).toBe(true);
     }
     expect(findAddresses('1300 PERDIDO ST, NEW ORLEANS, LA, 70112')).toEqual([]);
+  });
+
+  it('allows any house number on the placeholder street EXAMPLE, and nothing that only contains it', () => {
+    for (const a of ['16 EXAMPLE AVE', '16 Example Ave', '4 example avenue', '37-10 EXAMPLE ST', '12B EXAMPLE RD.']) {
+      expect(isAllowedAddress(a)).toBe(true);
+    }
+    expect(findAddresses('{"street_address":"16 EXAMPLE AVE","zip_code":"14202"}')).toEqual([]);
+    expect(redactAddresses('row for 16 EXAMPLE AVE')).toBe('row for 16 EXAMPLE AVE');
+    for (const a of ['16 EXAMPLES AVE', '16 NORTH EXAMPLE AVE', '16 EXAMPLE PARK AVE', '16 MAIN AVE']) {
+      expect(isAllowedAddress(a)).toBe(false);
+    }
   });
 
   it('ignores street names without a house number and numbers without a suffix', () => {
@@ -30,7 +41,7 @@ describe('address detector', () => {
     fc.assert(
       fc.property(
         fc.integer({ min: 1, max: 99999 }).filter((n) => n !== 1300),
-        fc.stringMatching(/^[A-Za-z]{3,12}$/),
+        fc.stringMatching(/^[A-Za-z]{3,12}$/).filter((w) => w.toUpperCase() !== 'EXAMPLE'),
         fc.constantFrom('St', 'Ave', 'Road', 'Blvd', 'Dr', 'Lane'),
         (n, word, suffix) => {
           const address = `${n} ${word} ${suffix}`;

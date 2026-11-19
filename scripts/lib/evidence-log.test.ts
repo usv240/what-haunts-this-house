@@ -85,7 +85,7 @@ describe('evidence log', () => {
 
   it('cleans details to one plain line with no addresses', () => {
     expect(clean('line one\nline two \u2014 three \u2013 four \u{1F47B}')).toBe('line one line two - three - four');
-    expect(clean('failed for 16 Example Ave')).toBe('failed for [address removed]');
+    expect(clean('failed for 16 Other Ave')).toBe('failed for [address removed]');
     expect(clean('x'.repeat(400))).toHaveLength(300);
   });
 });

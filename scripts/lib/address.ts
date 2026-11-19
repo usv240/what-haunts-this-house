@@ -1,5 +1,6 @@
 // Finds US street addresses in text: a house number, up to four words, then a street suffix.
-// The only address allowed in fixtures and logs is the brief's test address.
+// Allowed in fixtures and logs: the brief's test address, and any house number on the made-up
+// street EXAMPLE (for example 16 EXAMPLE AVE), which stands in for real New York inventory rows.
 
 const SUFFIXES = [
   'ST', 'STREET', 'AVE', 'AV', 'AVENUE', 'RD', 'ROAD', 'BLVD', 'BOULEVARD', 'DR', 'DRIVE',
@@ -16,6 +17,9 @@ const SUFFIX_FULL: Record<string, string> = {
 };
 
 export const ALLOWED_ADDRESSES: readonly string[] = ['1300 PERDIDO ST'];
+
+/** The made-up street name that fixtures use in place of a real one. */
+export const PLACEHOLDER_STREET = 'EXAMPLE';
 
 function addressPattern(): RegExp {
   // Number such as 1300, 12B or 37-10, then 0 to 4 words separated by spaces, then a suffix.
@@ -35,7 +39,11 @@ export function normalizeAddress(raw: string): string {
 }
 
 export function isAllowedAddress(raw: string): boolean {
-  return ALLOWED_ADDRESSES.includes(normalizeAddress(raw));
+  const normalized = normalizeAddress(raw);
+  if (ALLOWED_ADDRESSES.includes(normalized)) return true;
+  // "<number> EXAMPLE <suffix>": exactly the placeholder street name between the number and the suffix.
+  const words = normalized.split(' ');
+  return words.length === 3 && words[1] === PLACEHOLDER_STREET;
 }
 
 /** Street addresses in the text that are not on the allow list. */

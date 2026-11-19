@@ -1,10 +1,12 @@
-// Fixture check: a recorded fixture must parse as JSON and hold no street address except the brief's test address.
+// Fixture check: a recorded fixture must parse as JSON and hold no street address except the brief's
+// test address or the placeholder street EXAMPLE (see lib/address.ts).
 //   node scripts/check-fixture.ts <file>   Check one file (the PostFileSave hook passes the path on stdin or argv).
 //   node scripts/check-fixture.ts --all    Check every file under fixtures/.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { findAddresses } from './lib/address.ts';
+import { DEFAULT_TRACE, trace } from './lib/trace.ts';
 
 export const ROOT = fileURLToPath(new URL('..', import.meta.url));
 export const FIXTURES_DIR = join(ROOT, 'fixtures');
@@ -65,27 +67,33 @@ export function pathFromHook(stdin: string, argv: string[]): string | undefined 
   return undefined;
 }
 
-export function main(argv: string[], stdin: () => string, root: string = ROOT): number {
+export function main(argv: string[], stdin: () => string, root: string = ROOT, tracePath?: string): number {
   let problems: string[];
+  // Only the PostFileSave hook run (a single file) is traced; --all is a manual or test run.
+  const input = argv.includes('--all') ? '' : stdin();
+  const done = (did: string, code: number): number => {
+    if (!argv.includes('--all')) trace(tracePath, 'fixture-check', input, `${did} (exit ${code})`);
+    return code;
+  };
   if (argv.includes('--all')) {
     problems = checkAll(root);
   } else {
-    const path = pathFromHook(stdin(), argv);
+    const path = pathFromHook(input, argv);
     if (!path) {
       process.stderr.write('check-fixture: no file path given\n');
-      return 1;
+      return done('no file path given', 1);
     }
-    if (!isFixturePath(path, root)) return 0;
+    if (!isFixturePath(path, root)) return done('skipped: not under fixtures/', 0);
     const full = resolve(root, path);
-    if (!existsSync(full)) return 0;
+    if (!existsSync(full)) return done('skipped: file no longer exists', 0);
     problems = checkFixtureText(relative(root, full).split(sep).join('/'), readFileSync(full, 'utf8'));
   }
   if (problems.length === 0) {
     process.stdout.write('fixtures ok\n');
-    return 0;
+    return done('checked: passed', 0);
   }
   process.stderr.write(problems.join('\n') + '\n');
-  return 1;
+  return done(`checked: ${problems.length} problem(s)`, 1);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -97,5 +105,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       return '';
     }
   };
-  process.exitCode = main(process.argv.slice(2), readStdin);
+  process.exitCode = main(process.argv.slice(2), readStdin, ROOT, DEFAULT_TRACE);
 }

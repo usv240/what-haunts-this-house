@@ -4,7 +4,9 @@ inclusion: always
 
 # Data sources
 
-Five public sources. None needs a key, a token or a login. Every one was re-checked without a key on Nov 18, 2026 with 1300 Perdido St, New Orleans, LA 70112 and a Buffalo, NY address marked Lead in the inventory (kept out of the repository, because it is one household's record). The calls and results are in docs/sources/verified.md.
+Eight public sources: the brief's five, plus the EPA water system boundaries (6), the EPA radon zones (7) and the NFIP claims (8). None needs a key, a token or a login. Every one was checked without a key on Nov 18, 2026 with 1300 Perdido St, New Orleans, LA 70112 and a Buffalo, NY address marked Lead in the inventory (kept out of the repository, because it is one household's record). The calls and results are in docs/sources/verified.md.
+
+Superfund sites are out of scope.
 
 Never add a source that needs a key or a login. Never invent an endpoint or a field. A new source goes into docs/sources/verified.md, with the call and the result, before any code uses it.
 
@@ -23,7 +25,7 @@ Never add a source that needs a key or a login. Never invent an endpoint or a fi
 - Endpoint: `https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query`
 - Parameters: `geometry=<x>,<y>`, `geometryType=esriGeometryPoint`, `inSR=4326`, `spatialRel=esriSpatialRelIntersects`, `outFields=FLD_ZONE,ZONE_SUBTY,SFHA_TF,DFIRM_ID`, `returnGeometry=false`, `f=json`.
 - What we take: `FLD_ZONE`, `ZONE_SUBTY`, `SFHA_TF` ("T" means a special flood hazard area) and `DFIRM_ID`.
-- Layer 28 has no effective-date field. Asking for one in `outFields` returns HTTP 200 with an error body (code 400).
+- Layer 28 has no effective-date field (no `EFF_DATE`). Never ask for one and never show a map date from this layer. Asking for it in `outFields` returns HTTP 200 with an error body (code 400, "Failed to execute query.").
 - Check the body for `error` on every ArcGIS call.
 
 ## 3. FEMA National Risk Index, census tracts
@@ -55,10 +57,32 @@ Never add a source that needs a key or a login. Never invent an endpoint or a fi
 - Use it only when the geocoder's state is "36".
 - Query: `$where=upper(street_address)='<NUMBER STREET>' AND zip_code='<ZIP>'`, with the address built from the geocoder's matched address. Then try a street-level match, which honesty rule H3 governs.
 - What we take: `locality`, `street_address`, `zip_code`, `current_public_side_sl`, `customer_sl_material`, `public_sl_installation_or`, `customer_sl_installation`, `sl_category`, `building_type` and `note`.
-- `sl_category` needs the normalizer in spec 01. A blank category, a spreadsheet error such as `Err:508` or `#REF!`, or any unrecognized spelling normalizes to unknown, never to non-lead.
-- Installation dates of "0" or blank mean no date was recorded. Show "no date recorded". Never show "0".
-- The dataset has no water system name or PWSID column. See the open question in docs/sources/verified.md before building the water system request.
+- `sl_category` needs the normalizer in spec 01. It has 27 distinct values, listed with counts in docs/sources/verified.md. A blank category, a spreadsheet error such as `Err:508` or `#REF!`, or any unrecognized spelling normalizes to unknown, never to non-lead.
+- The inventory uses "0" for no installation date, in `public_sl_installation_or` and `customer_sl_installation`. "0" or blank means no date was recorded. Show "no date recorded". Never show "0", and never treat it as a year.
+- The dataset has no water system name or PWSID column. Source 6 supplies the likely water system.
 - Rows were last updated Oct 6, 2026, per the dataset's `rowsUpdatedAt`. Show that date on the source panel.
+
+## 6. EPA community water system service area boundaries
+
+- Endpoint: `https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/Water_System_Boundaries/FeatureServer/0/query`
+- Parameters: `geometry=<x>,<y>`, `geometryType=esriGeometryPoint`, `inSR=4326`, `spatialRel=esriSpatialRelIntersects`, `outFields=PWSID,PWS_Name,Symbology_Field,Data_Provider_Type,Population_Served_Count,Detailed_Facility_Report`, `returnGeometry=false`, `f=json`.
+- What we take: `PWSID`, `PWS_Name`, `Symbology_Field` ("Modeled" or "System Sourced"), `Data_Provider_Type`, `Population_Served_Count` and `Detailed_Facility_Report` (an ECHO link).
+- The boundaries are estimates. Always word it as "the water system that likely serves this address". Never say it does serve the address.
+- No feature means no water system was found for the point. More than one feature means overlapping boundaries: list each, and do not pick one.
+
+## 7. EPA radon zones by county
+
+- Endpoint: `https://geodata.epa.gov/arcgis/rest/services/ORD/ROE_Radon/MapServer/0/query`
+- Parameters: `where=CountyFIPS='<STATE><COUNTY>'`, `outFields=CountyFIPS,CountyName,StateName,RadonZone`, `returnGeometry=false`, `f=json`.
+- What we take: `RadonZone`, which is 1, 2 or 3, and `CountyName`.
+- The map dates from 1993 and describes the county. Word it as "this county". EPA says the map does not show whether a given home needs a test, and that every home should be tested.
+
+## 8. OpenFEMA NFIP Redacted Claims (v3), by ZIP
+
+- Endpoint: `https://www.fema.gov/api/open/v3/NfipClaims`
+- Parameters: `$filter=reportedZipCode eq '<ZIP5>'`, `$select=yearOfLoss`, `$top=1000`, `$skip=<n>`, `$count=true`. Page until a page has fewer than 1000 rows.
+- What we take: `metadata.count` and the `yearOfLoss` of each row. Nothing else. We group by year ourselves, because `$apply` is ignored.
+- It is for the letter only, worded as "in this ZIP code". It says nothing about any one building.
 
 ## Calls
 
@@ -67,7 +91,8 @@ Never add a source that needs a key or a login. Never invent an endpoint or a fi
   - geocoder: 5 seconds;
   - each record source: 5 seconds;
   - the record sources run in parallel after the geocoder;
-  - total budget for one address: 9 seconds.
+  - total budget for one address: 9 seconds;
+  - the NFIP claims source (8) has its own 10 second budget, runs in parallel with the others, and does not hold back the house. Only the letter waits for it.
 - A source that times out or errors becomes a named, plain message for that source, for example "The flood map did not answer in time." The other sources still show.
 - Send a descriptive `User-Agent`. Do not retry more than once.
 
@@ -81,4 +106,5 @@ Never add a source that needs a key or a login. Never invent an endpoint or a fi
 
 - No address, coordinates, matched address or full ZIP+4 goes into logs, analytics, error reports, the evidence log or any storage other than the cache.
 - Logs may hold the source name, the status, the duration and the tract or county FIPS code.
-- Recorded fixtures may hold only the test address, 1300 Perdido St, New Orleans, LA 70112. The fixture-check hook and `npm run check:fixtures` enforce this.
+- Recorded fixtures may hold only the test address, 1300 Perdido St, New Orleans, LA 70112, and the placeholder street EXAMPLE. New York inventory rows go into fixtures with the house number and street replaced by 16 EXAMPLE AVE, other fields kept. Coordinates from a real New York row are replaced too. The fixture-check hook and `npm run check:fixtures` enforce the address part.
+- The Buffalo address used to check the sources stays out of the repository: no house number, street or coordinates.

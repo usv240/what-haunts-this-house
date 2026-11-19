@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -33,9 +33,24 @@ describe('checkFixtureText', () => {
   });
 
   it('fails other street addresses without repeating them', () => {
-    const problems = checkFixtureText('fixtures/a.json', '[{"street_address":"16 EXAMPLE AVE"}]');
+    const problems = checkFixtureText('fixtures/a.json', '[{"street_address":"16 OTHER AVE"}]');
     expect(problems).toEqual(['fixtures/a.json: holds 1 street address(es) other than the test address']);
-    expect(problems.join()).not.toContain('EXAMPLE');
+    expect(problems.join()).not.toContain('OTHER');
+  });
+
+  it('passes a New York inventory row whose house number and street were replaced by 16 EXAMPLE AVE', () => {
+    const row = JSON.stringify([
+      {
+        locality: 'BUFFALO',
+        street_address: '16 EXAMPLE AVE',
+        zip_code: '14202',
+        sl_category: 'Lead',
+        customer_sl_material: 'Lead including lead-lined',
+        public_sl_installation_or: '1950-01-01',
+        customer_sl_installation: '0',
+      },
+    ]);
+    expect(checkFixtureText('fixtures/nylsl/address-level-lead.json', row)).toEqual([]);
   });
 });
 
@@ -68,6 +83,24 @@ describe('check-fixture command', () => {
     expect(main(['fixtures/bad.json'], () => '', root)).toBe(1);
     expect(main(['--all'], () => '', root)).toBe(1);
     expect(checkAll(root)).toHaveLength(1);
+  });
+
+  it('traces each save with the input keys and the outcome, never the path', () => {
+    const tracePath = join(root, 'trace.log');
+    writeFileSync(join(root, 'fixtures', 'census', 'good.json'), geocoder);
+    writeFileSync(join(root, 'fixtures', 'bad.json'), '{"a":"12 Main St"}');
+    const payload = (p: string) => () => JSON.stringify({ cwd: root, hook_event_name: 'PostFileSave', file_path: p });
+    main([], payload('fixtures/census/good.json'), root, tracePath);
+    main([], payload('fixtures/bad.json'), root, tracePath);
+    main([], payload('src/private-notes.ts'), root, tracePath);
+    main(['--all'], () => '', root, tracePath);
+    const lines = readFileSync(tracePath, 'utf8').trim().split('\n');
+    expect(lines.map((l) => l.split('\t').slice(1).join('\t'))).toEqual([
+      'hook=fixture-check\tkeys=cwd,hook_event_name,file_path\tdid=checked: passed (exit 0)',
+      'hook=fixture-check\tkeys=cwd,hook_event_name,file_path\tdid=checked: 1 problem(s) (exit 1)',
+      'hook=fixture-check\tkeys=cwd,hook_event_name,file_path\tdid=skipped: not under fixtures/ (exit 0)',
+    ]);
+    expect(lines.join()).not.toMatch(/good\.json|bad\.json|private-notes/);
   });
 
   it('every recorded fixture in this repository passes', () => {

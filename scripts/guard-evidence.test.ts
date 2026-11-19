@@ -1,4 +1,7 @@
 import fc from 'fast-check';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { decide, main } from './guard-evidence.ts';
 
@@ -58,6 +61,26 @@ describe('guard-evidence', () => {
         },
       ),
     );
+  });
+
+  it('traces each decision with the input keys only', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'guard-trace-'));
+    try {
+      const tracePath = join(dir, 'trace.log');
+      const base = { cwd: 'C:/x', hook_event_name: 'PreToolUse', session_id: 's', tool_name: 'fs_write' };
+      main(JSON.stringify({ ...base, tool_input: { path: '.kiro/EVIDENCE.md' } }), tracePath);
+      main(JSON.stringify({ ...base, tool_input: { path: 'notes-private.md' } }), tracePath);
+      main('nope', tracePath);
+      const lines = readFileSync(tracePath, 'utf8').trim().split('\n');
+      expect(lines.map((l) => l.split('\t').slice(1).join('\t'))).toEqual([
+        'hook=guard-evidence-log\tkeys=cwd,hook_event_name,session_id,tool_name,tool_input\tdid=blocked (exit 2)',
+        'hook=guard-evidence-log\tkeys=cwd,hook_event_name,session_id,tool_name,tool_input\tdid=allowed (exit 0)',
+        'hook=guard-evidence-log\tkeys=(not json)\tdid=not checked: payload was not JSON (exit 1)',
+      ]);
+      expect(lines.join()).not.toMatch(/notes-private|fs_write|EVIDENCE/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it('exits 2 to block, 0 to allow and 1 on an unreadable payload', () => {

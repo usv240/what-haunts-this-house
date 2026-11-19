@@ -2,6 +2,7 @@
 // Exit 2 blocks the tool call and sends stderr to the agent. Exit 0 allows it.
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { DEFAULT_TRACE, trace } from './lib/trace.ts';
 
 const PATH_KEYS = /^(path|targetfile|sourcepath|destinationpath|file|filepath|file_path|cwd)$/i;
 const COMMAND_KEYS = /^(command|cmd|script)$/i;
@@ -43,16 +44,21 @@ export function decide(toolName: string, toolInput: unknown): Decision {
 }
 
 /** Returns the exit code. Unreadable input is allowed with a warning (exit 1), so a payload change cannot lock every tool. */
-export function main(stdin: string): number {
+export function main(stdin: string, tracePath?: string): number {
   let payload: { tool_name?: unknown; tool_input?: unknown };
   try {
     payload = JSON.parse(stdin);
   } catch {
+    trace(tracePath, 'guard-evidence-log', stdin, 'not checked: payload was not JSON (exit 1)');
     process.stderr.write('guard-evidence: hook payload was not JSON; not checked\n');
     return 1;
   }
   const decision = decide(String(payload?.tool_name ?? ''), payload?.tool_input);
-  if (decision.allow) return 0;
+  if (decision.allow) {
+    trace(tracePath, 'guard-evidence-log', stdin, 'allowed (exit 0)');
+    return 0;
+  }
+  trace(tracePath, 'guard-evidence-log', stdin, 'blocked (exit 2)');
   process.stderr.write(decision.reason + '\n');
   return 2;
 }
@@ -64,5 +70,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   } catch {
     input = '';
   }
-  process.exitCode = main(input);
+  process.exitCode = main(input, DEFAULT_TRACE);
 }
