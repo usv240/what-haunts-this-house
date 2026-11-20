@@ -1,0 +1,12 @@
+{
+  "name": "@what-haunts/records",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Address to records: the source clients, rules and routes for spec 01.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./claims-client": "./src/app/claims-client.ts"
+  }
+}

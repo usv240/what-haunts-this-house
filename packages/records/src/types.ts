@@ -1,0 +1,158 @@
+// Data shapes (design section 5).
+
+export type SourceId = 'geocoder' | 'flood' | 'nri' | 'disasters' | 'nylsl' | 'water' | 'radon' | 'claims';
+/** Sources 2 to 8. The geocoder is not a record source. */
+export type RecordSourceId = Exclude<SourceId, 'geocoder'>;
+/** One value for each record source, so a missing or extra source is a type error (01:11.9). */
+export type PerSource<T> = { readonly [K in RecordSourceId]: T };
+
+/** A source link. A link without https:// is a type error (01:14.1, H6). */
+export type HttpsUrl = `https://${string}`;
+export type RecordValue = string | number | boolean | null;
+export type RecordFields = Readonly<Record<string, RecordValue>>;
+
+/** "this county", "this parish", "this borough", "this city" or "this area" (01:2.8). */
+export type ScopeWord = 'this county' | 'this parish' | 'this borough' | 'this city' | 'this area';
+
+export interface Place {
+  /** 01:2.3. Shown to the visitor, never logged. */
+  matchedAddress: string;
+  /** "1300 PERDIDO ST" */
+  housePart: string;
+  zip5: string | null;
+  /** The point: longitude and latitude. */
+  x: number;
+  y: number;
+  /** "22" */
+  state: string;
+  /** "22071" */
+  countyFips: string;
+  /** "Orleans Parish", from the Counties layer (01:2.2). Null when the layer is missing. */
+  countyName: string | null;
+  scopeWord: ScopeWord;
+  /** "22071013400" */
+  tract: string;
+}
+
+export type FailureKind = 'timeout' | 'error';
+
+export type SourceResult<T> =
+  | { state: 'answered'; data: T; fetchedAt: string; link: HttpsUrl }
+  | { state: 'failed'; kind: FailureKind; message: string }
+  | { state: 'skipped'; message: string }
+  /** Source 8 only (01:10.9). */
+  | { state: 'pending' };
+
+export type CheckedResult = 'answered' | 'no data' | 'failed' | 'skipped' | 'pending';
+
+/** One row of the list of sources checked (01:14.4). Only source 8 may be pending. */
+export type Checked =
+  | { source: Exclude<RecordSourceId, 'claims'>; label: string; result: Exclude<CheckedResult, 'pending'>; line: string }
+  | { source: 'claims'; label: string; result: CheckedResult; line: string };
+
+export type Scope = 'address' | 'point' | 'street' | 'tract' | 'county' | 'zip';
+
+export type HazardCode =
+  | 'AVLN' | 'CFLD' | 'CWAV' | 'DRGT' | 'ERQK' | 'HAIL' | 'HWAV' | 'HRCN' | 'ISTM'
+  | 'LNDS' | 'LTNG' | 'IFLD' | 'SWND' | 'TRND' | 'TSUN' | 'VLCN' | 'WFIR' | 'WNTW';
+
+interface Item {
+  /** Stable, for example "hazard:HRCN". */
+  id: string;
+  source: RecordSourceId;
+  scope: Scope;
+  /** The template line, after finalizeLine. */
+  line: string;
+  /** Every raw and derived value the line uses (01:15.6). */
+  record: RecordFields;
+  /** 01:14.1 */
+  link: HttpsUrl;
+  /** NRI_VER, the inventory update date, and so on (01:14.3). */
+  version?: string;
+  /** ISO time (01:12.6). */
+  fetchedAt: string;
+  /** 01:5.7 */
+  partial?: boolean;
+}
+
+/** Disasters, the water system and NFIP claims never make a finding (01:5.3, 01:8, 01:10.7). */
+export type FindingKind = 'service-line' | 'hazard' | 'flood-zone' | 'radon';
+export interface Finding extends Item {
+  kind: FindingKind;
+  hazard?: HazardCode;
+}
+
+export type QuietKind = FindingKind | 'disaster-history';
+export interface QuietRoom extends Item {
+  kind: QuietKind;
+  hazard?: HazardCode;
+}
+
+export interface WaterSystem {
+  pwsid: string;
+  name: string;
+  /** "Modeled" or "System Sourced", as recorded. */
+  symbology: string;
+  providerType: string | null;
+  populationServed: number | null;
+  /** The ECHO Detailed_Facility_Report link (01:14.3). */
+  facilityReport: HttpsUrl | null;
+}
+
+export interface YearCount {
+  year: number;
+  count: number;
+}
+
+export interface DisasterHistoryFact extends Item {
+  kind: 'disaster-history';
+}
+export interface WaterSystemFact extends Item {
+  kind: 'water-system';
+  systems: WaterSystem[];
+}
+/** 01:8.7 */
+export interface WaterSystemUnknownFact extends Item {
+  kind: 'water-system-unknown';
+  locality: string;
+}
+export interface NfipClaimsFact extends Item {
+  kind: 'nfip-claims';
+  count: number;
+  /** Null when not every row could be read (01:10.4). */
+  years: YearCount[] | null;
+}
+
+export type LetterFact = DisasterHistoryFact | WaterSystemFact | WaterSystemUnknownFact | NfipClaimsFact;
+
+/** Source 8, which may still be running when the bundle is returned (01:10.9). */
+export type ClaimsFacts =
+  | { state: 'answered'; fact: NfipClaimsFact | null; noDataLine?: string }
+  | { state: 'failed'; message: string }
+  | { state: 'skipped'; message: string }
+  | { state: 'pending' };
+
+export const QUIET_HOUSE_LINE = 'No high ratings on these records.';
+
+export interface RecordBundle {
+  version: 1;
+  place: Place;
+  findings: Finding[];
+  quietRooms: QuietRoom[];
+  /** Disasters and the water system. NFIP claims are in `claims`. */
+  letterFacts: Array<DisasterHistoryFact | WaterSystemFact | WaterSystemUnknownFact>;
+  claims: ClaimsFacts;
+  /** One per record source, in source order (01:14.4). */
+  checked: Checked[];
+  /** Failure and skipped messages, in source order. */
+  messages: string[];
+  /** 01:15.7, H7 */
+  floodInsuranceStatement: boolean;
+  /** Set if and only if there is no finding (01:15.5). */
+  quietHouseLine: typeof QUIET_HOUSE_LINE | null;
+}
+
+export type RecordsResponse =
+  | { state: 'bundle'; bundle: RecordBundle }
+  /** 01:1.2 and the geocoder failures in requirement 2. */
+  | { state: 'refused'; message: string };

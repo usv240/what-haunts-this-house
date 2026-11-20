@@ -5,7 +5,8 @@
 | Rev | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 2026-11-18 | Kiro | First draft, against requirements rev 0.3. |
-| 0.2 | 2026-11-18 | Kiro | Against requirements rev 0.4. TypeScript 7 with Next.js 15: the rule for the packages/web task (decision 6). Scope word from the county name's last word (section 6, `scopeWordFor`, P01.26). Radon queried at the point (section 6, cache keys). Connecticut disasters skipped (section 6, 8). The 405 and 500 messages are in the requirements table. Made-up fixture points and fixtures/README.md (section 15.2). Approved, except the radon and Connecticut corrections, which await review with requirements rev 0.4. |
+| 0.2 | 2026-11-18 | Kiro | Against requirements rev 0.4. TypeScript 7 with Next.js 15: the rule for the packages/web task (decision 6). Scope word from the county name's last word (section 6, `scopeWordFor`, P01.26). Radon queried at the point (section 6, cache keys). Connecticut disasters skipped (section 6, 8). The 405 and 500 messages are in the requirements table. Made-up fixture points and fixtures/README.md (section 15.2). Approved, except the radon and Connecticut corrections, which awaited review with requirements rev 0.4. |
+| 0.3 | 2026-11-19 | Kiro | Against requirements rev 0.5. The radon and Connecticut corrections are reviewed and accepted. Section 17 becomes later-work notes, with the Connecticut geocoder note. Approved. |
 
 ## 1. Overview
 
@@ -663,7 +664,8 @@ The example tests listed at the end of requirements.md use the fixtures in secti
 4. Made-up points: accepted on open water or public land, named in the file name and listed in `fixtures/README.md` (section 15.2).
 5. The 405 and 500 messages: in 01:13.1.
 
-## 17. Open questions
+## 17. Later-work notes
 
-1. The two corrections in requirements rev 0.4 (radon by point, Connecticut disasters skipped) came from checks made after your answers. Do you accept them?
-2. Connecticut disasters could be read rather than skipped: the radon layer's point query returns the former county code ("9003" for Hartford), which OpenFEMA uses. That would make source 4 wait for source 7 in Connecticut and tie two unrelated sources together, so the draft skips it. Is skipping right for spec 01?
+Not built in spec 01.
+
+1. Connecticut disasters: the Census geocoder's 2020 vintage may return the former county for a Connecticut address, which OpenFEMA uses. Verify that against the live geocoder before relying on it.

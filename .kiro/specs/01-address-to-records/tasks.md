@@ -1,6 +1,6 @@
 # Spec 01: Address to records. Tasks
 
-Built from requirements.md rev 0.4 and design.md rev 0.2.
+Built from requirements.md rev 0.5 and design.md rev 0.3.
 
 ## How every task runs
 
@@ -19,25 +19,25 @@ Rules for all tasks:
 
 ## Tasks
 
-- [ ] 1. Package and test harness
+- [x] 1. Package and test harness
 
-  - [ ] 1.1 Create `packages/records` and the named numbers
+  - [x] 1.1 Create `packages/records` and the named numbers
     - Add `packages/records/package.json` ("@what-haunts/records", "type": "module", no dependencies) and add `packages/*/test/**/*.test.ts` to the root `vitest.config.ts` include list and `packages` to the root `tsconfig.json` include list.
     - Red: `test/limits.test.ts` asserts every constant in design section 3 by name and value: `RECORDS_PER_CLIENT` 10, `CLAIMS_PER_CLIENT` 10, `RECORDS_PER_INSTANCE` 120, `WINDOW_SECONDS` 60, the budgets, `CACHE_TTL_MS`, `CACHE_MAX_ENTRIES` 500, `MAX_ADDRESS_CHARS` 200, `MAX_BODY_BYTES` 2048. Fails because `src/limits.ts` exports nothing.
     - Green: `src/limits.ts`.
     - _Criteria: requirement 17 named limits table, 01:1.2, 01:1.3, 01:11.2, 01:11.3, 01:11.4, 01:11.6, 01:12.1, 01:12.8, 01:10.12 (12 second wait value)_
 
-  - [ ] 1.2 Fake clock
+  - [x] 1.2 Fake clock
     - Red: `test/fake-clock.test.ts`: `sleep` resolves only after `advance` passes its time; timers fire in time order; an aborted `sleep` rejects with an AbortError; `runAll` empties the queue; `now` never goes back. Fails because `test/fake-clock.ts` is empty.
     - Green: `test/fake-clock.ts` and the `Clock` interface in `src/deps.ts`.
     - _Criteria: none directly; needed by P01.16, P01.17, P01.24, P01.25_
 
-  - [ ] 1.3 Fake HTTP client, fixture loader and capture logger
+  - [x] 1.3 Fake HTTP client, fixture loader and capture logger
     - Red: `test/fake-http.test.ts`: a scripted step returns its fixture after its latency on the fake clock; an unscripted URL throws; an abort before the latency rejects and is recorded in `calls`; "network-error" steps throw `NetworkError`. `test/capture-logger.test.ts`: events are kept and serialized exactly as `consoleLogger` would write them. Fails because the modules are empty.
     - Green: `test/fake-http.ts`, `test/fixtures.ts`, `test/capture-logger.ts`, the `HttpClient` and `Logger` interfaces and `NetworkError` in `src/deps.ts`, and `src/log.ts` (`consoleLogger`, `LogEvent`).
     - _Criteria: 01:16.2 (the `LogEvent` shape)_
 
-  - [ ] 1.4 Data shapes
+  - [x] 1.4 Data shapes
     - Red: `test/types.test.ts` uses `expectTypeOf` to assert the shapes in design section 5: `SourceResult` has exactly four states and only source 8 may be "pending" in the bundle; `HttpsUrl` rejects a string without "https://"; `ScopeWord` has five values; `RecordBundle.quietHouseLine` is the exact text or null. Fails at type check because `src/types.ts` is empty.
     - Green: `src/types.ts`.
     - _Criteria: 01:11.9 (one result per source, by type), 01:14.1 (link type), 01:15.7_
@@ -359,3 +359,32 @@ Test files are under `packages/records/test/` unless they start with `packages/w
 ## Test-first log
 
 Each task adds its Red run here before any code: the task id, the command, the summary line and the first failure reason.
+
+### 1.1 Red (2026-11-19)
+
+- Command: `npx vitest --run packages/records/test/limits.test.ts`
+- Summary: `packages/records/test/limits.test.ts (17 tests | 17 failed)`, exit 1.
+- First failure: `01:17 named limits RECORDS_PER_CLIENT is 10`: `AssertionError: expected undefined to be 10`.
+- Reason: `src/limits.ts` exports nothing yet. This is the expected reason.
+
+### 1.2 Red (2026-11-19)
+
+- Command: `npx vitest --run packages/records/test/fake-clock.test.ts`
+- Summary: `packages/records/test/fake-clock.test.ts (9 tests | 9 failed)`, exit 1.
+- First failure: `starts at the given time`: `Error: FakeClock not implemented`.
+- Reason: `test/fake-clock.ts` is a stub whose methods throw. This is the expected reason.
+
+### 1.3 Red (2026-11-19)
+
+- Command: `npx vitest --run packages/records/test/fake-http.test.ts packages/records/test/capture-logger.test.ts`
+- Summary: `capture-logger.test.ts (4 tests | 4 failed)`, `fake-http.test.ts (8 tests | 8 failed)`, exit 1.
+- First failure: `01:16.2 serializes an event as one line of JSON with the keys in a fixed order`: `Error: serializeEvent not implemented`.
+- Other reasons: `FakeHttp not implemented` (6), `loadFixture not implemented` (1), `CaptureLogger not implemented` (1), `consoleLogger not implemented` (1), and one assertion that expected a "fixture path" error but got `loadFixture not implemented`.
+- Reason: the four modules are stubs that throw. This is the expected reason.
+
+### 1.4 Red (2026-11-19)
+
+- Commands: `npx vitest --run packages/records/test/types.test.ts`, then `npm run typecheck`.
+- Summary: Vitest `Tests 8 passed (8)`, because `expectTypeOf` does nothing at run time. `npm run typecheck` exit 1 with 14 errors.
+- First failure: `packages/records/test/types.test.ts(5,3): error TS2305: Module '"../src/types.ts"' has no exported member 'Checked'.`
+- Reason: `src/types.ts` holds only `SourceId` (added in 1.3 for `LogEvent`). The 14 errors are the 11 missing exports and the type assertions that use them. This is the expected reason, and the type check is this task's Red, as the task says.
