@@ -7,6 +7,7 @@
 | 0.1 | 2026-11-18 | Kiro | First draft, against requirements rev 0.3. |
 | 0.2 | 2026-11-18 | Kiro | Against requirements rev 0.4. TypeScript 7 with Next.js 15: the rule for the packages/web task (decision 6). Scope word from the county name's last word (section 6, `scopeWordFor`, P01.26). Radon queried at the point (section 6, cache keys). Connecticut disasters skipped (section 6, 8). The 405 and 500 messages are in the requirements table. Made-up fixture points and fixtures/README.md (section 15.2). Approved, except the radon and Connecticut corrections, which awaited review with requirements rev 0.4. |
 | 0.3 | 2026-11-19 | Kiro | Against requirements rev 0.5. The radon and Connecticut corrections are reviewed and accepted. Section 17 becomes later-work notes, with the Connecticut geocoder note. Approved. |
+| 0.4 | 2026-11-19 | Kiro | Section 5 adds `PerSource<T>`, added in task 1.4. Section 15.2: real New York rows and geocoder responses are edited in memory before any file is written (tasks rev 0.2). Approved. |
 
 ## 1. Overview
 
@@ -138,6 +139,7 @@ export interface ServiceDeps {
 export type SourceId =
   | 'geocoder' | 'flood' | 'nri' | 'disasters' | 'nylsl' | 'water' | 'radon' | 'claims';
 export type RecordSourceId = Exclude<SourceId, 'geocoder'>;
+export type PerSource<T> = { readonly [K in RecordSourceId]: T }; // one value per record source, so a missing or extra source is a type error (01:11.9)
 export type HttpsUrl = `https://${string}`;
 export type RecordValue = string | number | boolean | null;
 export type RecordFields = Readonly<Record<string, RecordValue>>;
@@ -573,13 +575,13 @@ Vitest and fast-check, run with `npm test`. The root `vitest.config.ts` already 
 
 ### 15.2 Fixtures
 
-Recorded once from the real API, then committed. Rows from the New York inventory are edited as testing.md says. Cases marked "edited" or "synthetic" say so in the file name.
+Recorded once from the real API, then committed. No real New York house number, street or coordinates is ever written to disk: the recorder (`scripts/record-fixtures.ts`) edits every New York inventory row and every New York geocoder response in memory with `scripts/lib/ny-redact.ts`, checks the result, and only then writes the file. Inventory rows are picked by `sl_category` and `locality`, never by an address. Cases marked "edited" or "synthetic" say so in the file name.
 
 | File | Content |
 |---|---|
 | `geocoder/perdido.json` | recorded, with the Counties layer |
 | `geocoder/no-match.json` | recorded, for a nonsense address |
-| `geocoder/edited-16-example-ave-ny-delaware-park-point.json` | a recorded New York response, house part replaced by "16 EXAMPLE AVE", coordinates replaced by the Delaware Park point, ZIP kept |
+| `geocoder/edited-16-example-ave-ny-delaware-park-point.json` | recorded for Buffalo City Hall (a public address, never a home), edited in memory: house part "16 EXAMPLE AVE", coordinates the Delaware Park point, ZIP, tract and county kept |
 | `nfhl/perdido.json` | recorded: zone X, levee subtype, `SFHA_TF` "F" |
 | `nfhl/eff-date-error.json` | recorded: the HTTP 200 body with the `error` object (verified.md Part 1) |
 | `nfhl/empty-open-water-gulf-of-mexico.json` | recorded at a made-up point in open water, about 25 N, 90 W, far offshore |
@@ -588,9 +590,9 @@ Recorded once from the real API, then committed. Rows from the New York inventor
 | `nri/empty.json` | recorded, for a tract id that does not exist |
 | `disasters/orleans-page-1.json` | recorded, the first 1000 rows (39 rows) |
 | `disasters/empty.json` | synthetic: `metadata.count` 0 |
-| `nylsl/edited-address-lead.json` | recorded lead row, house part replaced by "16 EXAMPLE AVE", `customer_sl_installation` "0" kept |
-| `nylsl/edited-street-level.json` | recorded street-only row, street replaced by "EXAMPLE AVE" |
-| `nylsl/edited-unknown.json`, `nylsl/edited-copper.json` | recorded rows, edited the same way |
+| `nylsl/edited-address-lead.json` | a lead row picked by `sl_category` and `locality`, edited in memory: house part "16 EXAMPLE AVE", coordinates the Delaware Park point, `customer_sl_installation` "0" kept |
+| `nylsl/edited-street-level.json` | a street-only row, edited in memory: street "EXAMPLE AVE" |
+| `nylsl/edited-unknown.json`, `nylsl/edited-copper.json` | rows picked and edited in memory the same way |
 | `nylsl/metadata.json` | recorded `api/views/j63k-4n92.json`, trimmed to `name` and `rowsUpdatedAt` |
 | `water/perdido.json` | recorded: LA1071009 |
 | `water/none-open-water-gulf-of-mexico.json` | recorded at the same open-water point |

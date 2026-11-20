@@ -30,7 +30,7 @@ inclusion: always
 ## Fixtures
 
 - Tests read recorded responses from `fixtures/<source>/<case>.json`. Record them once from the real API and commit them.
-- Fixtures may hold only the test address, 1300 Perdido St, New Orleans, LA 70112, and the placeholder street EXAMPLE. For New York lead rows, replace the house number and street with 16 EXAMPLE AVE (or the street alone with EXAMPLE AVE for a street-level row), keep the other fields, and replace the row's coordinates.
+- Fixtures may hold only the test address, 1300 Perdido St, New Orleans, LA 70112, and the placeholder street EXAMPLE. For New York lead rows, replace the house number and street with 16 EXAMPLE AVE (or the street alone with EXAMPLE AVE for a street-level row), keep the other fields, and replace the row's coordinates. Do this in memory, before the file is written: no real New York address or coordinates may ever reach the disk. Pick rows by `sl_category` and `locality`, never by an address.
 - Tests use "16 Example Ave" for any New York address. Never a real one.
 - The fixture-check hook runs on save. `npm test` also checks every fixture.
 

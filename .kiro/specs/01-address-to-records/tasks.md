@@ -1,6 +1,13 @@
 # Spec 01: Address to records. Tasks
 
-Built from requirements.md rev 0.5 and design.md rev 0.3.
+Built from requirements.md rev 0.5 and design.md rev 0.4.
+
+## Revisions
+
+| Rev | Date | Author | Change |
+|---|---|---|---|
+| 0.1 | 2026-11-18 | Kiro | First task list. |
+| 0.2 | 2026-11-19 | Kiro | No real New York address may ever be written to disk. Task 2.2 is now the New York redaction module and its tests, written first against made-up rows in memory. Task 2.3 records the fixtures and redacts every New York row and geocoder response in memory before writing; rows are picked by `sl_category` and `locality`, never by an address. The old 2.3 (edit after recording) is removed. Tasks are marked complete only by the task runner. Approved. |
 
 ## How every task runs
 
@@ -8,11 +15,11 @@ Each task is test first:
 
 1. **Red.** Write the tests the task lists, named with their ids (`P01.<n>: ...` or `01:<req>.<n> ...`). Write no product code yet, beyond empty exports needed for the test file to load. Run only those test files with `npx vitest --run <files>`. Copy the summary line and the first failure reason into the "Test-first log" at the end of this file, under the task id. The tests must fail for the reason the task names, not for a typo or a missing file.
 2. **Green.** Write the code. Run the same files until they pass, then `npm test` and `npm run typecheck`. Both must exit 0.
-3. **Done.** The task is done when step 2 passes and no other test broke. Mark it complete. The PostTaskExec hook then logs it to .kiro/EVIDENCE.md, and the Vitest reporter will already have logged any failed property test from step 1.
+3. **Done.** The task is done when step 2 passes and no other test broke. The user starts each task with "Start task" in the task runner, which marks it complete and fires the PostTaskExec hook that logs it to .kiro/EVIDENCE.md. Never tick a task box by hand. The Vitest reporter will already have logged any failed property test from step 1.
 
 Rules for all tasks:
 
-- No task calls the network, except task 2.2 (recording fixtures) and the install step of task 14.1. Each of those asks the user first and stops if the answer is no.
+- No task calls the network, except task 2.3 (recording fixtures) and the install step of task 14.1. Each of those asks the user first and stops if the answer is no.
 - Tests use `FakeClock`, `FakeHttp`, `CaptureLogger` and the recorded fixtures. `FakeHttp` throws on any URL it was not given.
 - Every new line of text follows copy.md.
 - Never edit .kiro/EVIDENCE.md by hand.
@@ -49,18 +56,28 @@ Rules for all tasks:
     - Green: change `scripts/check-fixture.ts`.
     - _Criteria: 01:16.5_
 
-  - [ ] 2.2 Record the fixtures (network; ask first)
-    - Ask the user before running any call. List the calls first: each URL from design section 15.2, with the Perdido St address, the made-up points, the Counties layer, and the inventory queries. Stop if the answer is no.
-    - Red: before recording, run `npm run check:fixtures` and the fixture tests to show the files are missing (the example tests in later tasks will fail on them).
-    - Record each response once and save it under `fixtures/<source>/` with the file names in design section 15.2. Confirm the SFHA point gives `SFHA_TF` "T", and the open-water point gives no flood or water feature. Pick another public-land or open-water point and rename the file if not.
-    - Write `fixtures/README.md` with one line per made-up point: coordinates, what the point is (open water or public land, never a building), and why it was chosen.
-    - Run `npm run check:fixtures`. It must pass.
-    - _Criteria: 01:16.5; enables every example test in requirements.md_
-
-  - [ ] 2.3 Edit the New York fixtures
-    - Red: `test/fixtures.test.ts` asserts that every `nylsl/edited-*.json` row has `street_address` "16 EXAMPLE AVE" or "EXAMPLE AVE", and that `geocoder/edited-16-example-ave-ny-delaware-park-point.json` holds "16 EXAMPLE AVE" and the Delaware Park point. Fails on the recorded, unedited rows.
-    - Green: edit the rows and the geocoder file as testing.md says: house number and street replaced, coordinates replaced by the Delaware Park point, other fields kept.
+  - [ ] 2.2 New York redaction, test first (no network)
+    - Rule: no real New York house number, street or coordinates may ever be written to disk, even for a moment. Every New York inventory row and every geocoder response for a New York address is edited in memory, before any file is written.
+    - Red: `scripts/lib/ny-redact.test.ts`, against made-up rows built in memory only (house numbers and streets such as "12 OTHER ST", made-up coordinates):
+      - `redactNyRow` replaces `street_address` with "16 EXAMPLE AVE" when the row has a house number, and with "EXAMPLE AVE" when it does not; replaces `location.coordinates` with the Delaware Park point; keeps every other field unchanged.
+      - `redactNyGeocoder` replaces the house part of `matchedAddress` with "16 EXAMPLE AVE", sets `addressComponents.streetName` to "EXAMPLE", `suffixType` to "AVE", `preDirection` and `suffixDirection` to "", and replaces `coordinates` with the Delaware Park point; keeps the ZIP, the tract and the county.
+      - `isRedactedNyRow` and `isRedactedNyGeocoder` accept only the edited shapes, and reject a row or response that still holds any other street address (checked with `findAddresses`) or any other coordinates.
+      - A property: for any made-up row or geocoder response, the redacted result passes `isRedacted...`, holds none of the original street words longer than 2 characters, and holds none of the original coordinate digits.
+      - `checkNyFixtures(dir)` returns a problem for every `nylsl/*.json` file and every `geocoder/*-ny-*.json` file under `dir` that does not pass the checks. Tested on a temporary directory holding one made-up unedited row (one problem) and one made-up edited row (none).
+    - Red run: fails because `scripts/lib/ny-redact.ts` exports only stubs.
+    - Green: `scripts/lib/ny-redact.ts`, with the Delaware Park point as one named constant (a made-up point on park land, never a building). Add to `packages/records/test/fixtures.test.ts` the test "01:16.5 every New York fixture is edited", which runs `checkNyFixtures` on the repository's `fixtures/` and expects no problem. It passes now because no New York fixture exists yet, and it must keep passing after 2.3.
     - _Criteria: 01:16.5_
+
+  - [ ] 2.3 Record the fixtures (network; ask first)
+    - Ask the user before running any call. List the calls first: each URL from design section 15.2, with the Perdido St address, the made-up points, the Counties layer, and the inventory queries. Stop if the answer is no.
+    - The recorder is `scripts/record-fixtures.ts`. It holds every response in memory, applies `redactNyRow` or `redactNyGeocoder` to every New York inventory row and New York geocoder response, checks the result with `isRedacted...`, and only then writes the file. If a check fails, it writes nothing for that case and stops. It never prints a row or a response.
+    - Inventory rows are picked by a query on `sl_category` and `locality` (for example `sl_category='Lead' AND upper(locality)='BUFFALO'`, and a street-only row where `street_address` does not start with a digit), with a small `$limit`. Never by the address used to check the sources, and never by any typed address.
+    - The New York geocoder fixture is recorded for a public address, never a home: Buffalo City Hall, 65 Niagara Sq, Buffalo, NY 14202. It is still redacted in memory before it is written.
+    - Red: before recording, run the 2.2 tests and `npm run check:fixtures` and record that the later example tests have no fixtures to read.
+    - Record each response once and save it under `fixtures/<source>/` with the file names in design section 15.2. Confirm the SFHA point gives `SFHA_TF` "T", and the open-water point gives no flood or water feature. Pick another public-land or open-water point and rename the file if not.
+    - Write `fixtures/README.md` with one line per made-up point, including the Delaware Park point: coordinates, what the point is (open water or public land, never a building), and why it was chosen.
+    - Green: "01:16.5 every New York fixture is edited" passes on the recorded files, and `npm run check:fixtures` passes.
+    - _Criteria: 01:16.5; enables every example test in requirements.md_
 
   - [ ] 2.4 Coordinate allow list
     - Red: in `test/fixtures.test.ts`, assert that every coordinate pair found in any fixture is the Perdido St point or a point listed in `fixtures/README.md`. Write it first against a temporary fixture with an unlisted pair, and see it fail.
@@ -324,7 +341,7 @@ Rules for all tasks:
 | 01:15.5, 01:15.6, 01:15.7 | 11.1, 9.1 | bundle.test.ts, classify/flood.test.ts |
 | 01:16.1, 01:16.2, 01:16.3 | 12.3 | service-logging.test.ts |
 | 01:16.4 | 13.2, 14.1 | handlers-records.test.ts, adapter.test.ts |
-| 01:16.5 | 2.1, 2.2, 2.3, 2.4 | check-fixture.test.ts, fixtures.test.ts |
+| 01:16.5 | 2.1, 2.2, 2.3, 2.4 | check-fixture.test.ts, ny-redact.test.ts, fixtures.test.ts |
 | Requirement 17 named limits table | 1.1 | limits.test.ts |
 | 01:17.1, 01:17.7 | 13.1, 13.2 | limiter.test.ts, handlers-records.test.ts |
 | 01:17.2 | 13.1, 13.3 | limiter.test.ts, handlers-claims.test.ts |
@@ -354,7 +371,7 @@ Rules for all tasks:
 | P01.25 | 13.1, 13.2, 13.3 | limiter.test.ts, handlers-records.test.ts, handlers-claims.test.ts |
 | P01.26 | 3.5, 5.1, 10.1 | scope-word.test.ts, messages.test.ts, templates.test.ts |
 
-Test files are under `packages/records/test/` unless they start with `packages/web` or `scripts/`. `check-fixture.test.ts` is `scripts/check-fixture.test.ts`. `adapter.test.ts` and `routes.test.ts` are under `packages/web/test/`.
+Test files are under `packages/records/test/` unless they start with `packages/web` or `scripts/`. `check-fixture.test.ts` is `scripts/check-fixture.test.ts`, and `ny-redact.test.ts` is `scripts/lib/ny-redact.test.ts`. `adapter.test.ts` and `routes.test.ts` are under `packages/web/test/`.
 
 ## Test-first log
 
