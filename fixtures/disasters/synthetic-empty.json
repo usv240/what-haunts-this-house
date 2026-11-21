@@ -1,0 +1,18 @@
+{
+  "_fixture": "synthetic: the recorded Orleans Parish metadata with count 0 and no rows",
+  "metadata": {
+    "skip": 0,
+    "select": "disasterNumber, declarationType, incidentType, declarationTitle, declarationDate, incidentBeginDate",
+    "rundate": "2026-11-20T20:23:12.637Z",
+    "top": 1000,
+    "filter": "fipsStateCode eq '22' and fipsCountyCode eq '071'",
+    "format": "json",
+    "metadata": true,
+    "orderby": "declarationDate DESC",
+    "entityname": "DisasterDeclarationsSummaries",
+    "version": "v2",
+    "url": "/api/open/v2/DisasterDeclarationsSummaries?$filter=fipsStateCode%20eq%20%2722%27%20and%20fipsCountyCode%20eq%20%27071%27&$select=disasterNumber%2CdeclarationType%2CincidentType%2CdeclarationTitle%2CdeclarationDate%2CincidentBeginDate&$orderby=declarationDate%20desc&$count=true&$top=1000&$skip=0",
+    "count": 0
+  },
+  "DisasterDeclarationsSummaries": []
+}

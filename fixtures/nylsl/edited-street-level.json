@@ -1,0 +1,11 @@
+[
+  {
+    "locality": "MINEOLA",
+    "street_address": "EXAMPLE AVE",
+    "zip_code": "14202",
+    "state": "NY",
+    "current_public_side_sl": "Copper",
+    "customer_sl_material": "Copper",
+    "sl_category": "Non-Lead"
+  }
+]

@@ -1,0 +1,3018 @@
+{
+  "metadata": {
+    "skip": 0,
+    "select": "yearOfLoss",
+    "rundate": "2026-11-20T20:25:26.013Z",
+    "top": 1000,
+    "filter": "reportedZipCode eq '70112'",
+    "format": "json",
+    "metadata": true,
+    "orderby": "",
+    "entityname": "NfipClaims",
+    "version": "v3",
+    "url": "/api/open/v3/NfipClaims?$filter=reportedZipCode%20eq%20%2770112%27&$select=yearOfLoss&$top=1000&$skip=0&$count=true",
+    "count": 1183
+  },
+  "NfipClaims": [
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1978
+    },
+    {
+      "yearOfLoss": 1979
+    },
+    {
+      "yearOfLoss": 1979
+    },
+    {
+      "yearOfLoss": 1979
+    },
+    {
+      "yearOfLoss": 1979
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1980
+    },
+    {
+      "yearOfLoss": 1981
+    },
+    {
+      "yearOfLoss": 1981
+    },
+    {
+      "yearOfLoss": 1981
+    },
+    {
+      "yearOfLoss": 1981
+    },
+    {
+      "yearOfLoss": 1981
+    },
+    {
+      "yearOfLoss": 1981
+    },
+    {
+      "yearOfLoss": 1981
+    },
+    {
+      "yearOfLoss": 1982
+    },
+    {
+      "yearOfLoss": 1982
+    },
+    {
+      "yearOfLoss": 1982
+    },
+    {
+      "yearOfLoss": 1982
+    },
+    {
+      "yearOfLoss": 1982
+    },
+    {
+      "yearOfLoss": 1982
+    },
+    {
+      "yearOfLoss": 1983
+    },
+    {
+      "yearOfLoss": 1983
+    },
+    {
+      "yearOfLoss": 1983
+    },
+    {
+      "yearOfLoss": 1983
+    },
+    {
+      "yearOfLoss": 1983
+    },
+    {
+      "yearOfLoss": 1983
+    },
+    {
+      "yearOfLoss": 1983
+    },
+    {
+      "yearOfLoss": 1983
+    },
+    {
+      "yearOfLoss": 1983
+    },
+    {
+      "yearOfLoss": 1983
+    },
+    {
+      "yearOfLoss": 1983
+    },
+    {
+      "yearOfLoss": 1983
+    },
+    {
+      "yearOfLoss": 1983
+    },
+    {
+      "yearOfLoss": 1983
+    },
+    {
+      "yearOfLoss": 1983
+    },
+    {
+      "yearOfLoss": 1983
+    },
+    {
+      "yearOfLoss": 1983
+    },
+    {
+      "yearOfLoss": 1983
+    },
+    {
+      "yearOfLoss": 1983
+    },
+    {
+      "yearOfLoss": 1983
+    },
+    {
+      "yearOfLoss": 1983
+    },
+    {
+      "yearOfLoss": 1983
+    },
+    {
+      "yearOfLoss": 1983
+    },
+    {
+      "yearOfLoss": 1983
+    },
+    {
+      "yearOfLoss": 1983
+    },
+    {
+      "yearOfLoss": 1983
+    },
+    {
+      "yearOfLoss": 1983
+    },
+    {
+      "yearOfLoss": 1983
+    },
+    {
+      "yearOfLoss": 1983
+    },
+    {
+      "yearOfLoss": 1983
+    },
+    {
+      "yearOfLoss": 1983
+    },
+    {
+      "yearOfLoss": 1983
+    },
+    {
+      "yearOfLoss": 1983
+    },
+    {
+      "yearOfLoss": 1985
+    },
+    {
+      "yearOfLoss": 1985
+    },
+    {
+      "yearOfLoss": 1985
+    },
+    {
+      "yearOfLoss": 1986
+    },
+    {
+      "yearOfLoss": 1988
+    },
+    {
+      "yearOfLoss": 1988
+    },
+    {
+      "yearOfLoss": 1988
+    },
+    {
+      "yearOfLoss": 1988
+    },
+    {
+      "yearOfLoss": 1988
+    },
+    {
+      "yearOfLoss": 1988
+    },
+    {
+      "yearOfLoss": 1988
+    },
+    {
+      "yearOfLoss": 1988
+    },
+    {
+      "yearOfLoss": 1988
+    },
+    {
+      "yearOfLoss": 1988
+    },
+    {
+      "yearOfLoss": 1988
+    },
+    {
+      "yearOfLoss": 1988
+    },
+    {
+      "yearOfLoss": 1988
+    },
+    {
+      "yearOfLoss": 1988
+    },
+    {
+      "yearOfLoss": 1988
+    },
+    {
+      "yearOfLoss": 1988
+    },
+    {
+      "yearOfLoss": 1988
+    },
+    {
+      "yearOfLoss": 1988
+    },
+    {
+      "yearOfLoss": 1988
+    },
+    {
+      "yearOfLoss": 1988
+    },
+    {
+      "yearOfLoss": 1989
+    },
+    {
+      "yearOfLoss": 1990
+    },
+    {
+      "yearOfLoss": 1990
+    },
+    {
+      "yearOfLoss": 1990
+    },
+    {
+      "yearOfLoss": 1990
+    },
+    {
+      "yearOfLoss": 1990
+    },
+    {
+      "yearOfLoss": 1990
+    },
+    {
+      "yearOfLoss": 1990
+    },
+    {
+      "yearOfLoss": 1990
+    },
+    {
+      "yearOfLoss": 1990
+    },
+    {
+      "yearOfLoss": 1990
+    },
+    {
+      "yearOfLoss": 1990
+    },
+    {
+      "yearOfLoss": 1990
+    },
+    {
+      "yearOfLoss": 1990
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1991
+    },
+    {
+      "yearOfLoss": 1992
+    },
+    {
+      "yearOfLoss": 1992
+    },
+    {
+      "yearOfLoss": 1993
+    },
+    {
+      "yearOfLoss": 1994
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1995
+    },
+    {
+      "yearOfLoss": 1997
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 1998
+    },
+    {
+      "yearOfLoss": 2000
+    },
+    {
+      "yearOfLoss": 2000
+    },
+    {
+      "yearOfLoss": 2001
+    },
+    {
+      "yearOfLoss": 2001
+    },
+    {
+      "yearOfLoss": 2001
+    },
+    {
+      "yearOfLoss": 2002
+    },
+    {
+      "yearOfLoss": 2002
+    },
+    {
+      "yearOfLoss": 2002
+    },
+    {
+      "yearOfLoss": 2002
+    },
+    {
+      "yearOfLoss": 2002
+    },
+    {
+      "yearOfLoss": 2002
+    },
+    {
+      "yearOfLoss": 2002
+    },
+    {
+      "yearOfLoss": 2002
+    },
+    {
+      "yearOfLoss": 2002
+    },
+    {
+      "yearOfLoss": 2002
+    },
+    {
+      "yearOfLoss": 2002
+    },
+    {
+      "yearOfLoss": 2002
+    },
+    {
+      "yearOfLoss": 2002
+    },
+    {
+      "yearOfLoss": 2002
+    },
+    {
+      "yearOfLoss": 2002
+    },
+    {
+      "yearOfLoss": 2002
+    },
+    {
+      "yearOfLoss": 2002
+    },
+    {
+      "yearOfLoss": 2002
+    },
+    {
+      "yearOfLoss": 2002
+    },
+    {
+      "yearOfLoss": 2002
+    },
+    {
+      "yearOfLoss": 2002
+    },
+    {
+      "yearOfLoss": 2002
+    },
+    {
+      "yearOfLoss": 2002
+    },
+    {
+      "yearOfLoss": 2002
+    },
+    {
+      "yearOfLoss": 2002
+    },
+    {
+      "yearOfLoss": 2002
+    },
+    {
+      "yearOfLoss": 2003
+    },
+    {
+      "yearOfLoss": 2003
+    },
+    {
+      "yearOfLoss": 2003
+    },
+    {
+      "yearOfLoss": 2003
+    },
+    {
+      "yearOfLoss": 2003
+    },
+    {
+      "yearOfLoss": 2003
+    },
+    {
+      "yearOfLoss": 2003
+    },
+    {
+      "yearOfLoss": 2003
+    },
+    {
+      "yearOfLoss": 2003
+    },
+    {
+      "yearOfLoss": 2003
+    },
+    {
+      "yearOfLoss": 2003
+    },
+    {
+      "yearOfLoss": 2003
+    },
+    {
+      "yearOfLoss": 2003
+    },
+    {
+      "yearOfLoss": 2003
+    },
+    {
+      "yearOfLoss": 2003
+    },
+    {
+      "yearOfLoss": 2003
+    },
+    {
+      "yearOfLoss": 2003
+    },
+    {
+      "yearOfLoss": 2003
+    },
+    {
+      "yearOfLoss": 2003
+    },
+    {
+      "yearOfLoss": 2003
+    },
+    {
+      "yearOfLoss": 2004
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2005
+    },
+    {
+      "yearOfLoss": 2006
+    },
+    {
+      "yearOfLoss": 2006
+    },
+    {
+      "yearOfLoss": 2007
+    },
+    {
+      "yearOfLoss": 2007
+    },
+    {
+      "yearOfLoss": 2007
+    },
+    {
+      "yearOfLoss": 2007
+    },
+    {
+      "yearOfLoss": 2007
+    },
+    {
+      "yearOfLoss": 2008
+    },
+    {
+      "yearOfLoss": 2008
+    },
+    {
+      "yearOfLoss": 2008
+    },
+    {
+      "yearOfLoss": 2008
+    },
+    {
+      "yearOfLoss": 2008
+    },
+    {
+      "yearOfLoss": 2009
+    },
+    {
+      "yearOfLoss": 2009
+    },
+    {
+      "yearOfLoss": 2009
+    },
+    {
+      "yearOfLoss": 2010
+    },
+    {
+      "yearOfLoss": 2010
+    },
+    {
+      "yearOfLoss": 2010
+    },
+    {
+      "yearOfLoss": 2010
+    },
+    {
+      "yearOfLoss": 2010
+    },
+    {
+      "yearOfLoss": 2010
+    },
+    {
+      "yearOfLoss": 2010
+    },
+    {
+      "yearOfLoss": 2010
+    },
+    {
+      "yearOfLoss": 2010
+    },
+    {
+      "yearOfLoss": 2011
+    },
+    {
+      "yearOfLoss": 2012
+    },
+    {
+      "yearOfLoss": 2012
+    },
+    {
+      "yearOfLoss": 2012
+    },
+    {
+      "yearOfLoss": 2012
+    },
+    {
+      "yearOfLoss": 2012
+    },
+    {
+      "yearOfLoss": 2012
+    },
+    {
+      "yearOfLoss": 2012
+    }
+  ]
+}

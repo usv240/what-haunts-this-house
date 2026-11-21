@@ -581,16 +581,16 @@ Recorded once from the real API, then committed. No real New York house number, 
 |---|---|
 | `geocoder/perdido.json` | recorded, with the Counties layer |
 | `geocoder/no-match.json` | recorded, for a nonsense address |
-| `geocoder/edited-16-example-ave-ny-delaware-park-point.json` | recorded for Buffalo City Hall (a public address, never a home), edited in memory: house part "16 EXAMPLE AVE", coordinates the Delaware Park point, ZIP, tract and county kept |
+| `geocoder/edited-16-example-ave-ny-delaware-park-point.json` | recorded for Buffalo City Hall (a public address, never a home), edited in memory: house part "16 EXAMPLE AVE", coordinates the Delaware Park point, ZIP, tract and county kept (they are Buffalo City Hall's) |
 | `nfhl/perdido.json` | recorded: zone X, levee subtype, `SFHA_TF` "F" |
 | `nfhl/eff-date-error.json` | recorded: the HTTP 200 body with the `error` object (verified.md Part 1) |
 | `nfhl/empty-open-water-gulf-of-mexico.json` | recorded at a made-up point in open water, about 25 N, 90 W, far offshore |
-| `nfhl/sfha-public-land-bonnet-carre-spillway.json` | recorded at a made-up point on public land in the Bonnet Carre Spillway, Louisiana, expected to be in an SFHA. If the recorded `SFHA_TF` is not "T", the recording task picks another public-land point and renames the file |
+| `nfhl/sfha-public-land-barataria-preserve.json` | recorded at a made-up point on public land, swamp in the Barataria Preserve of Jean Lafitte National Historical Park, Jefferson Parish, Louisiana: zone AE, `SFHA_TF` "T", `DFIRM_ID` "22051C". Task 2.3 renamed it: the first pick, in the Bonnet Carre Spillway, returned no feature, and a second, open water on Lake Pontchartrain, returned `SFHA_TF` "F" |
 | `nri/perdido-tract.json` | recorded, tract 22071013400 |
 | `nri/empty.json` | recorded, for a tract id that does not exist |
 | `disasters/orleans-page-1.json` | recorded, the first 1000 rows (39 rows) |
-| `disasters/empty.json` | synthetic: `metadata.count` 0 |
-| `nylsl/edited-address-lead.json` | a lead row picked by `sl_category` and `locality`, edited in memory: house part "16 EXAMPLE AVE", coordinates the Delaware Park point, `customer_sl_installation` "0" kept |
+| `disasters/synthetic-empty.json` | synthetic: `metadata.count` 0 |
+| `nylsl/edited-address-lead.json` | a lead row picked by `sl_category` and `locality`, edited in memory: house part "16 EXAMPLE AVE", coordinates the Delaware Park point, ZIP replaced by "14202", recorded installation dates replaced by "1950-01-01", `customer_sl_installation` "0" kept, a non-blank `note` replaced by "Locid: 00000", fields other than data.md source 5's, `state` and `location` dropped |
 | `nylsl/edited-street-level.json` | a street-only row, edited in memory: street "EXAMPLE AVE" |
 | `nylsl/edited-unknown.json`, `nylsl/edited-copper.json` | rows picked and edited in memory the same way |
 | `nylsl/metadata.json` | recorded `api/views/j63k-4n92.json`, trimmed to `name` and `rowsUpdatedAt` |
@@ -598,7 +598,7 @@ Recorded once from the real API, then committed. No real New York house number, 
 | `water/none-open-water-gulf-of-mexico.json` | recorded at the same open-water point |
 | `water/synthetic-overlap.json` | two recorded features joined into one response |
 | `radon/orleans-perdido.json` | recorded at the Perdido St point: zone 3 |
-| `radon/zone-1-public-land-delaware-park-buffalo.json` | recorded at a made-up point in Delaware Park, Buffalo (public land): Erie County, zone 1 |
+| `radon/zone-1-public-land-delaware-park-buffalo.json` | recorded at the Delaware Park point, -78.858, 42.936, inside Delaware Park, Buffalo, on the Meadow golf course (public land, no building within 100 m): Erie County, zone 1. Re-recorded on 2026-11-20 after the point moved off Delaware Avenue |
 | `radon/leading-zero-public-land-bushnell-park-hartford.json` | recorded at a made-up point in Bushnell Park, Hartford (public land): `CountyFIPS` "9003", zone 3 (verified.md Part 5) |
 | `claims/70112-page-1.json`, `claims/70112-page-2.json` | recorded: 1000 and 183 `yearOfLoss` rows |
 | `claims/zero.json` | recorded for a ZIP with no claims |

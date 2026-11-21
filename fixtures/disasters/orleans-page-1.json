@@ -1,0 +1,330 @@
+{
+  "metadata": {
+    "skip": 0,
+    "select": "disasterNumber, declarationType, incidentType, declarationTitle, declarationDate, incidentBeginDate",
+    "rundate": "2026-11-20T20:23:12.637Z",
+    "top": 1000,
+    "filter": "fipsStateCode eq '22' and fipsCountyCode eq '071'",
+    "format": "json",
+    "metadata": true,
+    "orderby": "declarationDate DESC",
+    "entityname": "DisasterDeclarationsSummaries",
+    "version": "v2",
+    "url": "/api/open/v2/DisasterDeclarationsSummaries?$filter=fipsStateCode%20eq%20%2722%27%20and%20fipsCountyCode%20eq%20%27071%27&$select=disasterNumber%2CdeclarationType%2CincidentType%2CdeclarationTitle%2CdeclarationDate%2CincidentBeginDate&$orderby=declarationDate%20desc&$count=true&$top=1000&$skip=0",
+    "count": 39
+  },
+  "DisasterDeclarationsSummaries": [
+    {
+      "disasterNumber": 3638,
+      "declarationType": "EM",
+      "incidentType": "Winter Storm",
+      "declarationTitle": "SEVERE WINTER STORM",
+      "declarationDate": "2026-01-24T00:00:00.000Z",
+      "incidentBeginDate": "2026-01-23T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 4817,
+      "declarationType": "DR",
+      "incidentType": "Hurricane",
+      "declarationTitle": "HURRICANE FRANCINE",
+      "declarationDate": "2024-09-16T00:00:00.000Z",
+      "incidentBeginDate": "2024-09-09T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 3614,
+      "declarationType": "EM",
+      "incidentType": "Hurricane",
+      "declarationTitle": "TROPICAL STORM FRANCINE",
+      "declarationDate": "2024-09-10T00:00:00.000Z",
+      "incidentBeginDate": "2024-09-10T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 3600,
+      "declarationType": "EM",
+      "incidentType": "Other",
+      "declarationTitle": "SEAWATER INTRUSION",
+      "declarationDate": "2023-09-27T00:00:00.000Z",
+      "incidentBeginDate": "2023-09-20T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 3574,
+      "declarationType": "EM",
+      "incidentType": "Coastal Storm",
+      "declarationTitle": "TROPICAL STORM NICHOLAS",
+      "declarationDate": "2021-09-13T00:00:00.000Z",
+      "incidentBeginDate": "2021-09-12T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 4611,
+      "declarationType": "DR",
+      "incidentType": "Hurricane",
+      "declarationTitle": "HURRICANE IDA",
+      "declarationDate": "2021-08-29T00:00:00.000Z",
+      "incidentBeginDate": "2021-08-26T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 3568,
+      "declarationType": "EM",
+      "incidentType": "Hurricane",
+      "declarationTitle": "TROPICAL STORM IDA",
+      "declarationDate": "2021-08-27T00:00:00.000Z",
+      "incidentBeginDate": "2021-08-26T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 4590,
+      "declarationType": "DR",
+      "incidentType": "Severe Ice Storm",
+      "declarationTitle": "SEVERE WINTER STORMS",
+      "declarationDate": "2021-03-09T00:00:00.000Z",
+      "incidentBeginDate": "2021-02-11T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 3556,
+      "declarationType": "EM",
+      "incidentType": "Severe Ice Storm",
+      "declarationTitle": "SEVERE WINTER STORM",
+      "declarationDate": "2021-02-18T00:00:00.000Z",
+      "incidentBeginDate": "2021-02-11T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 4577,
+      "declarationType": "DR",
+      "incidentType": "Hurricane",
+      "declarationTitle": "HURRICANE ZETA",
+      "declarationDate": "2021-01-12T00:00:00.000Z",
+      "incidentBeginDate": "2020-10-26T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 3549,
+      "declarationType": "EM",
+      "incidentType": "Hurricane",
+      "declarationTitle": "TROPICAL STORM ZETA",
+      "declarationDate": "2020-10-27T00:00:00.000Z",
+      "incidentBeginDate": "2020-10-26T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 4570,
+      "declarationType": "DR",
+      "incidentType": "Hurricane",
+      "declarationTitle": "HURRICANE DELTA",
+      "declarationDate": "2020-10-16T00:00:00.000Z",
+      "incidentBeginDate": "2020-10-06T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 3547,
+      "declarationType": "EM",
+      "incidentType": "Hurricane",
+      "declarationTitle": "HURRICANE DELTA",
+      "declarationDate": "2020-10-07T00:00:00.000Z",
+      "incidentBeginDate": "2020-10-06T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 3543,
+      "declarationType": "EM",
+      "incidentType": "Hurricane",
+      "declarationTitle": "HURRICANE SALLY",
+      "declarationDate": "2020-09-14T00:00:00.000Z",
+      "incidentBeginDate": "2020-09-13T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 4559,
+      "declarationType": "DR",
+      "incidentType": "Hurricane",
+      "declarationTitle": "HURRICANE LAURA",
+      "declarationDate": "2020-08-28T00:00:00.000Z",
+      "incidentBeginDate": "2020-08-22T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 3538,
+      "declarationType": "EM",
+      "incidentType": "Hurricane",
+      "declarationTitle": "TROPICAL STORMS LAURA  AND MARCO",
+      "declarationDate": "2020-08-23T00:00:00.000Z",
+      "incidentBeginDate": "2020-08-22T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 3527,
+      "declarationType": "EM",
+      "incidentType": "Coastal Storm",
+      "declarationTitle": "TROPICAL STORM CRISTOBAL",
+      "declarationDate": "2020-06-07T00:00:00.000Z",
+      "incidentBeginDate": "2020-06-05T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 4484,
+      "declarationType": "DR",
+      "incidentType": "Biological",
+      "declarationTitle": "COVID-19 PANDEMIC",
+      "declarationDate": "2020-03-24T00:00:00.000Z",
+      "incidentBeginDate": "2020-01-20T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 3459,
+      "declarationType": "EM",
+      "incidentType": "Biological",
+      "declarationTitle": "COVID-19",
+      "declarationDate": "2020-03-13T00:00:00.000Z",
+      "incidentBeginDate": "2020-01-20T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 4458,
+      "declarationType": "DR",
+      "incidentType": "Hurricane",
+      "declarationTitle": "HURRICANE BARRY",
+      "declarationDate": "2019-08-27T00:00:00.000Z",
+      "incidentBeginDate": "2019-07-10T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 3416,
+      "declarationType": "EM",
+      "incidentType": "Coastal Storm",
+      "declarationTitle": "TROPICAL STORM BARRY",
+      "declarationDate": "2019-07-11T00:00:00.000Z",
+      "incidentBeginDate": "2019-07-10T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 3392,
+      "declarationType": "EM",
+      "incidentType": "Hurricane",
+      "declarationTitle": "TROPICAL STORM NATE",
+      "declarationDate": "2017-10-06T00:00:00.000Z",
+      "incidentBeginDate": "2017-10-05T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 4300,
+      "declarationType": "DR",
+      "incidentType": "Tornado",
+      "declarationTitle": "SEVERE STORMS, TORNADOES, AND STRAIGHT-LINE WINDS",
+      "declarationDate": "2017-02-11T00:00:00.000Z",
+      "incidentBeginDate": "2017-02-07T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 4080,
+      "declarationType": "DR",
+      "incidentType": "Hurricane",
+      "declarationTitle": "HURRICANE ISAAC",
+      "declarationDate": "2012-08-29T00:00:00.000Z",
+      "incidentBeginDate": "2012-08-26T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 3347,
+      "declarationType": "EM",
+      "incidentType": "Hurricane",
+      "declarationTitle": "TROPICAL STORM ISAAC",
+      "declarationDate": "2012-08-27T00:00:00.000Z",
+      "incidentBeginDate": "2012-08-26T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 1792,
+      "declarationType": "DR",
+      "incidentType": "Hurricane",
+      "declarationTitle": "HURRICANE IKE",
+      "declarationDate": "2008-09-13T00:00:00.000Z",
+      "incidentBeginDate": "2008-09-11T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 1786,
+      "declarationType": "DR",
+      "incidentType": "Hurricane",
+      "declarationTitle": "HURRICANE GUSTAV",
+      "declarationDate": "2008-09-02T00:00:00.000Z",
+      "incidentBeginDate": "2008-09-01T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 3289,
+      "declarationType": "EM",
+      "incidentType": "Hurricane",
+      "declarationTitle": "HURRICANE GUSTAV",
+      "declarationDate": "2008-08-29T00:00:00.000Z",
+      "incidentBeginDate": "2008-08-27T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 1685,
+      "declarationType": "DR",
+      "incidentType": "Severe Storm",
+      "declarationTitle": "SEVERE STORMS AND TORNADOES",
+      "declarationDate": "2007-02-23T00:00:00.000Z",
+      "incidentBeginDate": "2007-02-12T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 1607,
+      "declarationType": "DR",
+      "incidentType": "Hurricane",
+      "declarationTitle": "HURRICANE RITA",
+      "declarationDate": "2005-09-24T00:00:00.000Z",
+      "incidentBeginDate": "2005-09-23T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 3260,
+      "declarationType": "EM",
+      "incidentType": "Hurricane",
+      "declarationTitle": "HURRICANE RITA",
+      "declarationDate": "2005-09-21T00:00:00.000Z",
+      "incidentBeginDate": "2005-09-20T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 1603,
+      "declarationType": "DR",
+      "incidentType": "Hurricane",
+      "declarationTitle": "HURRICANE KATRINA",
+      "declarationDate": "2005-08-29T00:00:00.000Z",
+      "incidentBeginDate": "2005-08-29T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 3212,
+      "declarationType": "EM",
+      "incidentType": "Hurricane",
+      "declarationTitle": "HURRICANE KATRINA",
+      "declarationDate": "2005-08-27T00:00:00.000Z",
+      "incidentBeginDate": "2005-08-26T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 1548,
+      "declarationType": "DR",
+      "incidentType": "Hurricane",
+      "declarationTitle": "HURRICANE IVAN",
+      "declarationDate": "2004-09-15T00:00:00.000Z",
+      "incidentBeginDate": "2004-09-13T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 3172,
+      "declarationType": "EM",
+      "incidentType": "Other",
+      "declarationTitle": "LOSS OF SPACE SHUTTLE COLUMBIA",
+      "declarationDate": "2003-02-01T00:00:00.000Z",
+      "incidentBeginDate": "2003-02-01T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 1437,
+      "declarationType": "DR",
+      "incidentType": "Hurricane",
+      "declarationTitle": "HURRICANE LILI",
+      "declarationDate": "2002-10-03T00:00:00.000Z",
+      "incidentBeginDate": "2002-10-01T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 1435,
+      "declarationType": "DR",
+      "incidentType": "Hurricane",
+      "declarationTitle": "TROPICAL STORM ISIDORE",
+      "declarationDate": "2002-09-27T00:00:00.000Z",
+      "incidentBeginDate": "2002-09-21T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 1380,
+      "declarationType": "DR",
+      "incidentType": "Coastal Storm",
+      "declarationTitle": "TROPICAL STORM ALLISON",
+      "declarationDate": "2001-06-11T00:00:00.000Z",
+      "incidentBeginDate": "2001-06-05T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 1246,
+      "declarationType": "DR",
+      "incidentType": "Hurricane",
+      "declarationTitle": "HURRICANE GEORGES/TS FRANCES",
+      "declarationDate": "1998-09-23T00:00:00.000Z",
+      "incidentBeginDate": "1998-09-09T00:00:00.000Z"
+    }
+  ]
+}

@@ -7,6 +7,7 @@ describe('address detector', () => {
     expect(findAddresses('{"street_address":"16 OTHER AVE","zip":"14202"}')).toEqual(['16 OTHER AVE']);
     expect(findAddresses('at 37-10 999 St in Othertown')).toEqual(['37-10 999 St']);
     expect(findAddresses('16 other avenue')).toEqual(['16 other avenue']);
+    expect(findAddresses('16 east other avenue')).toEqual(['16 east other avenue']);
   });
 
   it('allows the brief test address in its common spellings', () => {

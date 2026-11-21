@@ -1,0 +1,17 @@
+{
+  "metadata": {
+    "skip": 0,
+    "select": "yearOfLoss",
+    "rundate": "2026-11-20T20:25:38.054Z",
+    "top": 1000,
+    "filter": "reportedZipCode eq '00001'",
+    "format": "json",
+    "metadata": true,
+    "orderby": "",
+    "entityname": "NfipClaims",
+    "version": "v3",
+    "url": "/api/open/v3/NfipClaims?$filter=reportedZipCode%20eq%20%2700001%27&$select=yearOfLoss&$top=1000&$skip=0&$count=true",
+    "count": 0
+  },
+  "NfipClaims": []
+}

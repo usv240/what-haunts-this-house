@@ -1,0 +1,22 @@
+[
+  {
+    "locality": "BUFFALO",
+    "street_address": "16 EXAMPLE AVE",
+    "zip_code": "14202",
+    "state": "NY",
+    "current_public_side_sl": "Unknown",
+    "customer_sl_material": "Known Other",
+    "public_sl_installation_or": "1950-01-01",
+    "customer_sl_installation": "0",
+    "sl_category": "Unknown",
+    "building_type": "Single Family",
+    "note": "Locid: 00000",
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        -78.858,
+        42.936
+      ]
+    }
+  }
+]

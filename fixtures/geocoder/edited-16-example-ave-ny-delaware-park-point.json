@@ -1,0 +1,93 @@
+{
+  "result": {
+    "input": {
+      "address": {
+        "address": "16 EXAMPLE AVE, Buffalo, NY 14202"
+      },
+      "vintage": {
+        "isDefault": true,
+        "id": "4",
+        "vintageName": "Current_Current",
+        "vintageDescription": "Current Vintage - Current Benchmark"
+      },
+      "benchmark": {
+        "isDefault": true,
+        "benchmarkDescription": "Public Address Ranges - Current Benchmark",
+        "id": "4",
+        "benchmarkName": "Public_AR_Current"
+      }
+    },
+    "addressMatches": [
+      {
+        "tigerLine": {
+          "side": "L",
+          "tigerLineId": "0"
+        },
+        "geographies": {
+          "Counties": [
+            {
+              "GEOID": "36029",
+              "CENTLAT": "+42.7579580",
+              "AREAWATER": 476876406,
+              "STATE": "36",
+              "BASENAME": "Erie",
+              "OID": "27590115740380",
+              "LSADC": "06",
+              "FUNCSTAT": "A",
+              "INTPTLAT": "+42.7527590",
+              "NAME": "Erie County",
+              "OBJECTID": 2447,
+              "CENTLON": "-078.7799019",
+              "COUNTYCC": "H1",
+              "COUNTYNS": "00974113",
+              "AREALAND": 2700743371,
+              "INTPTLON": "-078.7781922",
+              "MTFCC": "G4020",
+              "COUNTY": "029"
+            }
+          ],
+          "Census Tracts": [
+            {
+              "GEOID": "36029016500",
+              "CENTLAT": "+42.8841710",
+              "AREAWATER": 14136,
+              "STATE": "36",
+              "BASENAME": "165",
+              "OID": "207903716949846",
+              "LSADC": "CT",
+              "FUNCSTAT": "S",
+              "INTPTLAT": "+42.8845969",
+              "NAME": "Census Tract 165",
+              "OBJECTID": 69052,
+              "TRACT": "016500",
+              "CENTLON": "-078.8736117",
+              "AREALAND": 1905220,
+              "INTPTLON": "-078.8730209",
+              "MTFCC": "G5020",
+              "COUNTY": "029"
+            }
+          ]
+        },
+        "coordinates": {
+          "x": -78.858,
+          "y": 42.936
+        },
+        "addressComponents": {
+          "zip": "14202",
+          "streetName": "EXAMPLE",
+          "preType": "",
+          "city": "BUFFALO",
+          "preDirection": "",
+          "suffixDirection": "",
+          "fromAddress": "16",
+          "state": "NY",
+          "suffixType": "AVE",
+          "toAddress": "16",
+          "suffixQualifier": "",
+          "preQualifier": ""
+        },
+        "matchedAddress": "16 EXAMPLE AVE, BUFFALO, NY, 14202"
+      }
+    ]
+  }
+}

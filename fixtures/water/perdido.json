@@ -1,0 +1,80 @@
+{
+  "objectIdFieldName": "OBJECTID",
+  "uniqueIdField": {
+    "name": "OBJECTID",
+    "isSystemMaintained": true
+  },
+  "globalIdFieldName": "",
+  "geometryType": "esriGeometryPolygon",
+  "spatialReference": {
+    "wkid": 4326,
+    "latestWkid": 4326
+  },
+  "fields": [
+    {
+      "name": "PWSID",
+      "type": "esriFieldTypeString",
+      "alias": "PWSID",
+      "sqlType": "sqlTypeOther",
+      "length": 2147483647,
+      "domain": null,
+      "defaultValue": null
+    },
+    {
+      "name": "PWS_Name",
+      "type": "esriFieldTypeString",
+      "alias": "PWS_Name",
+      "sqlType": "sqlTypeOther",
+      "length": 8000,
+      "domain": null,
+      "defaultValue": null
+    },
+    {
+      "name": "Symbology_Field",
+      "type": "esriFieldTypeString",
+      "alias": "Symbology_Field",
+      "sqlType": "sqlTypeOther",
+      "length": 8000,
+      "domain": null,
+      "defaultValue": null
+    },
+    {
+      "name": "Data_Provider_Type",
+      "type": "esriFieldTypeString",
+      "alias": "Data_Provider_Type",
+      "sqlType": "sqlTypeOther",
+      "length": 8000,
+      "domain": null,
+      "defaultValue": null
+    },
+    {
+      "name": "Population_Served_Count",
+      "type": "esriFieldTypeInteger",
+      "alias": "Population_Served_Count",
+      "sqlType": "sqlTypeOther",
+      "domain": null,
+      "defaultValue": null
+    },
+    {
+      "name": "Detailed_Facility_Report",
+      "type": "esriFieldTypeString",
+      "alias": "Detailed_Facility_Report",
+      "sqlType": "sqlTypeOther",
+      "length": 8000,
+      "domain": null,
+      "defaultValue": null
+    }
+  ],
+  "features": [
+    {
+      "attributes": {
+        "PWSID": "LA1071009",
+        "PWS_Name": "NEW ORLEANS CARROLLTON WW",
+        "Symbology_Field": "System Sourced",
+        "Data_Provider_Type": "",
+        "Population_Served_Count": 334903,
+        "Detailed_Facility_Report": "https://echo.epa.gov/detailed-facility-report?fid=LA1071009&sys=SDWIS"
+      }
+    }
+  ]
+}

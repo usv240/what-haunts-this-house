@@ -1,0 +1,567 @@
+{
+  "metadata": {
+    "skip": 1000,
+    "select": "yearOfLoss",
+    "rundate": "2026-11-20T20:25:31.860Z",
+    "top": 1000,
+    "filter": "reportedZipCode eq '70112'",
+    "format": "json",
+    "metadata": true,
+    "orderby": "",
+    "entityname": "NfipClaims",
+    "version": "v3",
+    "url": "/api/open/v3/NfipClaims?$filter=reportedZipCode%20eq%20%2770112%27&$select=yearOfLoss&$top=1000&$skip=1000&$count=true",
+    "count": 1183
+  },
+  "NfipClaims": [
+    {
+      "yearOfLoss": 2012
+    },
+    {
+      "yearOfLoss": 2014
+    },
+    {
+      "yearOfLoss": 2015
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2017
+    },
+    {
+      "yearOfLoss": 2018
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2019
+    },
+    {
+      "yearOfLoss": 2020
+    },
+    {
+      "yearOfLoss": 2020
+    },
+    {
+      "yearOfLoss": 2020
+    },
+    {
+      "yearOfLoss": 2021
+    },
+    {
+      "yearOfLoss": 2021
+    },
+    {
+      "yearOfLoss": 2021
+    },
+    {
+      "yearOfLoss": 2021
+    },
+    {
+      "yearOfLoss": 2023
+    },
+    {
+      "yearOfLoss": 2024
+    },
+    {
+      "yearOfLoss": 2025
+    },
+    {
+      "yearOfLoss": 2025
+    },
+    {
+      "yearOfLoss": 2026
+    }
+  ]
+}

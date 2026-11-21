@@ -1,0 +1,93 @@
+{
+  "result": {
+    "input": {
+      "address": {
+        "address": "1300 Perdido St, New Orleans, LA 70112"
+      },
+      "vintage": {
+        "isDefault": true,
+        "id": "4",
+        "vintageName": "Current_Current",
+        "vintageDescription": "Current Vintage - Current Benchmark"
+      },
+      "benchmark": {
+        "isDefault": true,
+        "benchmarkDescription": "Public Address Ranges - Current Benchmark",
+        "id": "4",
+        "benchmarkName": "Public_AR_Current"
+      }
+    },
+    "addressMatches": [
+      {
+        "tigerLine": {
+          "side": "L",
+          "tigerLineId": "637842040"
+        },
+        "geographies": {
+          "Counties": [
+            {
+              "GEOID": "22071",
+              "CENTLAT": "+30.0686521",
+              "AREAWATER": 466899054,
+              "STATE": "22",
+              "BASENAME": "Orleans",
+              "OID": "2759070208085",
+              "LSADC": "15",
+              "FUNCSTAT": "C",
+              "INTPTLAT": "+30.0528765",
+              "NAME": "Orleans Parish",
+              "OBJECTID": 1192,
+              "CENTLON": "-089.9282102",
+              "COUNTYCC": "H6",
+              "COUNTYNS": "00558113",
+              "AREALAND": 439205405,
+              "INTPTLON": "-089.9345018",
+              "MTFCC": "G4020",
+              "COUNTY": "071"
+            }
+          ],
+          "Census Tracts": [
+            {
+              "GEOID": "22071013400",
+              "CENTLAT": "+29.9489097",
+              "AREAWATER": 406589,
+              "STATE": "22",
+              "BASENAME": "134",
+              "OID": "207903710326577",
+              "LSADC": "CT",
+              "FUNCSTAT": "S",
+              "INTPTLAT": "+29.9490375",
+              "NAME": "Census Tract 134",
+              "OBJECTID": 13810,
+              "TRACT": "013400",
+              "CENTLON": "-090.0714637",
+              "AREALAND": 2618980,
+              "INTPTLON": "-090.0714075",
+              "MTFCC": "G5020",
+              "COUNTY": "071"
+            }
+          ]
+        },
+        "coordinates": {
+          "x": -90.076573245247,
+          "y": 29.952439088887
+        },
+        "addressComponents": {
+          "zip": "70112",
+          "streetName": "PERDIDO",
+          "preType": "",
+          "city": "NEW ORLEANS",
+          "preDirection": "",
+          "suffixDirection": "",
+          "fromAddress": "1200",
+          "state": "LA",
+          "suffixType": "ST",
+          "toAddress": "1416",
+          "suffixQualifier": "",
+          "preQualifier": ""
+        },
+        "matchedAddress": "1300 PERDIDO ST, NEW ORLEANS, LA, 70112"
+      }
+    ]
+  }
+}

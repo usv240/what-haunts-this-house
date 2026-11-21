@@ -1,0 +1,22 @@
+# Fixtures
+
+Responses recorded once from the real public sources on Nov 20, 2026, by `scripts/record-fixtures.ts` (spec 01, task 2.3). Tests read them and never call the network.
+
+The only address in these files is the brief's test address, 1300 Perdido St, New Orleans, LA 70112, and the placeholder street EXAMPLE. Every New York inventory row and the New York geocoder response were edited in memory before they were written: the house part is 16 EXAMPLE AVE (EXAMPLE AVE for a street-level row), and the coordinates are the Delaware Park point.
+
+Each edited inventory row also holds only the fields data.md lists for the inventory, plus `state` and `location`. Its ZIP is 14202, every recorded installation date is 1950-01-01 ("0" and blank are kept), and a non-blank `note` is "Locid: 00000". Any column of the inventory can be searched, so a real ZIP, date or note could lead back to one home.
+
+The New York geocoder fixture was recorded for Buffalo City Hall, a public building. Its ZIP (14202) and its census tract are Buffalo City Hall's.
+
+Files whose JSON holds a `_fixture` key are synthetic: `disasters/synthetic-empty.json` (the recorded Orleans Parish metadata with `count` 0 and no rows) and `water/synthetic-overlap.json` (two recorded features joined into one response).
+
+## Made-up points
+
+Each point is open water or public land, never a building. Coordinates are longitude, latitude.
+
+- -90.0, 25.0: open water in the Gulf of Mexico, far offshore. Chosen so the flood map and the water system boundaries return no feature. Used by `nfhl/empty-open-water-gulf-of-mexico.json` and `water/none-open-water-gulf-of-mexico.json`.
+- -90.125, 29.775: public land, swamp in the Barataria Preserve of Jean Lafitte National Historical Park, Jefferson Parish, Louisiana, away from the visitor center and trails. Chosen to be inside a special flood hazard area; it gave zone AE and `SFHA_TF` "T". Used by `nfhl/sfha-public-land-barataria-preserve.json`.
+- -78.858, 42.936: public land inside Delaware Park, Buffalo, NY, on the Meadow golf course, with no building within 100 m, in Erie County. Chosen as the one point every New York fixture uses in place of real coordinates, and to read EPA radon zone 1 for Erie County. Used by `radon/zone-1-public-land-delaware-park-buffalo.json`, `geocoder/edited-16-example-ave-ny-delaware-park-point.json` and the edited `nylsl/` rows.
+- -72.6808, 41.7652: public land, lawn in Bushnell Park, Hartford, CT. Chosen to read the radon layer's Connecticut county code without a leading zero (`CountyFIPS` "9003", zone 3), and to supply the second recorded feature (CT0640011) in `water/synthetic-overlap.json`. Used by `radon/leading-zero-public-land-bushnell-park-hartford.json`.
+
+Two points were tried for the flood hazard case and not kept, because neither gave `SFHA_TF` "T": -90.435, 30.03 in the Bonnet Carre Spillway, Louisiana (no feature), and -90.08, 30.045 in open water on Lake Pontchartrain (`SFHA_TF` "F"). No recorded fixture uses them.

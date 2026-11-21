@@ -1,0 +1,44 @@
+{
+  "displayFieldName": "NAME",
+  "fieldAliases": {
+    "CountyFIPS": "County FIPS Identifier",
+    "CountyName": "County Name",
+    "StateName": "State Name",
+    "RadonZone": "Radon Zone"
+  },
+  "fields": [
+    {
+      "name": "CountyFIPS",
+      "type": "esriFieldTypeString",
+      "alias": "County FIPS Identifier",
+      "length": 255
+    },
+    {
+      "name": "CountyName",
+      "type": "esriFieldTypeString",
+      "alias": "County Name",
+      "length": 255
+    },
+    {
+      "name": "StateName",
+      "type": "esriFieldTypeString",
+      "alias": "State Name",
+      "length": 255
+    },
+    {
+      "name": "RadonZone",
+      "type": "esriFieldTypeDouble",
+      "alias": "Radon Zone"
+    }
+  ],
+  "features": [
+    {
+      "attributes": {
+        "CountyFIPS": "22071",
+        "CountyName": "Orleans",
+        "StateName": "LOUISIANA",
+        "RadonZone": 3
+      }
+    }
+  ]
+}

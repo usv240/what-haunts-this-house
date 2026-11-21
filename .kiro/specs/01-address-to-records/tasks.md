@@ -24,6 +24,10 @@ Rules for all tasks:
 - Every new line of text follows copy.md.
 - Never edit .kiro/EVIDENCE.md by hand.
 
+## Test infrastructure
+
+- 2026-11-20: `vitest.config.ts` sets `testTimeout: 20_000` and `maxWorkers: 4`. During task 2.1, the property test "any sequence of appends verifies and links each entry to the one before" in `scripts/lib/evidence-log.test.ts` passed when run alone, then timed out at the 5 s default under machine load, with about 1 GB of 31.5 GB memory free. The test itself is correct and was not changed. The longer limit stops correct properties failing under load, and the worker cap keeps memory use down.
+
 ## Tasks
 
 - [x] 1. Package and test harness
@@ -49,17 +53,17 @@ Rules for all tasks:
     - Green: `src/types.ts`.
     - _Criteria: 01:11.9 (one result per source, by type), 01:14.1 (link type), 01:15.7_
 
-- [ ] 2. Fixtures
+- [x] 2. Fixtures
 
-  - [ ] 2.1 Let the fixture check accept `fixtures/README.md`
+  - [x] 2.1 Let the fixture check accept `fixtures/README.md`
     - Red: in `scripts/check-fixture.test.ts`, add tests: `fixtures/README.md` passes when it holds no street address other than the allowed ones; a README with another street address fails; any other non-JSON file under `fixtures/` still fails. Fails because the check rejects every non-JSON file.
     - Green: change `scripts/check-fixture.ts`.
     - _Criteria: 01:16.5_
 
-  - [ ] 2.2 New York redaction, test first (no network)
+  - [x] 2.2 New York redaction, test first (no network)
     - Rule: no real New York house number, street or coordinates may ever be written to disk, even for a moment. Every New York inventory row and every geocoder response for a New York address is edited in memory, before any file is written.
     - Red: `scripts/lib/ny-redact.test.ts`, against made-up rows built in memory only (house numbers and streets such as "12 OTHER ST", made-up coordinates):
-      - `redactNyRow` replaces `street_address` with "16 EXAMPLE AVE" when the row has a house number, and with "EXAMPLE AVE" when it does not; replaces `location.coordinates` with the Delaware Park point; keeps every other field unchanged.
+      - `redactNyRow` replaces `street_address` with "16 EXAMPLE AVE" when the row has a house number, and with "EXAMPLE AVE" when it does not; replaces `location.coordinates` with the Delaware Park point; replaces `zip_code` with "14202", each installation date that is not "0" or blank with "1950-01-01", and a non-blank `note` with "Locid: 00000"; drops every field not listed in data.md source 5 apart from `state` and `location`; keeps the other kept fields unchanged (privacy fix, 2026-11-20: any inventory column can be searched).
       - `redactNyGeocoder` replaces the house part of `matchedAddress` with "16 EXAMPLE AVE", sets `addressComponents.streetName` to "EXAMPLE", `suffixType` to "AVE", `preDirection` and `suffixDirection` to "", and replaces `coordinates` with the Delaware Park point; keeps the ZIP, the tract and the county.
       - `isRedactedNyRow` and `isRedactedNyGeocoder` accept only the edited shapes, and reject a row or response that still holds any other street address (checked with `findAddresses`) or any other coordinates.
       - A property: for any made-up row or geocoder response, the redacted result passes `isRedacted...`, holds none of the original street words longer than 2 characters, and holds none of the original coordinate digits.
@@ -68,7 +72,7 @@ Rules for all tasks:
     - Green: `scripts/lib/ny-redact.ts`, with the Delaware Park point as one named constant (a made-up point on park land, never a building). Add to `packages/records/test/fixtures.test.ts` the test "01:16.5 every New York fixture is edited", which runs `checkNyFixtures` on the repository's `fixtures/` and expects no problem. It passes now because no New York fixture exists yet, and it must keep passing after 2.3.
     - _Criteria: 01:16.5_
 
-  - [ ] 2.3 Record the fixtures (network; ask first)
+  - [x] 2.3 Record the fixtures (network; ask first)
     - Ask the user before running any call. List the calls first: each URL from design section 15.2, with the Perdido St address, the made-up points, the Counties layer, and the inventory queries. Stop if the answer is no.
     - The recorder is `scripts/record-fixtures.ts`. It holds every response in memory, applies `redactNyRow` or `redactNyGeocoder` to every New York inventory row and New York geocoder response, checks the result with `isRedacted...`, and only then writes the file. If a check fails, it writes nothing for that case and stops. It never prints a row or a response.
     - Inventory rows are picked by a query on `sl_category` and `locality` (for example `sl_category='Lead' AND upper(locality)='BUFFALO'`, and a street-only row where `street_address` does not start with a digit), with a small `$limit`. Never by the address used to check the sources, and never by any typed address.
@@ -79,7 +83,7 @@ Rules for all tasks:
     - Green: "01:16.5 every New York fixture is edited" passes on the recorded files, and `npm run check:fixtures` passes.
     - _Criteria: 01:16.5; enables every example test in requirements.md_
 
-  - [ ] 2.4 Coordinate allow list
+  - [x] 2.4 Coordinate allow list
     - Red: in `test/fixtures.test.ts`, assert that every coordinate pair found in any fixture is the Perdido St point or a point listed in `fixtures/README.md`. Write it first against a temporary fixture with an unlisted pair, and see it fail.
     - Green: the helper that parses `fixtures/README.md` points; remove the temporary fixture.
     - _Criteria: 01:16.5_
@@ -405,3 +409,53 @@ Each task adds its Red run here before any code: the task id, the command, the s
 - Summary: Vitest `Tests 8 passed (8)`, because `expectTypeOf` does nothing at run time. `npm run typecheck` exit 1 with 14 errors.
 - First failure: `packages/records/test/types.test.ts(5,3): error TS2305: Module '"../src/types.ts"' has no exported member 'Checked'.`
 - Reason: `src/types.ts` holds only `SourceId` (added in 1.3 for `LogEvent`). The 14 errors are the 11 missing exports and the type assertions that use them. This is the expected reason, and the type check is this task's Red, as the task says.
+
+### 2.1 Red (2026-11-20)
+
+- Command: `npx vitest --run scripts/check-fixture.test.ts`
+- Summary: `scripts/check-fixture.test.ts (15 tests | 3 failed)`, exit 1.
+- First failure: `01:16.5 accepts fixtures/README.md when it holds no street address other than the allowed ones`: the received list held `"fixtures/README.md: fixtures must be .json files"`.
+- The other two failures have the same cause: the README test with another street address got two problems (not JSON, and the address) instead of one, and `--all` rejected the README.
+- The fourth new test, "still fails every other non-JSON file under fixtures/", passes before the change. It guards against widening the rule too far, and must keep passing.
+- Reason: `checkFixtureText` rejects every file that is not `.json`. This is the expected reason.
+
+### 2.2 Red (2026-11-20)
+
+- Command: `npx vitest --run scripts/lib/ny-redact.test.ts`
+- Summary: `scripts/lib/ny-redact.test.ts (10 tests | 10 failed)`, exit 1.
+- First failure: `01:16.5 replaces a row with a house number by 16 EXAMPLE AVE and the Delaware Park point`: `Error: redactNyRow not implemented`.
+- Other reasons: `redactNyRow not implemented` (7 in all, including the property, which failed after 1 run), `redactNyGeocoder not implemented` (2), `checkNyFixtures not implemented` (1).
+- Reason: `scripts/lib/ny-redact.ts` exports only stubs that throw. This is the expected reason.
+
+### 2.3 Red (2026-11-20)
+
+- Commands: `npx vitest --run scripts/lib/ny-redact.test.ts packages/records/test/fixtures.test.ts`, then `npm run check:fixtures`.
+- Summary: Vitest `Tests 11 passed (11)`, exit 0. `check:fixtures` printed `fixtures ok`, exit 0.
+- Finding: there is no `fixtures/` directory. "01:16.5 every New York fixture is edited" and the fixture check pass only because they have nothing to read. Every later example test that reads a fixture (tasks 8.1 to 8.8 and on) has no file to load.
+- Reason: no response has been recorded yet. This is the expected state before recording.
+
+### 2.4 Red (2026-11-20)
+
+- Command: `npx vitest --run packages/records/test/fixtures.test.ts`, with a temporary fixture `fixtures/water/temporary-unlisted-open-water.json` holding one made-up point in open water in the Gulf of Mexico, far offshore (x -89.5, y 26.0), not listed in `fixtures/README.md`.
+- Summary: `packages/records/test/fixtures.test.ts (4 tests | 1 failed)`, `Tests 1 failed | 3 passed (4)`, exit 1.
+- First failure: `01:16.5 every coordinate pair in the fixtures is the Perdido St point or a point listed in fixtures/README.md`: `AssertionError: expected [ Array(1) ] to deeply equal []`, the one problem being `"water/temporary-unlisted-open-water.json: $.features[0].geometry is not the Perdido St point or a point listed in fixtures/README.md"`.
+- Reason: the temporary file holds an unlisted pair, and it is the only pair reported. This is the expected reason. The README parser had to work for the failure to name only that pair, so it was written with the test, in `packages/records/test/fixture-points.ts`.
+- Green: the temporary fixture was removed. The file passed (4 tests), then `npm test` (14 files, 113 tests), `npm run typecheck` and `npm run check:fixtures` ("fixtures ok") all exited 0.
+- Choices: only the bullet list under "## Made-up points" in `fixtures/README.md` is read, so the two rejected points in the paragraph after it (Bonnet Carre and Lake Pontchartrain) are not allowed. Census centroids (`CENTLAT`/`CENTLON`, `INTPTLAT`/`INTPTLON`) inside geocoder `geographies` are skipped, because they are published centroids of a tract or county, not points; any other pair under `geographies` is still checked. Problems name the file and JSON path, never the coordinates.
+
+### 2.2 privacy fix Red (2026-11-20)
+
+- Why: the inventory can be searched by any column, so the ZIP, an installation date or the `note` location id can lead back to one household. The redaction must also replace those, and drop every field data.md source 5 does not list.
+- Command: `npx vitest --run scripts/lib/ny-redact.test.ts`
+- Summary: `scripts/lib/ny-redact.test.ts (14 tests | 5 failed)`, `Tests 5 failed | 9 passed (14)`, exit 1.
+- First failure: `01:16.5 keeps the kept fields unchanged except the ZIP, the installation dates and the note`: `AssertionError: expected '14299' to be '14202'`.
+- Other reasons: an installation date kept (`expected '1922-03-04' to be '1950-01-01'`), extra fields kept (`':id'` and two others), `isRedactedNyRow` accepting a row with a made-up ZIP, and the property, which failed after 1 run with the leaks `zip`, a date and the note digits.
+- Reason: `redactNyRow` replaces only the street and the point, and `isRedactedNyRow` checks only those. This is the expected reason. Every value in these tests is made up.
+
+### 2.2 privacy fix Green (2026-11-20)
+
+- Change: `redactNyRow` keeps only `NY_KEPT_FIELDS` (data.md source 5, plus `state` and `location`), and replaces `zip_code` with "14202", each installation date that is not "0" or blank with "1950-01-01" (the inventory's own YYYY-MM-DD form), and a non-blank `note` with "Locid: 00000". `isRedactedNyRow` checks each of these through `nyRowFieldProblems`, which names fields and kinds only. `scripts/record-fixtures.ts` asks only for the kept fields and reports the new problems.
+- Command: `npx vitest --run scripts/lib/ny-redact.test.ts`
+- Summary: `scripts/lib/ny-redact.test.ts (14 tests)`, `Tests 14 passed (14)`, exit 0.
+- Fixtures: the four `nylsl/edited-*.json` files and the New York geocoder fixture were re-edited from disk, with no network. The Delaware Park point moved to -78.858, 42.936 (the Meadow golf course, no building within 100 m), and `radon/zone-1-public-land-delaware-park-buffalo.json` was re-recorded there with one approved call: Erie, zone 1. `disasters/empty.json` was renamed `disasters/synthetic-empty.json`.
+- Then: `npm test` (14 files, 117 tests), `npm run typecheck` and `npm run check:fixtures` ("fixtures ok") all exited 0. "01:16.5 every New York fixture is edited" passes.

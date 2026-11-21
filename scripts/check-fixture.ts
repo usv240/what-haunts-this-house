@@ -16,10 +16,15 @@ export function isFixturePath(path: string, root: string = ROOT): boolean {
   return rel.startsWith('fixtures/') && !rel.split('/').some((part) => part.startsWith('.'));
 }
 
+/** The one non-JSON file allowed under fixtures/: the list of made-up points. It is still checked for addresses. */
+export const FIXTURES_README = 'fixtures/README.md';
+
 /** Problems with one fixture's text. An empty list means it passes. */
 export function checkFixtureText(name: string, text: string): string[] {
   const problems: string[] = [];
-  if (!name.toLowerCase().endsWith('.json')) {
+  if (name === FIXTURES_README) {
+    // Markdown, not JSON: skip the parse check only.
+  } else if (!name.toLowerCase().endsWith('.json')) {
     problems.push(`${name}: fixtures must be .json files`);
   } else {
     try {

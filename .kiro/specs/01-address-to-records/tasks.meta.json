@@ -1,0 +1,90 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "2.1 Let the fixture check accept `fixtures/README.md`": [
+      {
+        "executionId": "29e5059c-d47b-45d7-8526-16a192da69de",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795204992010
+      },
+      {
+        "executionId": "29e5059c-d47b-45d7-8526-16a192da69de",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795205065444
+      }
+    ],
+    "2.2 New York redaction, test first (no network)": [
+      {
+        "executionId": "29e5059c-d47b-45d7-8526-16a192da69de",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795205070654
+      },
+      {
+        "executionId": "29e5059c-d47b-45d7-8526-16a192da69de",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795205397285
+      },
+      {
+        "executionId": "921d091b-4cf2-47a2-8510-efe490efd350",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795218304160
+      },
+      {
+        "executionId": "8c01bf19-0821-475a-aaa5-c1956af4eef0",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795219613949
+      },
+      {
+        "executionId": "8c01bf19-0821-475a-aaa5-c1956af4eef0",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795219699638
+      },
+      {
+        "executionId": "31b2b22d-a924-495c-aa76-d901e627812c",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795236712020
+      },
+      {
+        "executionId": "2c314527-bb7e-43c6-9179-079b57e66216",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795239215614
+      },
+      {
+        "executionId": "2c314527-bb7e-43c6-9179-079b57e66216",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795239337701
+      }
+    ],
+    "2.3 Record the fixtures (network; ask first)": [
+      {
+        "executionId": "29e5059c-d47b-45d7-8526-16a192da69de",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795205823673
+      },
+      {
+        "executionId": "29e5059c-d47b-45d7-8526-16a192da69de",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795206441266
+      }
+    ],
+    "2.4 Coordinate allow list": [
+      {
+        "executionId": "29e5059c-d47b-45d7-8526-16a192da69de",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795206445543
+      },
+      {
+        "executionId": "29e5059c-d47b-45d7-8526-16a192da69de",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795206758421
+      }
+    ],
+    "2. Fixtures": [
+      {
+        "executionId": "29e5059c-d47b-45d7-8526-16a192da69de",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795206759858
+      }
+    ]
+  }
+}
