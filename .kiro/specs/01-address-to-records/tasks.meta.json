@@ -167,6 +167,59 @@
         "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
         "timestamp": 1795362831454
       }
+    ],
+    "4.1 Banned words, building phrases and value cleaning": [
+      {
+        "executionId": "7f3dfdb3-7fab-41d3-b895-2693bfebe5e9",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795369866822
+      },
+      {
+        "executionId": "af5d89e1-a968-45ae-87f5-99393c1aa9c1",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795370319055
+      },
+      {
+        "executionId": "af5d89e1-a968-45ae-87f5-99393c1aa9c1",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795370327153
+      },
+      {
+        "executionId": "af5d89e1-a968-45ae-87f5-99393c1aa9c1",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795370649206
+      }
+    ],
+    "4.2 Numbers and dates": [
+      {
+        "executionId": "af5d89e1-a968-45ae-87f5-99393c1aa9c1",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795370654227
+      },
+      {
+        "executionId": "af5d89e1-a968-45ae-87f5-99393c1aa9c1",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795371069615
+      }
+    ],
+    "4.3 The line gate": [
+      {
+        "executionId": "af5d89e1-a968-45ae-87f5-99393c1aa9c1",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795371073812
+      },
+      {
+        "executionId": "af5d89e1-a968-45ae-87f5-99393c1aa9c1",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795371367739
+      }
+    ],
+    "4. Honesty module": [
+      {
+        "executionId": "af5d89e1-a968-45ae-87f5-99393c1aa9c1",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795371368128
+      }
     ]
   }
 }

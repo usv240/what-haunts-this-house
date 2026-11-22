@@ -235,3 +235,30 @@ Append-only and hash-chained. Only scripts/evidence.ts writes this file, called 
 - detail: spec=c:\Hackathons\Kiroween 2026\projects\what-haunts-this-house\.kiro\specs\01-address-to-records\tasks.md task=3.3 Installation dates success=true
 - prev: 1a8a79815202b2837e01b9d25cdac3d20f61f16240e5ffbdff195bd6afb0eed5
 - hash: c6e6b8a0efe7946cec21789d46c1d4822e6c8841f20a0a0fc4fddd4b7c5875a9
+
+## 27
+
+- at: 2026-11-22T18:04:10.430Z
+- via: hook
+- event: spec task completed
+- detail: spec=c:\Hackathons\Kiroween 2026\projects\what-haunts-this-house\.kiro\specs\01-address-to-records\tasks.md task=4.1 Banned words, building phrases and value cleaning success=true
+- prev: c6e6b8a0efe7946cec21789d46c1d4822e6c8841f20a0a0fc4fddd4b7c5875a9
+- hash: fd7653c0c733e9636ade2d6d95d3c9c3123357325be0b4b98a618d74bdd871a7
+
+## 28
+
+- at: 2026-11-22T18:11:10.391Z
+- via: hook
+- event: spec task completed
+- detail: spec=c:\Hackathons\Kiroween 2026\projects\what-haunts-this-house\.kiro\specs\01-address-to-records\tasks.md task=4.2 Numbers and dates success=true
+- prev: fd7653c0c733e9636ade2d6d95d3c9c3123357325be0b4b98a618d74bdd871a7
+- hash: ff33b3bd7e16eafb25d7dfbb7a6e8be7479ae5792677d9910f931f3d74d98c3d
+
+## 29
+
+- at: 2026-11-22T18:16:09.148Z
+- via: hook
+- event: spec task completed
+- detail: spec=c:\Hackathons\Kiroween 2026\projects\what-haunts-this-house\.kiro\specs\01-address-to-records\tasks.md task=4.3 The line gate success=true
+- prev: ff33b3bd7e16eafb25d7dfbb7a6e8be7479ae5792677d9910f931f3d74d98c3d
+- hash: bd6b54c3c89fe7663e241046c88e3adff543e41bc5996ba994e95351d95fecdf

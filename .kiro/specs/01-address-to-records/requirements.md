@@ -1,4 +1,6 @@
-# Spec 01: Address to records. Requirements
+# Requirements Document
+
+Spec 01: Address to records.
 
 ## Revisions
 
@@ -10,6 +12,7 @@
 | 0.4 | 2026-11-18 | Kiro | Applies the answers to the design 0.1 open questions. The county name (Counties layer `NAME`) joins 01:2.2. New 01:2.8: the scope word follows the last word of the county name, with observed examples; 01:5.8, 01:9.5 and 01:13.6 use it; new property P01.26. The 405 and 500 messages join 01:13.1. Two corrections found while checking county names (docs/sources/verified.md Part 5): the radon layer is queried at the point, not by county FIPS (01:9.1, 01:12.2), because its codes drop the leading zero; and Connecticut's disaster declarations are skipped with a plain message (01:5.9, 01:13.9), because OpenFEMA uses the former counties. Approved, except the two corrections, which awaited review. |
 | 0.5 | 2026-11-19 | Kiro | The two corrections in 0.4 are reviewed and accepted: radon by point (01:9.1) and Connecticut disasters skipped (01:5.9, 01:13.9). Both were confirmed against the live APIs. "Carson City" giving "this city" and "District of Columbia" giving "this area" stay as example rows in 01:2.8. No criterion changed. Approved. |
 | 0.6 | 2026-11-22 | Kiro | 01:6.12 and P01.8: installation dates also show a year alone and an M/D/YYYY date, each only with a year from 1800 to the current year; "NULL" and the T form give "no date recorded". |
+| 0.7 | 2026-11-22 | Kiro | Layout only: title is "# Requirements Document" with the spec name below it, requirement headings read "### Requirement N: Title", each block has "**User Story:**" and a "#### Acceptance Criteria" heading. No id or wording changed. |
 
 ## Introduction
 
@@ -75,9 +78,11 @@ Criterion ids are `01:<req>.<n>`. Correctness property ids are `P01.<n>`. Honest
 
 ## Requirements
 
-### Requirement 1. Address in
+### Requirement 1: Address in
 
-User story: as a visitor, I want to type one US address in one field, so that I get its records without an account.
+**User Story:** as a visitor, I want to type one US address in one field, so that I get its records without an account.
+
+#### Acceptance Criteria
 
 1. WHEN the records route receives a request with an address, THE records service SHALL trim it, collapse runs of white space to one space, and remove control characters before using it.
 2. IF the address is empty after 01:1.1, or longer than 200 characters, THEN THE records service SHALL return the message "Please type a US street address, for example 1300 Perdido St, New Orleans, LA 70112." and call no source.
@@ -86,9 +91,11 @@ User story: as a visitor, I want to type one US address in one field, so that I 
 5. THE records service SHALL make every call to a source from the server. The App SHALL call only the records route and the claims route.
 6. THE records route and the claims route SHALL accept the address and ZIP5 only in a POST body, never in a URL or a query string.
 
-### Requirement 2. Place from the Census geocoder
+### Requirement 2: Place from the Census geocoder
 
-User story: as a visitor, I want the app to find my address and its census tract and county, so that the right records are read.
+**User Story:** as a visitor, I want the app to find my address and its census tract and county, so that the right records are read.
+
+#### Acceptance Criteria
 
 1. WHEN an address passes requirement 1, THE records service SHALL call the Census geocoder with the parameters in data.md, source 1.
 2. WHEN the geocoder returns at least one match, THE records service SHALL take, from the first match, the matched address, the point, the tract, `STATE`, `COUNTY` and `TRACT`, and the Counties layer's `NAME`, and SHALL derive the house part, ZIP5, the county FIPS and the scope word.
@@ -113,9 +120,11 @@ User story: as a visitor, I want the app to find my address and its census tract
    | District of Columbia | this area |
    | Capitol Planning Region | this area |
 
-### Requirement 3. Flood zone at the point (source 2)
+### Requirement 3: Flood zone at the point (source 2)
 
-User story: as a visitor, I want to know whether this point is in a special flood hazard area, so that I know whether flood insurance is required for a federally backed mortgage.
+**User Story:** as a visitor, I want to know whether this point is in a special flood hazard area, so that I know whether flood insurance is required for a federally backed mortgage.
+
+#### Acceptance Criteria
 
 1. WHEN the place is known, THE records service SHALL query NFHL layer 28 at the point with the parameters in data.md, source 2.
 2. THE records service SHALL request only `FLD_ZONE`, `ZONE_SUBTY`, `SFHA_TF` and `DFIRM_ID`. It SHALL NOT request or show an effective date from this layer.
@@ -126,9 +135,11 @@ User story: as a visitor, I want to know whether this point is in a special floo
 7. WHEN more than one feature is returned, THE records service SHALL keep every distinct `FLD_ZONE` and `ZONE_SUBTY` pair in the record.
 8. THE flood zone template line MAY say "this address" or "this point", because the zone is read at the point (H1).
 
-### Requirement 4. Hazard ratings for the tract (source 3)
+### Requirement 4: Hazard ratings for the tract (source 3)
 
-User story: as a visitor, I want to see which natural hazards are rated high for this tract, and which were checked and are not, so that I know what was looked at.
+**User Story:** as a visitor, I want to see which natural hazards are rated high for this tract, and which were checked and are not, so that I know what was looked at.
+
+#### Acceptance Criteria
 
 1. WHEN the place is known, THE records service SHALL query the National Risk Index tract layer for the tract with the fields in data.md, source 3.
 2. WHEN the tract feature is returned, THE records service SHALL read `NRI_VER`, `RISK_RATNG` and all 18 `_RISKR` fields.
@@ -139,9 +150,11 @@ User story: as a visitor, I want to see which natural hazards are rated high for
 7. IF no feature is returned for the tract, THEN THE records service SHALL return the "no data" message for the risk index and make no hazard finding.
 8. IF the response body holds an `error` object, THEN THE records service SHALL treat the source as failed with kind "error".
 
-### Requirement 5. Disaster history for the county (source 4)
+### Requirement 5: Disaster history for the county (source 4)
 
-User story: as a visitor, I want to know how many federal disasters were declared for this county and which was the most recent, so that I can ask the seller about them.
+**User Story:** as a visitor, I want to know how many federal disasters were declared for this county and which was the most recent, so that I can ask the seller about them.
+
+#### Acceptance Criteria
 
 1. WHEN the place is known, THE records service SHALL query OpenFEMA Disaster Declarations Summaries for the county with the parameters in data.md, source 4, and page with `$skip` until every row in `metadata.count` is read or the budget ends.
 2. THE records service SHALL count distinct `disasterNumber` values, not rows.
@@ -153,9 +166,11 @@ User story: as a visitor, I want to know how many federal disasters were declare
 8. THE disaster history template lines SHALL use the scope word from 01:2.8 (H1).
 9. WHEN the geocoder's `STATE` is "09" (Connecticut), THE records service SHALL mark the disaster declarations as skipped, with the message in 01:13.9, because OpenFEMA files Connecticut declarations under the former counties and the geocoder gives the planning regions (docs/sources/verified.md Part 5).
 
-### Requirement 6. New York lead service line inventory (source 5)
+### Requirement 6: New York lead service line inventory (source 5)
 
-User story: as a New York visitor, I want to know what the water system recorded for the service line at this address, so that I know whether to ask for a replacement and a water test.
+**User Story:** as a New York visitor, I want to know what the water system recorded for the service line at this address, so that I know whether to ask for a replacement and a water test.
+
+#### Acceptance Criteria
 
 1. WHEN the geocoder's `STATE` is "36" and ZIP5 is known, THE records service SHALL query the New York inventory for rows in ZIP5 that can be an address-level or a street-level match.
 2. WHEN the geocoder's `STATE` is not "36", THE records service SHALL mark the inventory as skipped, with the message in 01:13.2.
@@ -178,9 +193,11 @@ User story: as a New York visitor, I want to know what the water system recorded
 14. WHEN the result is street-level, THE template line SHALL say the record is for "this street", SHALL say it may not be the line for this address, and SHALL NOT contain "your" or the visitor's house number (H3).
 15. THE source panel record for the inventory SHALL include the dataset's last update date, Oct 6, 2026 at the time of writing, read from the dataset's metadata or from configuration.
 
-### Requirement 7. Service line category normalizer
+### Requirement 7: Service line category normalizer
 
-User story: as the builder, I want every `sl_category` spelling mapped to one of five categories, conservatively, so that a messy row is never shown as non-lead.
+**User Story:** as the builder, I want every `sl_category` spelling mapped to one of five categories, conservatively, so that a messy row is never shown as non-lead.
+
+#### Acceptance Criteria
 
 1. THE normalizer SHALL map every input, including a missing value, to exactly one normalized category.
 2. THE normalizer SHALL compare letter-folded values.
@@ -200,9 +217,11 @@ User story: as the builder, I want every `sl_category` spelling mapped to one of
 6. THE record SHALL keep `sl_category` exactly as recorded beside the normalized category.
 7. WHEN the letter-folded value is "copper" or "plastic", THE template line SHALL give the recorded `sl_category` word for word, for example "recorded as copper", so the visitor sees what the system named.
 
-### Requirement 8. Water system that likely serves the address (source 6)
+### Requirement 8: Water system that likely serves the address (source 6)
 
-User story: as a visitor with a lead or unknown service line, I want the name of the water system to write to, so that I can ask it for the verified material, the replacement schedule and a water test.
+**User Story:** as a visitor with a lead or unknown service line, I want the name of the water system to write to, so that I can ask it for the verified material, the replacement schedule and a water test.
+
+#### Acceptance Criteria
 
 1. WHEN the place is known, THE records service SHALL query the EPA community water system boundary layer at the point with the parameters in data.md, source 6.
 2. WHEN one feature is returned, THE records service SHALL make a likely water system letter fact with `PWSID`, `PWS_Name`, `Symbology_Field`, `Data_Provider_Type`, `Population_Served_Count` and `Detailed_Facility_Report`.
@@ -212,9 +231,11 @@ User story: as a visitor with a lead or unknown service line, I want the name of
 6. WHEN `Symbology_Field` is "Modeled", THE record SHALL say the boundary was modeled by EPA.
 7. IF no likely water system is known, because none was found or the source failed, and a service line finding exists, THEN THE letter facts SHALL give the inventory row's `locality` and the line "The inventory does not name the water system."
 
-### Requirement 9. Radon zone for the county (source 7)
+### Requirement 9: Radon zone for the county (source 7)
 
-User story: as a visitor, I want to know the county's EPA radon zone, so that I know whether to ask for a radon test.
+**User Story:** as a visitor, I want to know the county's EPA radon zone, so that I know whether to ask for a radon test.
+
+#### Acceptance Criteria
 
 1. WHEN the place is known, THE records service SHALL query the EPA radon zone layer at the point with the parameters in data.md, source 7. (A query by county FIPS fails for states whose code starts with 0 and for Connecticut's planning regions, docs/sources/verified.md Part 5.)
 2. WHEN `RadonZone` is 1, THE records service SHALL make one radon finding.
@@ -222,9 +243,11 @@ User story: as a visitor, I want to know the county's EPA radon zone, so that I 
 4. IF no feature is returned, or `RadonZone` is not 1, 2 or 3, THEN THE records service SHALL make a radon quiet room with the "no data" line for the radon map.
 5. EVERY radon template line SHALL use the scope word from 01:2.8, SHALL say the zone is EPA's prediction for that county or area, and SHALL say EPA advises testing every home for radon (H1).
 
-### Requirement 10. NFIP flood insurance claims by ZIP code (source 8)
+### Requirement 10: NFIP flood insurance claims by ZIP code (source 8)
 
-User story: as a visitor, I want to know how many flood insurance claims were made in this ZIP code and in which years, so that the letter can ask the seller about flood history, without waiting for it before the house appears.
+**User Story:** as a visitor, I want to know how many flood insurance claims were made in this ZIP code and in which years, so that the letter can ask the seller about flood history, without waiting for it before the house appears.
+
+#### Acceptance Criteria
 
 1. WHEN ZIP5 is known, THE records service SHALL query OpenFEMA NFIP Redacted Claims v3 with the parameters in data.md, source 8, paging with `$skip` until a page holds fewer than 1000 rows or the source's budget ends.
 2. THE records service SHALL take only `metadata.count` and `yearOfLoss`. It SHALL NOT request, keep or return any other claim field.
@@ -239,9 +262,11 @@ User story: as a visitor, I want to know how many flood insurance claims were ma
 11. IF the claims route receives a body that is not a JSON object with one string field `zip5` of exactly five digits, THEN THE records service SHALL reject it with HTTP status 400 and call no source.
 12. WHEN the record bundle marks the NFIP letter facts "pending", THE App SHALL wait at most 12 seconds for the claims route. IF the claims route has not answered by then, THEN THE App SHALL use the NFIP timeout message from 01:13.1 in the letter, and SHALL NOT add the claims later, even if the claims route answers afterwards.
 
-### Requirement 11. Order, timeouts and retries
+### Requirement 11: Order, timeouts and retries
 
-User story: as the judge, I want an answer in under ten seconds, so that the first visit works.
+**User Story:** as the judge, I want an answer in under ten seconds, so that the first visit works.
+
+#### Acceptance Criteria
 
 1. THE records service SHALL call the geocoder first, and SHALL start record sources 2 to 8 in parallel once the place is known.
 2. THE records service SHALL stop waiting for the geocoder after 5 seconds.
@@ -253,9 +278,11 @@ User story: as the judge, I want an answer in under ten seconds, so that the fir
 8. WHEN one record source fails, THE records service SHALL still return every other source result.
 9. THE record bundle SHALL hold exactly one source result for each of sources 2 to 8.
 
-### Requirement 12. 24-hour cache
+### Requirement 12: 24-hour cache
 
-User story: as the builder, I want repeat lookups to be fast and light on the public APIs, without keeping any address longer than a day.
+**User Story:** as the builder, I want repeat lookups to be fast and light on the public APIs, without keeping any address longer than a day.
+
+#### Acceptance Criteria
 
 1. THE records service SHALL cache each answered source response for at most 24 hours from the time it was fetched.
 2. THE records service SHALL key each cache entry by a SHA-256 hash of the source name and the value the call depends on: the normalized address for the geocoder; the point for sources 2, 6 and 7; the tract for source 3; the county FIPS for source 4; the house part and ZIP5 for source 5; and ZIP5 for source 8.
@@ -266,9 +293,11 @@ User story: as the builder, I want repeat lookups to be fast and light on the pu
 7. THE records service SHALL keep the cache in server memory and SHALL NOT write it to disk or to a shared or cloud store.
 8. THE cache SHALL hold at most 500 entries. WHEN an entry is added to a full cache, THE records service SHALL first remove the oldest entry by fetch time.
 
-### Requirement 13. A plain message for each failure
+### Requirement 13: A plain message for each failure
 
-User story: as a visitor, I want to know which source did not answer and what still worked, so that I trust what is shown.
+**User Story:** as a visitor, I want to know which source did not answer and what still worked, so that I trust what is shown.
+
+#### Acceptance Criteria
 
 1. THE records service SHALL use exactly these messages:
 
@@ -299,18 +328,22 @@ User story: as a visitor, I want to know which source did not answer and what st
 8. THE records service SHALL NOT show a stack trace, an HTTP body or a source's own error text to the visitor.
 9. THE skipped message for disaster declarations in Connecticut (01:5.9) SHALL be "FEMA's disaster list uses Connecticut's former counties, which do not match the Census planning regions, so this record was not read."
 
-### Requirement 14. Source links and versions (H6)
+### Requirement 14: Source links and versions (H6)
 
-User story: as a visitor, I want every record to link to its source, so that I can check it myself.
+**User Story:** as a visitor, I want every record to link to its source, so that I can check it myself.
+
+#### Acceptance Criteria
 
 1. EVERY finding, quiet room and letter fact SHALL carry a non-empty https source link.
 2. THE source link SHALL point to the record itself where the source allows it (for ArcGIS and Socrata sources, the exact query URL with `f=json` or the `.json` resource), and otherwise to the dataset's public page.
 3. EVERY finding, quiet room and letter fact SHALL carry the dataset version or update date where the source gives one: `NRI_VER` for the risk index, the inventory's update date for source 5, and the ECHO `Detailed_Facility_Report` link for source 6.
 4. THE record bundle SHALL include a list of every source checked, with its result: answered, no data, failed, skipped or pending (H4).
 
-### Requirement 15. Template lines and honesty
+### Requirement 15: Template lines and honesty
 
-User story: as a visitor, I want every line to say only what the record says, at the right scope, so that I am not misled.
+**User Story:** as a visitor, I want every line to say only what the record says, at the right scope, so that I am not misled.
+
+#### Acceptance Criteria
 
 1. THE records service SHALL build one template line for each finding, quiet room and letter fact, without the model.
 2. EVERY number and every date in a template line SHALL appear in the record it was built from, after the normalization in H5 (thousands separators removed, dates reduced to ISO form).
@@ -320,9 +353,11 @@ User story: as a visitor, I want every line to say only what the record says, at
 6. THE record bundle SHALL keep every raw value it shows, so that spec 03 can check model text against the records (H5).
 7. THE record bundle SHALL hold the flag `floodInsuranceStatement`, true if and only if the point is in an SFHA (H7).
 
-### Requirement 16. Privacy and logs (H8)
+### Requirement 16: Privacy and logs (H8)
 
-User story: as a visitor, I want my address not to be kept, so that looking up a home leaves no trail.
+**User Story:** as a visitor, I want my address not to be kept, so that looking up a home leaves no trail.
+
+#### Acceptance Criteria
 
 1. THE records service SHALL NOT write the address, the house part, the matched address, ZIP5, a ZIP+4, the point, the client IP or the client key to any log, metric, error report, the evidence log or any storage other than the cache and the rate limit table in requirement 17. (The rate limit table holds client keys, never IPs.)
 2. THE records service MAY log, for each call, only: the source name, the result kind, the HTTP status, the duration, the tract and the county FIPS.
@@ -330,9 +365,9 @@ User story: as a visitor, I want my address not to be kept, so that looking up a
 4. THE records service SHALL need no account and SHALL set no cookie.
 5. THE recorded fixtures SHALL hold no street address other than 1300 Perdido St and the placeholder street EXAMPLE, and New York rows SHALL use 16 EXAMPLE AVE in place of the real house number and street, with the row's coordinates replaced.
 
-### Requirement 17. Rate limits on the records route and the claims route
+### Requirement 17: Rate limits on the records route and the claims route
 
-User story: as the builder, I want each client, and each server instance as a whole, limited to a few lookups a minute, so that our routes cannot be used to flood the federal APIs.
+**User Story:** as the builder, I want each client, and each server instance as a whole, limited to a few lookups a minute, so that our routes cannot be used to flood the federal APIs.
 
 The named limits live in one place in the code, and every criterion below refers to them by name:
 
@@ -342,6 +377,8 @@ The named limits live in one place in the code, and every criterion below refers
 | `CLAIMS_PER_CLIENT` | 10 | Claims route requests one client key may make in one rate window. |
 | `RECORDS_PER_INSTANCE` | 120 | Records route requests one server instance accepts from all clients together in one instance window. |
 | `WINDOW_SECONDS` | 60 | The length of every rate window. |
+
+#### Acceptance Criteria
 
 1. THE records route SHALL serve at most `RECORDS_PER_CLIENT` requests per client key in one rate window.
 2. THE claims route SHALL serve at most `CLAIMS_PER_CLIENT` requests per client key in one rate window. The claims window SHALL be kept apart from the records window, with the same client key.

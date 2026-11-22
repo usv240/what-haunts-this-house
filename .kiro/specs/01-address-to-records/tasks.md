@@ -115,19 +115,19 @@ Rules for all tasks:
     - Green: `scopeWordFor` in `src/templates.ts`.
     - _Criteria: 01:2.8. Properties: P01.26 (scope word part)_
 
-- [ ] 4. Honesty module
+- [x] 4. Honesty module
 
-  - [ ] 4.1 Banned words, building phrases and value cleaning
+  - [x] 4.1 Banned words, building phrases and value cleaning
     - Red: `test/honesty.test.ts`: `BANNED_WORDS` matches "safe", "Safely", "SAFETY", "risk-free", "no risk" and not "unsafe" or "safeguard"; `BUILDING_PHRASES` matches the six H1 phrases in any case; `cleanValue` turns em and en dashes into "-", removes emoji and control characters.
     - Green: those parts of `src/honesty.ts`.
     - _Criteria: 01:13.7, 01:15.3, 01:15.4 (the checks themselves)_
 
-  - [ ] 4.2 Numbers and dates
+  - [x] 4.2 Numbers and dates
     - Red: in `test/honesty.test.ts`: examples for `numbersAndDates` ("1,183" gives "1183"; "December 2025" gives "2025-12"; "2026-01-24T00:00:00.000Z" and "January 24, 2026" give "2026-01-24"; "LA1071009" gives nothing; "12.5%" gives "12.5%"), and a property that every number and date written by a generator into a sentence is found.
     - Green: `numbersAndDates` and `recordTokens`.
     - _Criteria: 01:15.2 (the check), H5_
 
-  - [ ] 4.3 The line gate
+  - [x] 4.3 The line gate
     - Red: in `test/honesty.test.ts`: `finalizeLine` replaces a line holding a banned word, a building phrase at tract, county, zip or water scope, a water line without "likely serve", or a number not in the record, with "The source record is linked below.", and logs one "honesty-fallback" event; it keeps a clean line unchanged.
     - Green: `finalizeLine`.
     - _Criteria: 01:8.5, 01:15.2, 01:15.3, 01:15.4, H1, H4, H5, H9_
@@ -551,3 +551,73 @@ Each task adds its Red run here before any code: the task id, the command, the s
 - Other callers: none. `installDate` is called only from `test/dates.test.ts`.
 - Command: `npx vitest --run packages/records/test/dates.test.ts`
 - Summary: `packages/records/test/dates.test.ts (16 tests)`, `Tests 16 passed (16)`, exit 0.
+
+### 4.1 Red (2026-11-22)
+
+- Command: `npx vitest --run packages/records/test/honesty.test.ts`
+- Summary: `packages/records/test/honesty.test.ts (27 tests | 23 failed)`, `Tests 23 failed | 4 passed (27)`, exit 1.
+- First failure: `01:15.3 H4 matches "safe"`: `AssertionError: expected false to be true`.
+- Other reasons: the other 8 `BANNED_WORDS` and all 12 `BUILDING_PHRASES` match tests got `false`; the four `cleanValue` example tests got their input back unchanged (an em dash, emoji, control characters); the `cleanValue` property failed after 7 runs with an emoji as the counterexample. The 4 tests that passed check what must not match or not change: "unsafe", "safeguard", the scope words and "every home", and plain text. They must keep passing.
+- Reason: `src/honesty.ts` holds only stubs: two patterns that never match and a `cleanValue` that returns its input. This is the expected reason. Every value in these tests is made up.
+- Evidence: the command was run once. No test in this file has a `P01` id, so the reporter logged nothing: the file had 26 entries before and after.
+
+### 4.1 Green (2026-11-22)
+
+- Change: `src/honesty.ts` implements `BANNED_WORDS`, `BUILDING_PHRASES` and `cleanValue`, following design section 13. Neither pattern has the global flag, so `test()` keeps no state between calls.
+  - `BANNED_WORDS` is `\b(?:safe|safely|safety)\b|risk-free|no risk`, case-insensitive. "SAFE." and "safe-keeping" match, because a period or a hyphen ends a word; "unsafe" and "safeguard" do not. "risk-free" and "no risk" match anywhere, as the design writes them.
+  - `BUILDING_PHRASES` is the six H1 phrases, case-insensitive, matched anywhere in the text, so "this homeowner" also matches. That errs toward the fallback line.
+  - `cleanValue` turns em and en dashes into "-"; turns tab, line feed, vertical tab, form feed, carriage return and next line into a space, so two values never run together; removes every other control character; and removes emoji: pictographs, skin tone modifiers, flag letters, the joiner, the emoji variation selector, the keycap mark and tag characters.
+- Command: `npx vitest --run packages/records/test/honesty.test.ts`
+- Summary: `packages/records/test/honesty.test.ts (27 tests)`, `Tests 27 passed (27)`, exit 0.
+- Then: `npm test` (20 files, 228 tests) and `npm run typecheck` both exited 0.
+
+### 4.2 Red (2026-11-22)
+
+- Command: `npx vitest --run packages/records/test/honesty.test.ts`
+- Summary: `packages/records/test/honesty.test.ts (48 tests | 18 failed)`, `Tests 18 failed | 30 passed (48)`, exit 1.
+- First failure: `01:15.2 H5 "1,183" gives ["1183"]`: `AssertionError: expected [] to deeply equal [ '1183' ]`.
+- Other reasons: every other `numbersAndDates` example that expects a token got `[]`; the sentence property failed after 1 run with the counterexample `"0% FEMA lists "`; the `recordTokens` example got `[]`.
+- Split: the 27 tests from 4.1 passed. Of the 21 new tests, 3 passed because they expect nothing: "LA1071009" gives nothing, "22071C" gives nothing, and an empty record, booleans and null give nothing. They must keep passing.
+- Reason: `numbersAndDates` and `recordTokens` are stubs that return an empty set. This is the expected reason. Every value in these tests is made up or a fixture value.
+- Evidence: the command was run once. No test in this file has a `P01` id, so the reporter logged nothing: the file had 27 entries before and after.
+
+### 4.2 Green (2026-11-22)
+
+- Change: `src/honesty.ts` implements `numbersAndDates` and `recordTokens`, following design section 13. One pattern reads every token, and no token starts or ends inside a longer word, so "LA1071009" and "22071C" give nothing.
+  - Full dates give YYYY-MM-DD: "2026-01-24" (a time part such as "T00:00:00.000Z" is dropped), "1/24/2026" (month first) and "January 24, 2026".
+  - Month and year give YYYY-MM: "December 2025" and "2025-12".
+  - Numbers lose their thousands separators ("1,183" gives "1183") and keep a decimal part, a percent sign ("12.5%") and a minus sign as written. A year alone is a number ("1950").
+  - A date that names no real day or month ("February 30, 2026") gives its numbers instead.
+  - `recordTokens` applies `numbersAndDates` to every string value and adds every finite number value as `String` writes it. Booleans and null add nothing.
+- Choices where the design is silent, each taken to make the check stricter:
+  - M/D/YYYY is read as a date, month first, so a wrong day or month in model text does not pass on its year.
+  - Short month names ("Jan", "Sept.") and ordinals ("24th") are read as dates, so the month and day stay in the token.
+  - A minus sign counts when no letter or digit is right before it: "-5" needs "-5" in the record, and "5" does not satisfy it. "1950-1960" reads as two years.
+  - Numbers keep their written form apart from the separators: "12.50" does not match a record value 12.5, and "12.5%" does not match 12.5.
+  - A date does not also give its year, so "in 2026" needs 2026 itself in the record.
+- Command: `npx vitest --run packages/records/test/honesty.test.ts`
+- Summary: `packages/records/test/honesty.test.ts (48 tests)`, `Tests 48 passed (48)`, exit 0.
+- Then: `npm test` (20 files, 249 tests) and `npm run typecheck` both exited 0.
+
+### 4.3 Red (2026-11-22)
+
+- Command: `npx vitest --run packages/records/test/honesty.test.ts`
+- Summary: `packages/records/test/honesty.test.ts (78 tests | 25 failed)`, `Tests 25 failed | 53 passed (78)`, exit 1.
+- First failure: `01:15.3 H4 replaces a line from nri at tract scope that holds a banned word: "This census tract is safe from hail."`: `AssertionError: expected 'This census tract is safe from hail.' to be 'The source record is linked below.'`.
+- Other reasons: every other replace test got its line back unchanged (banned words, building phrases at tract, county, zip, water and street scope, water lines without "likely serve", numbers and dates not in the record, a dash, an emoji or a control character, and the several-faults test); the property failed after 4 runs with the counterexample `["flood","address","safe"]`.
+- Split: the 48 tests from 4.1 and 4.2 passed. Of the 30 new tests, 5 passed because they expect a kept line and no event: a clean line, a building phrase in a flood line at the point and a service line at the address, water lines with "likely serve", a date written differently from the record, and the fallback line itself. They must keep passing.
+- Reason: `finalizeLine` is a stub that returns its line and logs nothing. This is the expected reason. Every value in these tests is made up or a fixture value.
+- Evidence: the command was run once. No test in this file has a `P01` id, so the reporter logged nothing: the file had 28 entries before and after.
+
+### 4.3 Green (2026-11-22)
+
+- Change: `src/honesty.ts` implements `finalizeLine` and exports `FALLBACK_LINE`, "The source record is linked below.", following design section 13. Step 1 (cleaning the values) stays with template filling. Step 2 checks the wording, step 3 the numbers and dates against `recordTokens(record)`. A line that fails either step becomes the fallback line, and one event `{ source, kind: "honesty-fallback" }` is logged, with no other key.
+- Choices where the design is open:
+  - The signature gains a fifth parameter, `logger: Logger`, because the section 13 signature has no way to log and design decision 3 injects the logger.
+  - A building phrase is allowed only in a flood line at the point or the address and in a service line at the address (the two H1 exceptions). A street-level service line and the water system, which is read at the point, may not use one (01:15.4, H3).
+  - A water line also fails when it says "serves this address" without "likely" right before it (H9 check).
+  - A line that still holds an em or en dash, an emoji or a control character fails (copy.md, design decision 5). `finalizeLine` does not clean the line itself, so a template bug is never hidden. Exclamation marks are not checked here, because a recorded value such as "#REF!" is kept by `cleanValue`.
+  - The fallback line is kept as it is for every source, with no event, because it names no record and states no number.
+  - The checks stop at the first fault, so a line with several faults logs one event.
+- Command: `npx vitest --run packages/records/test/honesty.test.ts`
+- Summary: `packages/records/test/honesty.test.ts (78 tests)`, `Tests 78 passed (78)`, exit 0.
