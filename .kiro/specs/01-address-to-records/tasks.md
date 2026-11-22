@@ -101,7 +101,7 @@ Rules for all tasks:
     - _Criteria: 01:6.4, 01:2.6 (ZIP5 derivation). Properties: P01.5, P01.6_
 
   - [x] 3.3 Installation dates
-    - Red: `test/dates.test.ts`: P01.8 and examples "0", "", "1950-01-01", "1950-13-40".
+    - Red: `test/dates.test.ts`: P01.8 and examples "0", "", "1950-01-01", "1950-13-40", "3/4/1950", "2/30/1950", "1950", "1799", "2027", "NULL", "1950-01-01T00:00:00.000", "9863-01-01", "1/1/9863".
     - Green: `src/normalize/dates.ts`.
     - _Criteria: 01:6.12. Properties: P01.8_
 
@@ -534,3 +534,20 @@ Each task adds its Red run here before any code: the task id, the command, the s
 - Test oracle: P01.26 compares against a separate check written as one pattern on the whole name (the name ends with one of the four words, set off by whitespace, in any case), and checks that random words followed by a suffix in random case give that suffix's scope word.
 - Command: `npx vitest --run packages/records/test/scope-word.test.ts`
 - Summary: `packages/records/test/scope-word.test.ts (14 tests)`, `Tests 14 passed (14)`, exit 0.
+
+### 3.3 revision Red (2026-11-22)
+
+- Change first: `test/dates.test.ts` passes `currentYear` on every call (2026 in the examples; P01.8 draws it from 1900 to 2100). It keeps the four examples and adds "3/4/1950", "12/31/1950", "1950", " 1950 ", "2/30/1950", "1799", "2027", "NULL", "1950-01-01T00:00:00.000", "9863-01-01" and "1/1/9863". P01.8 has a new oracle and generator, per design section 15.4. `src/normalize/dates.ts` only gained the `currentYear` parameter, unused, so the failure is about behavior.
+- Command: `npx vitest --run packages/records/test/dates.test.ts`
+- Summary: `packages/records/test/dates.test.ts (16 tests | 6 failed)`, exit 1. The 10 other tests passed.
+- First failure: `01:6.12 "3/4/1950" gives "1950-03-04"`: `expected 'no date recorded' to be '1950-03-04'`.
+- Other failures: "12/31/1950", "1950" and " 1950 " gave "no date recorded"; "9863-01-01" was kept as written; P01.8 failed after 32 runs with counterexample `["1970-01-01",1900]`.
+- Reason: the old `installDate` accepts only YYYY-MM-DD, so it rejects years and M/D/YYYY dates, does not trim, and has no year range. This is the expected reason. Every value in these tests is made up.
+- Evidence: the command was run once. The reporter logged P01.8 as failed (entry 25), so the file went from 24 entries to 25.
+
+### 3.3 revision Green (2026-11-22)
+
+- Change: `src/normalize/dates.ts` implements `installDate(raw, currentYear)`, following design section 7.3. It trims the value. YYYY-MM-DD is kept as written, M/D/YYYY is written as YYYY-MM-DD with zero padding, and four digits are kept as the year, each only for a real day (UTC round trip) and a year from 1800 to `currentYear`. Everything else, including "0", blank, "NULL", "TRUE" and the T timestamp form, gives "no date recorded".
+- Other callers: none. `installDate` is called only from `test/dates.test.ts`.
+- Command: `npx vitest --run packages/records/test/dates.test.ts`
+- Summary: `packages/records/test/dates.test.ts (16 tests)`, `Tests 16 passed (16)`, exit 0.

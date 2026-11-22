@@ -8,6 +8,7 @@
 | 0.2 | 2026-11-18 | Kiro | Against requirements rev 0.4. TypeScript 7 with Next.js 15: the rule for the packages/web task (decision 6). Scope word from the county name's last word (section 6, `scopeWordFor`, P01.26). Radon queried at the point (section 6, cache keys). Connecticut disasters skipped (section 6, 8). The 405 and 500 messages are in the requirements table. Made-up fixture points and fixtures/README.md (section 15.2). Approved, except the radon and Connecticut corrections, which awaited review with requirements rev 0.4. |
 | 0.3 | 2026-11-19 | Kiro | Against requirements rev 0.5. The radon and Connecticut corrections are reviewed and accepted. Section 17 becomes later-work notes, with the Connecticut geocoder note. Approved. |
 | 0.4 | 2026-11-19 | Kiro | Section 5 adds `PerSource<T>`, added in task 1.4. Section 15.2: real New York rows and geocoder responses are edited in memory before any file is written (tasks rev 0.2). Approved. |
+| 0.5 | 2026-11-22 | Kiro | Section 7.3 and the section 15.4 P01.8 row: `installDate(raw, currentYear)` also shows a year alone and an M/D/YYYY date as YYYY-MM-DD, each only with a year from 1800 to `currentYear`; "NULL" and the T form give "no date recorded" (requirements rev 0.6). |
 
 ## 1. Overview
 
@@ -319,7 +320,15 @@ The ZIP check (`zip_code` equals ZIP5) is done by the query and checked again in
 
 ### 7.3 Installation dates (`normalize/dates.ts`)
 
-`installDate(raw)` returns the string unchanged when it is a valid calendar date in the form YYYY-MM-DD (checked with a UTC round trip), else the text "no date recorded". "0", blank, "1950-13-40" and any other text give "no date recorded" (01:6.12).
+`installDate(raw, currentYear)` reads a recorded installation date. It trims the value first.
+
+- YYYY-MM-DD: returned as written when it is a calendar date (UTC round trip).
+- M/D/YYYY: returned as YYYY-MM-DD when it is a calendar date.
+- Four digits: returned as the year.
+- Each form is kept only when its year is from 1800 to `currentYear`.
+- Anything else gives "no date recorded". That includes "0", blank, "1950-13-40", "2/30/1950", "1799", "2027" when `currentYear` is 2026, "9863-01-01", "1/1/9863", "NULL", "TRUE" and the T timestamp form.
+
+`currentYear` is passed in, so tests do not depend on the clock. The lead line template is unchanged: "Public side installed: 1950." (01:6.12)
 
 ### 7.4 SoQL literals (`soql.ts`)
 
@@ -636,7 +645,7 @@ All property tests live in `packages/records/test/` and are named `P01.<n>: ...`
 | P01.5 | `matchKind` | `arbHousePart`, then case, spacing, periods, suffix and direction spelling and a "; TOWN, NY ZIP" tail varied on the row side | "address" |
 | P01.6 | `matchKind` | `arbHousePart` and a second, different house number | never "address"; a row with any house number is never "street" |
 | P01.7 | `classify/service-line.ts` | lists of rows of mixed match kinds and categories, shuffled | street rows used only without address rows; reported category is the first in `SEVERITY` among used rows; row count correct |
-| P01.8 | `installDate` | `fc.oneof` of valid ISO dates, "0", "", `arbAnyText` | valid dates unchanged, everything else "no date recorded" |
+| P01.8 | `installDate` | `fc.oneof` of valid YYYY-MM-DD dates, valid M/D/YYYY dates, four-character values in and out of range, "0", "", "NULL", "null", "TRUE", the T form and `arbAnyText` | the result is the date as written, the M/D/YYYY date as YYYY-MM-DD, the year, or "no date recorded", each only with a year from 1800 to `currentYear`, never "0" |
 | P01.9 | `nylsl.buildUrl` and `soql.ts` | `arbAnyText` as the house part | every address-derived value in the decoded `$where` sits inside a literal; `readLiteral(quoteLiteral(s)) === s` |
 | P01.10 | `classify/hazards.ts` | `arbRatings` | 18 items with distinct hazard codes; finding if and only if "Very High" or "Relatively High" |
 | P01.11 | `classify/disasters.ts` | `arbDeclarations`, shuffled | distinct count; counts by type sum to it; quiet room date and title are those of the max `declarationDate`; no finding of any kind from this source |

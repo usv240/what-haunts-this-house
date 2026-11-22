@@ -217,3 +217,21 @@ Append-only and hash-chained. Only scripts/evidence.ts writes this file, called 
 - detail: spec=c:\Hackathons\Kiroween 2026\projects\what-haunts-this-house\.kiro\specs\01-address-to-records\tasks.md task=3.5 Scope word success=true
 - prev: 6410f59752c15cbb0bf28486516476f8a3425e5bb9937d5f2175c534c60fb384
 - hash: 2f62f055b9890b1cae488c1afe4b98d0f6b32dabfe7799ea611552f853663ee7
+
+## 25
+
+- at: 2026-11-22T17:44:12.268Z
+- via: reporter
+- event: property test failed
+- detail: P01.8: an installation date shows as written, as YYYY-MM-DD from M/D/YYYY, as a year, or as "no date recorded", only with a year from 1800 to the current year, never "0" (packages/records/test/dates.test.ts)
+- prev: 2f62f055b9890b1cae488c1afe4b98d0f6b32dabfe7799ea611552f853663ee7
+- hash: 1a8a79815202b2837e01b9d25cdac3d20f61f16240e5ffbdff195bd6afb0eed5
+
+## 26
+
+- at: 2026-11-22T17:45:57.810Z
+- via: hook
+- event: spec task completed
+- detail: spec=c:\Hackathons\Kiroween 2026\projects\what-haunts-this-house\.kiro\specs\01-address-to-records\tasks.md task=3.3 Installation dates success=true
+- prev: 1a8a79815202b2837e01b9d25cdac3d20f61f16240e5ffbdff195bd6afb0eed5
+- hash: c6e6b8a0efe7946cec21789d46c1d4822e6c8841f20a0a0fc4fddd4b7c5875a9

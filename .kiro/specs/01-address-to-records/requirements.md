@@ -9,6 +9,7 @@
 | 0.3 | 2026-11-18 | Kiro | Applies the answers to the 0.2 open questions. The claims route gets its own per-client limit (01:17.2). The App waits at most 12 seconds for the claims route, then uses the NFIP timeout message and adds nothing later (01:10.12). The client IP is the last `X-Forwarded-For` entry, to be checked on the deployed app in spec 04 (01:17.6). A cap for all clients on one server instance (01:17.4). Fixed rate windows and the named limits table (requirement 17). 01:17.7 rewritten in EARS form. P01.25 extended. Approved. |
 | 0.4 | 2026-11-18 | Kiro | Applies the answers to the design 0.1 open questions. The county name (Counties layer `NAME`) joins 01:2.2. New 01:2.8: the scope word follows the last word of the county name, with observed examples; 01:5.8, 01:9.5 and 01:13.6 use it; new property P01.26. The 405 and 500 messages join 01:13.1. Two corrections found while checking county names (docs/sources/verified.md Part 5): the radon layer is queried at the point, not by county FIPS (01:9.1, 01:12.2), because its codes drop the leading zero; and Connecticut's disaster declarations are skipped with a plain message (01:5.9, 01:13.9), because OpenFEMA uses the former counties. Approved, except the two corrections, which awaited review. |
 | 0.5 | 2026-11-19 | Kiro | The two corrections in 0.4 are reviewed and accepted: radon by point (01:9.1) and Connecticut disasters skipped (01:5.9, 01:13.9). Both were confirmed against the live APIs. "Carson City" giving "this city" and "District of Columbia" giving "this area" stay as example rows in 01:2.8. No criterion changed. Approved. |
+| 0.6 | 2026-11-22 | Kiro | 01:6.12 and P01.8: installation dates also show a year alone and an M/D/YYYY date, each only with a year from 1800 to the current year; "NULL" and the T form give "no date recorded". |
 
 ## Introduction
 
@@ -167,7 +168,12 @@ User story: as a New York visitor, I want to know what the water system recorded
 9. WHEN the reported category is non-lead or no service, THE records service SHALL make a service line quiet room showing the category as normalized and the `sl_category` as recorded.
 10. WHEN no row matches, THE records service SHALL make a service line quiet room with the "no data" line for the inventory.
 11. THE records service SHALL keep, for each row used: `locality`, `street_address` as recorded, `zip_code`, `current_public_side_sl`, `customer_sl_material`, `public_sl_installation_or`, `customer_sl_installation`, `sl_category` as recorded, the normalized category, `building_type` and `note`.
-12. WHEN an installation date is "0", blank or not a valid date, THE records service SHALL record it as "no date recorded" and SHALL NOT show "0" or treat it as a year.
+12. THE records service SHALL show each installation date in one of these forms, each only when its year is from 1800 to the current year:
+    - a calendar date written YYYY-MM-DD, as written;
+    - a calendar date written M/D/YYYY, with one or two digits for the month and the day, as that date in YYYY-MM-DD form, for example "3/4/1950" shows as "1950-03-04";
+    - four digits that are a year, as that year, for example "1950".
+
+    WHEN an installation date is "0", blank, a timestamp such as "1950-01-01T00:00:00.000", a date or year outside that range, or any other text, including "NULL", THE records service SHALL show "no date recorded", and SHALL NOT show "0" or treat it as a year.
 13. WHEN the reported category is unknown, THE template line SHALL say the water system "has not yet identified" the line's material, and SHALL NOT call the line lead, non-lead, lead-free or safe (H2).
 14. WHEN the result is street-level, THE template line SHALL say the record is for "this street", SHALL say it may not be the line for this address, and SHALL NOT contain "your" or the visitor's house number (H3).
 15. THE source panel record for the inventory SHALL include the dataset's last update date, Oct 6, 2026 at the time of writing, read from the dataset's metadata or from configuration.
@@ -361,7 +367,7 @@ Each property is a fast-check property test named `P01.<n>: ...`. Tests read rec
 | P01.5 | For any house number, street and suffix, address normalization makes an address-level match insensitive to letter case, spacing, periods, suffix spelling (AVE or AVENUE), direction spelling (E or EAST) and a ";"-suffix with the town. | 01:6.4 |
 | P01.6 | For any two different house numbers on the same street, a row for one is never an address-level match for the other, and a row with a house number is never a street-level match. | 01:6.4, 01:6.6, H3 |
 | P01.7 | For any set of matched rows, street-level rows are used only when no address-level row exists, and the reported category is the most serious one, whatever the row order. | 01:6.5, 01:6.6, 01:6.7 |
-| P01.8 | For any installation date value, "0", blank and non-dates give "no date recorded", and a valid ISO date is kept as it was written. | 01:6.12 |
+| P01.8 | For any installation date value, the result is the YYYY-MM-DD date as written, the M/D/YYYY date written as YYYY-MM-DD, the year, or "no date recorded", each form only with a year from 1800 to the current year, and it is never "0". | 01:6.12 |
 | P01.9 | For any address text, every SoQL query built from it holds that text only inside quoted literals, and parsing the literal back gives the original text. | 01:6.3 |
 | P01.10 | For any assignment of ratings to the 18 hazards, each hazard appears exactly once, and it is a finding if and only if its rating is "Very High" or "Relatively High". | 01:4.3, 01:4.4, 01:4.5 |
 | P01.11 | For any list of declaration rows, with duplicates and in any order: the distinct count equals the number of distinct `disasterNumber` values; the counts by type sum to it; the quiet room shows the date and title of the row with the latest `declarationDate`; and no disaster history finding is ever made. | 01:5.2 to 01:5.6 |
