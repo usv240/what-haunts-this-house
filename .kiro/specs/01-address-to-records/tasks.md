@@ -88,29 +88,29 @@ Rules for all tasks:
     - Green: the helper that parses `fixtures/README.md` points; remove the temporary fixture.
     - _Criteria: 01:16.5_
 
-- [ ] 3. Normalizers
+- [x] 3. Normalizers
 
-  - [ ] 3.1 Category normalizer
+  - [x] 3.1 Category normalizer
     - Red: `test/category.test.ts`: P01.1, P01.2, P01.3, P01.4, and the example test 01:7.5 with all 27 observed spellings verbatim from verified.md Part 3 and their expected categories, including blank, "Err:508", "#REF!" and "un?known".
     - Green: `src/normalize/category.ts` (`letterFold`, `normalizeCategory`, `SEVERITY`).
     - _Criteria: 01:7.1, 01:7.2, 01:7.3, 01:7.4, 01:7.5. Properties: P01.1, P01.2, P01.3, P01.4_
 
-  - [ ] 3.2 Address normalization and matching
+  - [x] 3.2 Address normalization and matching
     - Red: `test/address-match.test.ts`: P01.5, P01.6; examples for `splitHousePart` ("1300 PERDIDO ST", "37-10 999 ST", "12B EXAMPLE RD", "EXAMPLE AVE"), a ";"-tail row ("16 EXAMPLE AVE; BUFFALO, NY 14202"), and `zip5Of` (a five-digit ZIP, a ZIP+4 shape, no ZIP).
     - Green: `src/normalize/address.ts`.
     - _Criteria: 01:6.4, 01:2.6 (ZIP5 derivation). Properties: P01.5, P01.6_
 
-  - [ ] 3.3 Installation dates
+  - [x] 3.3 Installation dates
     - Red: `test/dates.test.ts`: P01.8 and examples "0", "", "1950-01-01", "1950-13-40".
     - Green: `src/normalize/dates.ts`.
     - _Criteria: 01:6.12. Properties: P01.8_
 
-  - [ ] 3.4 SoQL literals
+  - [x] 3.4 SoQL literals
     - Red: `test/soql.test.ts`: round trip property part of P01.9 (`readLiteral(quoteLiteral(s)) === s`), and examples with quotes, percent signs and underscores.
     - Green: `src/soql.ts`.
     - _Criteria: 01:6.3. Properties: P01.9 (literal part)_
 
-  - [ ] 3.5 Scope word
+  - [x] 3.5 Scope word
     - Red: `test/scope-word.test.ts`: every row of the example table in 01:2.8 as an example test, and the scope part of P01.26 (any name, any case, empty and missing names).
     - Green: `scopeWordFor` in `src/templates.ts`.
     - _Criteria: 01:2.8. Properties: P01.26 (scope word part)_
@@ -459,3 +459,78 @@ Each task adds its Red run here before any code: the task id, the command, the s
 - Summary: `scripts/lib/ny-redact.test.ts (14 tests)`, `Tests 14 passed (14)`, exit 0.
 - Fixtures: the four `nylsl/edited-*.json` files and the New York geocoder fixture were re-edited from disk, with no network. The Delaware Park point moved to -78.858, 42.936 (the Meadow golf course, no building within 100 m), and `radon/zone-1-public-land-delaware-park-buffalo.json` was re-recorded there with one approved call: Erie, zone 1. `disasters/empty.json` was renamed `disasters/synthetic-empty.json`.
 - Then: `npm test` (14 files, 117 tests), `npm run typecheck` and `npm run check:fixtures` ("fixtures ok") all exited 0. "01:16.5 every New York fixture is edited" passes.
+
+### 3.1 Red (2026-11-22)
+
+- Command: `npx vitest --run packages/records/test/category.test.ts`
+- Summary: `packages/records/test/category.test.ts (35 tests | 34 failed)`, `Tests 34 failed | 1 passed (35)`, exit 1.
+- First failure: `01:7.5 maps "Non-Lead" to non-lead`: `Error: normalizeCategory not implemented`.
+- Other reasons: `normalizeCategory not implemented` in the other 26 spelling tests, the 01:7.4 test, P01.1, P01.2 and P01.4 (each property failed after 1 run); `letterFold not implemented` in the 01:7.2 test and P01.3; `expected [] to deeply equal [ 'lead', ... ]` in the 01:6.7 `SEVERITY` test. The one test that passed checks the test's own list: 27 distinct values totalling 5,863,097 rows, as verified.md Part 3 says.
+- Reason: `src/normalize/category.ts` exports only stubs that throw and an empty `SEVERITY`. This is the expected reason.
+- Evidence: the reporter logged P01.1 to P01.4 as failed (entries 7 to 10). The command was run a second time to filter its output, which logged them again (entries 11 to 14), so the Red runs added 8 entries in all.
+
+### 3.2 Red (2026-11-22)
+
+- Command: `npx vitest --run packages/records/test/address-match.test.ts`
+- Summary: `packages/records/test/address-match.test.ts (12 tests | 12 failed)`, `Tests 12 failed (12)`, exit 1.
+- First failure: `01:6.4 splitHousePart reads "1300 PERDIDO ST"`: `Error: splitHousePart not implemented`.
+- Other reasons: `splitHousePart not implemented` in the other three split tests; `normalizeForMatch not implemented` in the ";"-tail test and the short-forms test; `matchKind not implemented` in the 01:6.4 H3 street-level test and in P01.5 and P01.6 (each property failed after 1 run); `zip5Of not implemented` in the three 01:2.6 tests.
+- Reason: `src/normalize/address.ts` exports only stubs that throw. This is the expected reason. Every value in these tests is made up, apart from the allowed test address.
+- Evidence: the command was run once. The reporter logged P01.5 and P01.6 as failed (entries 16 and 17), so the file went from 15 entries to 17.
+
+### 3.2 Green (2026-11-22)
+
+- Change: `src/normalize/address.ts` implements `normalizeForMatch` (one table of short USPS forms for suffixes and directions), `splitHousePart`, `matchKind` and `zip5Of`. A ZIP+4 shape gives null, as design section 6 says ("exactly five digits"). `test/arbitraries.ts` gained `arbHousePart`, `arbHouseNumber` and `streetTokens`, with street cores from made-up EXAMPLE and OTHER words only.
+- Command: `npx vitest --run packages/records/test/address-match.test.ts`
+- Summary: `packages/records/test/address-match.test.ts (12 tests)`, `Tests 12 passed (12)`, exit 0.
+- Then: `npm test` (16 files, 164 tests) and `npm run typecheck` both exited 0.
+
+### 3.3 Red (2026-11-22)
+
+- Command: `npx vitest --run packages/records/test/dates.test.ts`
+- Summary: `packages/records/test/dates.test.ts (5 tests | 5 failed)`, `Tests 5 failed (5)`, exit 1.
+- First failure: `01:6.12 "0" gives "no date recorded"`: `Error: installDate not implemented`.
+- Other reasons: `installDate not implemented` in the other three example tests and in P01.8, which failed after 1 run.
+- Reason: `src/normalize/dates.ts` exports only a stub that throws, and the `NO_DATE_RECORDED` constant. This is the expected reason. Every value in these tests is made up.
+- Evidence: the command was run once. The reporter logged P01.8 as failed (entry 19), so the file went from 18 entries to 19.
+
+### 3.3 Green (2026-11-22)
+
+- Change: `src/normalize/dates.ts` implements `installDate`, following design section 7.3: the string is kept unchanged only when it is exactly YYYY-MM-DD and names a real calendar day, checked with a UTC round trip (`setUTCFullYear`, so years below 100 stay as written). Every other value gives "no date recorded": "0", blank, null or missing, "1950-13-40", the Socrata timestamp form "1950-01-01T00:00:00.000", a bare year, and any other text.
+- Test oracle: P01.8 compares against a separate check that uses the Gregorian leap year rule, on `fc.oneof` of valid ISO dates (years 0001 to 9999), YYYY-MM-DD shapes with months 0 to 19 and days 0 to 39, "0", "" and `arbAnyText`.
+- Command: `npx vitest --run packages/records/test/dates.test.ts`
+- Summary: `packages/records/test/dates.test.ts (5 tests)`, `Tests 5 passed (5)`, exit 0.
+- Then: `npm test` (17 files, 169 tests) and `npm run typecheck` both exited 0.
+
+### 3.4 Red (2026-11-22)
+
+- Command: `npx vitest --run packages/records/test/soql.test.ts`
+- Summary: `packages/records/test/soql.test.ts (7 tests | 6 failed)`, `Tests 6 failed | 1 passed (7)`, exit 1.
+- First failure: `01:6.3 quotes a plain house part: 16 EXAMPLE AVE gives '16 EXAMPLE AVE'`: `Error: quoteLiteral not implemented`.
+- Other reasons: `quoteLiteral not implemented` in the other four example tests and in P01.9, which failed after 1 run. The one test that passed, "01:6.3 readLiteral rejects text that is not one whole literal", expects a throw, and the stub throws. It must keep passing once `readLiteral` is written.
+- Reason: `src/soql.ts` exports only stubs that throw. This is the expected reason. Every value in these tests is made up.
+- Evidence: the command was run once. The reporter logged P01.9 as failed (entry 21), so the file went from 20 entries to 21.
+
+### 3.4 Green (2026-11-22)
+
+- Change: `src/soql.ts` implements `quoteLiteral` (wrap in single quotes, double every single quote; percent signs and underscores kept as written) and `readLiteral`, which throws unless the text is exactly one literal, with no lone quote inside, and then undoubles the quotes.
+- Test: P01.9 (literal part) runs on `arbAnyText`, `arbHousePart` text, and house parts with single quotes, percent signs and underscores put in at random places. It checks that the output opens and closes with a quote, holds no undoubled quote between them, and reads back to the input.
+- Command: `npx vitest --run packages/records/test/soql.test.ts`
+- Summary: `packages/records/test/soql.test.ts (7 tests)`, `Tests 7 passed (7)`, exit 0.
+- Then: `npm test` (18 files, 176 tests) and `npm run typecheck` both exited 0.
+
+### 3.5 Red (2026-11-22)
+
+- Command: `npx vitest --run packages/records/test/scope-word.test.ts`
+- Summary: `packages/records/test/scope-word.test.ts (14 tests | 14 failed)`, `Tests 14 failed (14)`, exit 1.
+- First failure: `01:2.8 H1 "Erie County" gives "this county"`: `Error: scopeWordFor not implemented`.
+- Other reasons: `scopeWordFor not implemented` in the other 10 example table rows, the empty and missing names test, the letter case test, and P01.26, which failed after 1 run.
+- Reason: `src/templates.ts` exports only a stub that throws. This is the expected reason. The county names are the 01:2.8 table rows, verbatim; the other names are made up.
+- Evidence: the command was run once. The reporter logged P01.26 as failed (entry 23), so the file went from 22 entries to 23.
+
+### 3.5 Green (2026-11-22)
+
+- Change: `src/templates.ts` holds only `scopeWordFor`, following design section 6: trim the name, split on whitespace, lowercase the last word, and map "county", "parish", "borough" and "city" to their scope words. Any other word, an empty or blank name, null or undefined gives "this area". `test/arbitraries.ts` gained `COUNTY_NAME_EXAMPLES` (the 01:2.8 table, verbatim), `SCOPE_SUFFIXES`, `arbSuffixedCountyName` and `arbCountyName` (design 15.4), for reuse by the message and line parts of P01.26 in tasks 5.1 and 10.1.
+- Test oracle: P01.26 compares against a separate check written as one pattern on the whole name (the name ends with one of the four words, set off by whitespace, in any case), and checks that random words followed by a suffix in random case give that suffix's scope word.
+- Command: `npx vitest --run packages/records/test/scope-word.test.ts`
+- Summary: `packages/records/test/scope-word.test.ts (14 tests)`, `Tests 14 passed (14)`, exit 0.

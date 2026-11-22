@@ -39,7 +39,7 @@ export const POINTS = {
   /**
    * Swamp inside the Barataria Preserve of Jean Lafitte National Historical Park, Jefferson Parish,
    * Louisiana (National Park Service land, away from the visitor center and trails). It replaces two
-   * earlier picks that did not give SFHA_TF "T" on Nov 19, 2026: the Bonnet Carre Spillway
+   * earlier picks that did not give SFHA_TF "T" on Nov 20, 2026: the Bonnet Carre Spillway
    * (-90.435, 30.03), where layer 28 returned no feature, and open water on Lake Pontchartrain
    * (-90.08, 30.045), which returned one feature with SFHA_TF "F".
    */

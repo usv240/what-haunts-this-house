@@ -85,6 +85,73 @@
         "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
         "timestamp": 1795206759858
       }
+    ],
+    "3.1 Category normalizer": [
+      {
+        "executionId": "429eda14-210a-4d1a-b7e7-1ab11cdb8cbf",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795361839746
+      },
+      {
+        "executionId": "429eda14-210a-4d1a-b7e7-1ab11cdb8cbf",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795362054250
+      }
+    ],
+    "3.2 Address normalization and matching": [
+      {
+        "executionId": "429eda14-210a-4d1a-b7e7-1ab11cdb8cbf",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795362058680
+      },
+      {
+        "executionId": "429eda14-210a-4d1a-b7e7-1ab11cdb8cbf",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795362314572
+      }
+    ],
+    "3.3 Installation dates": [
+      {
+        "executionId": "429eda14-210a-4d1a-b7e7-1ab11cdb8cbf",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795362317818
+      },
+      {
+        "executionId": "429eda14-210a-4d1a-b7e7-1ab11cdb8cbf",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795362490049
+      }
+    ],
+    "3.4 SoQL literals": [
+      {
+        "executionId": "429eda14-210a-4d1a-b7e7-1ab11cdb8cbf",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795362494013
+      },
+      {
+        "executionId": "429eda14-210a-4d1a-b7e7-1ab11cdb8cbf",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795362617377
+      }
+    ],
+    "3.5 Scope word": [
+      {
+        "executionId": "429eda14-210a-4d1a-b7e7-1ab11cdb8cbf",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795362620903
+      },
+      {
+        "executionId": "429eda14-210a-4d1a-b7e7-1ab11cdb8cbf",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795362830718
+      }
+    ],
+    "3. Normalizers": [
+      {
+        "executionId": "429eda14-210a-4d1a-b7e7-1ab11cdb8cbf",
+        "chatSessionId": "sess_285fc1e6-92fe-434c-9c01-7ffe1c3cd9e5",
+        "timestamp": 1795362831454
+      }
     ]
   }
 }
