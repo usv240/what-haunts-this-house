@@ -288,9 +288,9 @@ Rules for all tasks:
     - Green: `app/api/records/route.ts` and `app/api/claims/route.ts`, built once per process with `realClock`, `fetchHttpClient`, `consoleLogger` and a fresh salt.
     - _Criteria: 01:1.5, 01:1.6, 01:13.1 (405). Properties: none new_
 
-- [ ] 15. Checkpoint
+- [x] 15. Checkpoint
 
-  - [ ] 15.1 Full run and traceability
+  - [x] 15.1 Full run and traceability
     - From Dec 3: the full run is the CI workflow on GitHub Actions, not a local run. It runs `npm test`, `npm run typecheck`, `npm run check:fixtures` and `npm run evidence:verify`. A green run completes this task.
     - Scan every file changed in spec 01 for em and en dashes, emoji and the H4 words outside the rules that list them.
     - Confirm the traceability table below has a test file in every row.
@@ -681,3 +681,4 @@ Each task adds its Red run here before any code: the task id, the command, the s
 - 14.2: the route files are `app/api/records/route.server.ts`, `app/api/claims/route.server.ts` and `app/api/words/route.server.ts`. The `.server.ts` name keeps them out of the static export. A local `next start` answered a POST for the test address with a bundle from the live sources, and the claims route gave 1,183 claims. The log lines held only source, kind, status, duration, tract and county code.
 - 16.2: `packages/web/test/view.test.ts`. 16.3: `packages/web/test/server.test.ts` (no `node:` import in the browser modules) and the samples tests, which run the same service with a fixture client.
 - No separate Red run for these tasks.
+- 15.1: CI run 47060327476 on commit 3fe4c6c was green: typecheck, the full test suite, the fixture check, the evidence check and both web builds. A scan of every tracked file, except the lock file, the evidence log and the recorded JSON, found no em or en dash.

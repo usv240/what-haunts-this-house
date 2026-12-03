@@ -42,8 +42,8 @@ Built from requirements.md rev 0.1 and design.md rev 0.1. Each subtask is test f
     - Green: fixes in the components and CSS.
     - _Criteria: 02:7.4, 02:7.6_
 
-- [ ] 4. Builds
-  - [ ] 4.1 Static and server builds
+- [x] 4. Builds
+  - [x] 4.1 Static and server builds
     - Both `next build` modes succeed in CI; the static build has the CSP meta tag and no `api` route; the server build has the three routes.
     - _Criteria: 02:8.1 to 02:8.3_
 
@@ -54,3 +54,4 @@ Built from requirements.md rev 0.1 and design.md rev 0.1. Each subtask is test f
 - 2.1: four recordings, counts only: flood 1 feature, water 1 feature, risk index 1 feature, Erie County declarations 27 rows. The fixture check was run by hand on each file and said `fixtures ok`.
 - Quiet rooms are drawn as lit rooms in the drawing and as labelled lamps in each room's card under it, because 13 labels do not fit on the roof of a phone-sized drawing.
 - The disaster marks are drawn on the attic door frame, one mark per year with a declaration.
+- 4.1: both builds pass in CI run 47060327476. The static build carries the CSP meta tag and no api route; the server build lists /api/records, /api/claims and /api/words.
