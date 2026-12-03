@@ -72,6 +72,7 @@ Built from requirements.md rev 0.1 and design.md rev 0.1. Each subtask is test f
 - 6.1: Red run first with stubs in `src/explain.ts` and `panelFor`, so the suite loaded: 7 of 8 tests failed for the missing lines; the reporter logged the P02.7 and P02.8 failures. Green: 8 passed, and `npm test` passed 389 tests in 30 files.
 - 6.1: the first green run found one wrong test assumption. The Orleans Parish recording has no declaration with incident type Flood (26 Hurricane, 4 Coastal Storm and others), so the Perdido flood note lists the inland flooding ghost and the NFIP claims line only. The test sets a Flood count by hand to cover that line.
 - 6.2: the local run against the static build passed in all 32 views: 2 themes by 3 widths by the first screen, 2 samples and 2 open panels, plus 2 motion-allowed views with 5 animations running. axe-core found 0 violations with colour contrast on. The lowest ghost contrast against the drawing was 6.2:1 in the day theme and 8.3:1 at night.
+- 6.2 done: CI run 47111002607 on commit a1f2319 was green, with the visual check passing in every view. Pages run 47111002536 deployed it, and the same check passed against the live site.
 - The EPA Lead and Copper Rule Revisions page was read on Dec 3, 2026 before the line that cites it was written (docs/sources/verified.md Part 7).
 
 ## Notes (2026-12-03, Kiro CLI, second run)
