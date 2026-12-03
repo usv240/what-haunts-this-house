@@ -34,7 +34,7 @@ Built from requirements.md rev 0.1 and design.md rev 0.1. Run in the CLI as spec
   - [x] 7.1 Hook run summary from the trace, and the PostFileSave and PostTaskExec probes from the CLI V3 engine. Write `docs/agent-runs/hook-runs-2026-12-03.md`: a table of each hook in `.kiro/hooks/` and `.kiro/agents/*.json` with its trigger and its run count from `.cache/kiro-hooks/trace.log` (count lines by the `hook=` field; never copy a line), and one sentence each on the PostFileSave probe (fixture-check fired at 17:18:34 UTC on a probe file under fixtures/, from a CLI v3 run) and on this task's own PostTaskExec run.
   - [x] 7.2 Steering modes: new aws-cost, mcp-tools, fixtures and judge-run files, as design section 8 says.
   - [x] 7.3 A check that every P id in every design.md is named in a test. Red first with a missing id, then green.
-- [-] 8. The write-up (requirement 7)
+- [x] 8. The write-up (requirement 7)
   - [x] 8.1 README "How Kiro built this", and the submission write-up outside the repository.
 
 ## Notes
@@ -77,3 +77,4 @@ Built from requirements.md rev 0.1 and design.md rev 0.1. Run in the CLI as spec
 ### Task 8 (2026-12-03)
 
 - 8.1: the README's "How Kiro built this" has one paragraph per feature with its file path and run record, and an "Unexpected uses" paragraph. The submission write-up outside the repository (`../../submission/house.md`, not committed) has the same, five new "Needs confirmation" items, and corrected notes on which hooks fire in the CLI.
+- Task 5 closed on ci run 47160430146 (https://github.com/usv240/what-haunts-this-house/actions/runs/47160430146) at e85066d. Tasks 6 and 7 on ci run 47162049274 (https://github.com/usv240/what-haunts-this-house/actions/runs/47162049274) at 879239a. Task 8 on ci run 47162394148 (https://github.com/usv240/what-haunts-this-house/actions/runs/47162394148) at 3ef4ae2, with pages run 47162394829 green.
