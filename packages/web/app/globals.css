@@ -9,13 +9,18 @@
   --accent-text: #ffffff;
   --line: #6d6585;
   --focus: #1f5fbf;
-  --sky-top: #c9d4e8;
-  --sky-bottom: #ede4d6;
-  --moon: #fff6d8;
+  /* Dusk, so the light theme is still a haunted evening (house-critic fix 2, Dec 3, 2026). */
+  --sky-top: #b9b0d8;
+  --sky-bottom: #f1d9c4;
+  --moon: #fffbea;
+  --moon-edge: #8d84ad;
   --earth: #7d6a55;
   --wall: #d8cdbd;
   --roof: #6d5a7d;
   --lit: #ffe7a8;
+  --lit-core: #fff6d6;
+  --lit-edge: #9a7400;
+  --ghost-glow: rgba(20, 10, 40, 0.45);
   --window: #3b3550;
   --ghost: #ffffff;
   --ghost-line: #2b2540;
@@ -37,10 +42,14 @@
   --sky-top: #0c0a18;
   --sky-bottom: #2a2342;
   --moon: #f3ecc8;
+  --moon-edge: #f3ecc8;
   --earth: #2c2520;
   --wall: #3a3350;
   --roof: #241d36;
   --lit: #c9a447;
+  --lit-core: #e8cd7e;
+  --lit-edge: #c9a447;
+  --ghost-glow: rgba(200, 185, 255, 0.75);
   --window: #0f0c1a;
   --ghost: #f2efff;
   --ghost-line: #0c0a18;
@@ -269,6 +278,14 @@ h3 {
 }
 .moon {
   fill: var(--moon);
+  stroke: var(--moon-edge);
+  stroke-width: 1.5;
+}
+.lamp-core {
+  stop-color: var(--lit-core);
+}
+.lamp-edge {
+  stop-color: var(--lit);
 }
 .earth {
   fill: var(--earth);
@@ -283,7 +300,8 @@ path.room {
   fill: var(--roof);
 }
 .room.lit {
-  fill: var(--lit);
+  /* A lamp glows from the middle of a checked, quiet room (house-critic fix 4). */
+  fill: url(#lamp);
 }
 .eave {
   fill: none;
@@ -369,7 +387,8 @@ path.room {
   background: transparent;
   cursor: pointer;
   border-radius: 14px;
-  filter: drop-shadow(0 2px 6px rgba(20, 10, 40, 0.45));
+  /* A dark shadow by day, a pale glow at night (house-critic fix 2). */
+  filter: drop-shadow(0 0 7px var(--ghost-glow));
 }
 .ghost:hover .ghost-body,
 .ghost:focus-visible .ghost-body {
@@ -567,7 +586,8 @@ path.room {
   border-left: 6px solid var(--accent);
 }
 .room-card.quiet {
-  border-left: 6px solid var(--lit);
+  /* At least 3:1 against the panel in both themes (house-critic fix 4). */
+  border-left: 6px solid var(--lit-edge);
 }
 .chips {
   list-style: none;

@@ -57,11 +57,11 @@ describe('limiter', () => {
     );
   });
   it('01:17.6 the client IP is the last X-Forwarded-For entry', () => {
-    expect(clientIp({ 'X-Forwarded-For': '1.1.1.1, 2.2.2.2 ' })).toBe('2.2.2.2');
+    expect(clientIp({ 'X-Forwarded-For': '192.0.2.1, 192.0.2.2 ' })).toBe('192.0.2.2');
     expect(clientIp({})).toBe('no-forwarded-for');
-    expect(clientIp({ 'x-forwarded-for': '1.1.1.1,' })).toBe('no-forwarded-for');
-    expect(clientKey('2.2.2.2', salt)).toMatch(/^[0-9a-f]{64}$/);
-    expect(clientKey('2.2.2.2', salt)).not.toBe(clientKey('2.2.2.2', new Uint8Array(16)));
+    expect(clientIp({ 'x-forwarded-for': '192.0.2.1,' })).toBe('no-forwarded-for');
+    expect(clientKey('192.0.2.2', salt)).toMatch(/^[0-9a-f]{64}$/);
+    expect(clientKey('192.0.2.2', salt)).not.toBe(clientKey('192.0.2.2', new Uint8Array(16)));
   });
 });
 

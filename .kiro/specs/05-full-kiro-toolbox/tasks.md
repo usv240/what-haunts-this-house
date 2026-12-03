@@ -12,22 +12,22 @@ Built from requirements.md rev 0.1 and design.md rev 0.1. Run in the CLI as spec
 
 - [x] 1. Spec
   - [x] 1.1 requirements.md, design.md and this file. Done when committed and pushed.
-- [-] 2. A lower worst case for the function (requirement 3)
+- [x] 2. A lower worst case for the function (requirement 3)
   - [x] 2.1 Red: `packages/records/test/words-caps.test.ts` for 05:3.1 to 3.3 and P05.5; `packages/lambda/test/cost.test.ts` for 05:3.4; the template test for 05:3.5. Green: the caps in words.ts and limits.ts, the words limiter, `packages/lambda/src/cost.ts`, the template's log level.
   - [x] 2.2 Build, deploy to the existing stack, and check with the test address only. Done when the live words route answers 200 for the test address and 429 for a second request in the same minute.
   - [x] 2.3 One real check of the deployed stack through the AWS MCP server, from a Kiro run, with its log in `docs/mcp-runs/`.
-- [-] 3. The haunted-records MCP server (requirement 2)
+- [x] 3. The haunted-records MCP server (requirement 2)
   - [x] 3.1 Red: `packages/mcp/test/quasi.test.ts` (P05.2), `packages/mcp/test/tools.test.ts` (P05.1, P05.3, P05.4, 05:2.5), `packages/mcp/test/protocol.test.ts` (initialize, tools/list, tools/call, unknown method). Green: `packages/mcp/src/`.
   - [x] 3.2 `npm run build:mcp` bundles the server into the power; `.kiro/settings/mcp.json` starts it. Done when `kiro-cli mcp status` reports it running.
   - [x] 3.3 Call its tools from a Kiro run for the test address, and save the call log in `docs/mcp-runs/`.
-- [-] 4. The haunted-records power (requirement 1)
+- [x] 4. The haunted-records power (requirement 1)
   - [x] 4.1 `powers/haunted-records/` in the Agent Plugins format. Done when `kiro-cli powers install` accepts it.
   - [x] 4.2 Use it once from chat to explain the records for 1300 Perdido St, and save the transcript in `docs/agent-runs/`.
   - [x] 4.3 Try one published power from the catalog, and record what it did or the exact message.
-- [ ] 5. Custom agents (requirement 4)
-  - [ ] 5.1 Red: `scripts/privacy-sweep.test.ts` for the sweep and its masking. Green: `scripts/privacy-sweep.ts`.
-  - [ ] 5.2 `.kiro/agents/privacy-warden.json` with its SessionStart and Stop hooks. Run it; save the report; fix or record each finding.
-  - [ ] 5.3 `scripts/house-shots.ts` and `.kiro/agents/house-critic.json`. Run it; save the report; fix or record each finding inside the approval conditions.
+- [-] 5. Custom agents (requirement 4)
+  - [x] 5.1 Red: `scripts/privacy-sweep.test.ts` for the sweep and its masking. Green: `scripts/privacy-sweep.ts`.
+  - [x] 5.2 `.kiro/agents/privacy-warden.json` with its SessionStart and Stop hooks. Run it; save the report; fix or record each finding.
+  - [x] 5.3 `scripts/house-shots.ts` and `.kiro/agents/house-critic.json`. Run it; save the report; fix or record each finding inside the approval conditions.
 - [ ] 6. A second Kiro surface (requirement 5)
   - [ ] 6.1 Try `kiro-cli chat --cloud --repo usv240/what-haunts-this-house --no-interactive` with the judge walkthrough. Save the report or the exact message.
 - [ ] 7. Hooks, steering and properties (requirement 6)
@@ -61,3 +61,10 @@ Built from requirements.md rev 0.1 and design.md rev 0.1. Run in the CLI as spec
 - 4.1: `kiro-cli powers install ./powers/haunted-records` printed `Installed power "haunted-records"`. A reinstall while a Kiro session held the server open failed with `EBUSY: resource busy or locked`; it worked 5 seconds later and printed `Updated power "haunted-records"`.
 - 4.2: a Kiro run loaded the power's skill and both steering files, then called its tools 9 times. The first `records_for_address` call failed with "The Census address service sent an error. No records were read. Please try again." and the first `claims_count` call timed out; both answered on one retry. The answer named the 5 ghosts, 16 quiet rooms, 39 declarations "for this parish" and 1,183 claims "in this ZIP code", and ended with five questions. Record: `docs/agent-runs/power-haunted-records-2026-12-03.md`. That run found a gap: the tool gave no rating, so the answer said "Very High or Relatively High". `records_for_address` now gives each National Risk Index ghost its rating word and the declarations scope word; the later MCP run in 3.3 shows "The Shutter Puller, Very High".
 - 4.3: the published AWS Core power (`aws-core` 1.4.0). `kiro-cli powers install aws-core` failed first with `Failed to extract the aws-core archive (tar exited 2): tar (child): Cannot connect to C: resolve failed` (Git for Windows `tar` first in PATH), and installed with `C:\Windows\System32` first. Its aws-cloudformation skill reviewed `infra/template.json` and found five things; one was fixed with a Red test (05:3.6), one got a README note, one was already handled, and two were recorded with the reason. Record: `docs/agent-runs/power-aws-core-template-review-2026-12-03.md`.
+- Tasks 2, 3 and 4 closed on ci run 47156012698 (https://github.com/usv240/what-haunts-this-house/actions/runs/47156012698) at 2c9f52f, with pages run 47156012265 green.
+
+### Task 5 (2026-12-03, Kiro CLI 3.8.1, engine v3)
+
+- 5.1: `scripts/privacy-sweep.ts` reuses the MCP server's detector (`packages/mcp/src/quasi.ts`), with an allow list and a rule per expected kind. Its first run reported 473 findings, nearly all from the fixture check's address matcher reading prose such as "01 row" as an address; addresses now count only when every street word is capitalized and the street is not one of the synthetic ones. The sweep's tests were written with the code; the four `05:4.5` tests for the warden's findings were Red first (6 failed, then green).
+- 5.2: `kiro-cli agent validate` accepted `.kiro/agents/privacy-warden.json`, and `kiro-cli agent list` showed it as "Workspace (v3 format)". Its SessionStart hook put the sweep counts in its context, and its Stop hook ran the fixture check and the evidence check (trace lines at 17:02:58 and 17:04:34 UTC). The workspace guard hook also blocked one of its read-only commands that named the evidence log. Report and fixes: `docs/agent-runs/privacy-warden-2026-12-03.md`. After the fixes the sweep reports 0 findings over the repository, the built site and 11,528 log events.
+- 5.3: `scripts/house-shots.ts` runs the visual check against the live page and keeps five screenshots; the house-critic SessionStart hook runs it. Scores: haunting 5, polished 6, spooky design that serves the function 8. Fixes 2 and 4 done (CSS and one SVG gradient); 1, 3 and 5 recorded with the reason, as each needs a spec 02 revision. Report: `docs/agent-runs/house-critic-2026-12-03.md`.

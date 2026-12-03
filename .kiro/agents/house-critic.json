@@ -1,0 +1,30 @@
+{
+  "name": "house-critic",
+  "description": "Scores the live What Haunts This House page against the Kiroween Costume Contest brief from screenshots at 390 and 1440 px in the light and night themes, and lists its top fixes.",
+  "prompt": "file://./house-critic.md",
+  "tools": ["read", "shell"],
+  "includeMcpJson": false,
+  "includePowers": false,
+  "resources": [
+    "file://.kiro/steering/design.md",
+    "file://.kiro/steering/copy.md",
+    "file://.kiro/steering/honesty.md"
+  ],
+  "permissions": {
+    "rules": [
+      { "capability": "fs_write", "match": ["**"], "effect": "deny" },
+      { "capability": "shell", "match": ["node scripts/house-shots.ts*", "git ls-files*", "git grep*"], "effect": "allow" },
+      { "capability": "shell", "match": ["git commit*", "git push*", "rm *", "Remove-Item*", "Set-Content*", "Out-File*", "npm install*"], "effect": "deny" },
+      { "capability": "fs_read", "match": ["**"], "effect": "allow" }
+    ]
+  },
+  "hooks": [
+    {
+      "name": "screenshots-at-start",
+      "trigger": "SessionStart",
+      "action": { "type": "command", "command": "node scripts/house-shots.ts" },
+      "timeout": 600
+    }
+  ],
+  "welcomeMessage": "House critic. I score the live page against the Costume Contest brief from fresh screenshots, and list the top fixes."
+}

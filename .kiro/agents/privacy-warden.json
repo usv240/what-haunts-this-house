@@ -1,0 +1,36 @@
+{
+  "name": "privacy-warden",
+  "description": "Read-only privacy sweep of What Haunts This House: the repository, the built static site and the function logs, for addresses, ZIP codes next to dates, coordinates, tract ids, IP addresses, keys and email addresses.",
+  "prompt": "file://./privacy-warden.md",
+  "tools": ["read", "shell"],
+  "includeMcpJson": false,
+  "includePowers": false,
+  "resources": [
+    "file://.kiro/steering/data.md",
+    "file://.kiro/steering/honesty.md",
+    "file://fixtures/README.md"
+  ],
+  "permissions": {
+    "rules": [
+      { "capability": "fs_write", "match": ["**"], "effect": "deny" },
+      { "capability": "shell", "match": ["git commit*", "git push*", "git reset*", "git checkout*", "git stash*", "rm *", "Remove-Item*", "del *", "Move-Item*", "Set-Content*", "Out-File*", "npm install*", "npm ci*", "aws * create*", "aws * put*", "aws * delete*", "aws * update*"], "effect": "deny" },
+      { "capability": "shell", "match": ["node scripts/privacy-sweep.ts*", "git ls-files*", "git grep*", "git log*", "git show*", "npm run check:fixtures", "npm run evidence:verify", "aws logs filter-log-events*", "aws logs describe-log-groups*"], "effect": "allow" },
+      { "capability": "fs_read", "match": ["**"], "effect": "allow" }
+    ]
+  },
+  "hooks": [
+    {
+      "name": "privacy-sweep-at-start",
+      "trigger": "SessionStart",
+      "action": { "type": "command", "command": "node scripts/privacy-sweep.ts --summary" },
+      "timeout": 120
+    },
+    {
+      "name": "privacy-checks-at-stop",
+      "trigger": "Stop",
+      "action": { "type": "command", "command": "node scripts/privacy-sweep.ts --stop-hook" },
+      "timeout": 180
+    }
+  ],
+  "welcomeMessage": "Privacy warden. Read-only. I sweep the repository, the built site and the function logs, and report where each hit is, never its value."
+}

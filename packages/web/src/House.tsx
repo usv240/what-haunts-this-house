@@ -67,6 +67,10 @@ function Drawing({ vm }: { vm: ViewModel }): React.JSX.Element {
           <stop offset="0" className="sky-top" />
           <stop offset="1" className="sky-bottom" />
         </linearGradient>
+        <radialGradient id="lamp" cx="0.5" cy="0.45" r="0.7">
+          <stop offset="0" className="lamp-core" />
+          <stop offset="1" className="lamp-edge" />
+        </radialGradient>
       </defs>
       <rect x="0" y="0" width="400" height="430" fill="url(#sky)" />
       <circle className="moon" cx="340" cy="52" r="22" />
