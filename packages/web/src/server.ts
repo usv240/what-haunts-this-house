@@ -20,13 +20,13 @@ import {
 
 let state: { svc: RecordsService; limits: Limiters; model: ModelClient } | null = null;
 
-/** One Converse request, with the output cap of 04:7.3. */
+/** One Converse request, with the output cap of 04:7.3. No temperature: Claude Haiku 5.5 answers HTTP 400 when one is set. */
 export function converseInput(modelId: string, system: string, user: string): ConverseCommandInput {
   return {
     modelId,
     system: [{ text: system }],
     messages: [{ role: 'user', content: [{ text: user }] }],
-    inferenceConfig: { maxTokens: MODEL_MAX_TOKENS, temperature: 0.2 },
+    inferenceConfig: { maxTokens: MODEL_MAX_TOKENS },
   };
 }
 

@@ -1,6 +1,6 @@
 // Spec 01 tasks 14.1, 14.2 and 16.3: the Next adapters, the route files and the browser build.
 import { readFileSync } from 'node:fs';
-import { MODEL_MAX_TOKENS, NOT_POST } from '@what-haunts/records';
+import { MODEL_MAX_TOKENS, NOT_POST, WORDS_SYSTEM } from '@what-haunts/records';
 import { describe, expect, it } from 'vitest';
 import * as claims from '../app/api/claims/route.server.ts';
 import * as records from '../app/api/records/route.server.ts';
@@ -27,7 +27,18 @@ describe('model call', () => {
     expect(MODEL_MAX_TOKENS).toBe(1000);
     const input = converseInput('us.anthropic.claude-haiku-5-5', 'system', 'user');
     expect(input.inferenceConfig?.maxTokens).toBe(MODEL_MAX_TOKENS);
+  });
+  it('04:6.6 the request sets no temperature, which Claude Haiku 5.5 refuses with HTTP 400', () => {
+    const input = converseInput('us.anthropic.claude-haiku-5-5', 'system', 'user');
+    expect(input.inferenceConfig).toEqual({ maxTokens: MODEL_MAX_TOKENS });
     expect(input.modelId).toBe('us.anthropic.claude-haiku-5-5');
+  });
+});
+
+describe('model prompt', () => {
+  it('04:6.6 asks the model to reword the template line, since it copied it word for word when not asked', () => {
+    expect(WORDS_SYSTEM).toContain('Reword the template line. Do not copy it.');
+    expect(WORDS_SYSTEM).toContain('Use only values that appear in the record.');
   });
 });
 

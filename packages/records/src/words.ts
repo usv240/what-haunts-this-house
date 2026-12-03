@@ -28,7 +28,8 @@ export interface WordsItem {
 
 export const WORDS_SYSTEM = [
   'You write for a page about public records for a US address.',
-  'For each item, write one calm, plain sentence in everyday English that states what its record says.',
+  'For each item, write one calm, plain sentence in everyday English that states what its record says, for someone about to buy or rent a home.',
+  'Reword the template line. Do not copy it.',
   'Use only values that appear in the record. Do not add any number, date or fact.',
   'Keep the scope words of the template line, such as "this census tract", "this parish" or "in this ZIP code".',
   'Never use the words safe, safely, safety, risk-free or no risk. No exclamation marks, no dashes other than hyphens, no emoji.',
