@@ -67,7 +67,7 @@ The server version is built and its routes are tested, but it is not deployed. D
 - **Tests.** Vitest and fast-check. Property tests cover the category normalizer, address matching, query literals, budgets and retries, the cache, every classification, the honesty gate on every line, the bundle, logging privacy, rate limits, the JSONP client, the view model, the letter and the model check. Tests never touch the network: they read recorded fixtures in `fixtures/`, which hold only the test address 1300 Perdido St and the placeholder street EXAMPLE.
 - **Hooks.** `.kiro/hooks/` has a fixture check on save, an evidence log entry when a spec task completes, and a guard that blocks direct edits of the evidence log.
 - **Evidence log.** `.kiro/EVIDENCE.md` is append-only and hash-chained, written only by `scripts/evidence.ts`. The Vitest reporter adds an entry for each failed property test. Check it with `npm run evidence:verify`; CI runs that check.
-- **CLI notes.** Work from Dec 3 ran in the Kiro CLI, where IDE hooks do not fire. The fixture check was run by hand on each new fixture. The evidence task entry could not be written by hand, because the guard hook blocks that command outside the hook; failed property tests were still logged by the reporter. Full suites run in GitHub Actions (`.github/workflows/ci.yml`), not on the build machine.
+- **CLI notes.** Work from Dec 3 ran in the Kiro CLI, where IDE hooks do not fire. The fixture check was run by hand on each new fixture. The evidence task entry could not be written by hand, because the guard hook blocks that command outside the hook; failed property tests were still logged by the reporter. Full suites run in GitHub Actions (`.github/workflows/ci.yml`). On Dec 4 the full suite also ran on the build machine with one worker: 377 tests in 28 files passed.
 
 ## Run it locally
 
@@ -112,8 +112,8 @@ Data sources, all public and keyless:
 |---|---|---|
 | Census Geocoder, https://geocoding.geo.census.gov | US Census Bureau | US federal government work, public domain |
 | National Flood Hazard Layer, https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer | FEMA | US federal government work, public domain |
-| National Risk Index, census tracts (December 2025), https://hazards.fema.gov/nri/ | FEMA | US federal government work, public domain |
-| OpenFEMA Disaster Declarations Summaries v2 and FIMA NFIP Redacted Claims v3, https://www.fema.gov/about/openfema | FEMA | OpenFEMA terms and conditions: public data, no endorsement implied |
+| National Risk Index, census tracts (December 2025), https://www.fema.gov/flood-maps/products-tools/national-risk-index | FEMA | US federal government work, public domain |
+| OpenFEMA Disaster Declarations Summaries v2 and FIMA NFIP Redacted Claims v3, https://www.fema.gov/about/reports-and-data/openfema | FEMA | OpenFEMA terms and conditions: public data, no endorsement implied |
 | Community Water System Service Area Boundaries, https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/Water_System_Boundaries/FeatureServer | US EPA | US federal government work, public domain; boundaries are estimates |
 | Map of Radon Zones (1993), https://geodata.epa.gov/arcgis/rest/services/ORD/ROE_Radon/MapServer | US EPA | US federal government work, public domain |
 | New York State Lead Service Line Inventory, https://health.data.ny.gov/d/j63k-4n92 | New York State Department of Health | Open NY terms of use |
