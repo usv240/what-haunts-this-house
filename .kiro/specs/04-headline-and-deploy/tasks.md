@@ -1,6 +1,6 @@
 # Spec 04: The headline number and deployment. Tasks
 
-Built from requirements.md rev 0.2. No separate design: each task is a file or one command. Run in the CLI as spec 01 tasks.md "Running in the CLI" says.
+Built from requirements.md rev 0.2. Each task is a file or one command, so design.md holds only the correctness properties (P04.1). Run in the CLI as spec 01 tasks.md "Running in the CLI" says.
 
 ## Revisions
 
