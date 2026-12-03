@@ -22,6 +22,8 @@ export const metadata: Metadata = {
   description:
     'Type a US address. The flood zone, natural hazard ratings, radon zone, disaster declarations and, in New York, the lead service line on public record appear as ghosts in a drawn house, each with its source.',
   referrer: 'no-referrer',
+  // An inline ghost, so the page downloads no icon file.
+  icons: { icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M12 40Q12 8 32 8T52 40V60L42 54L32 60L22 54L12 60Z' fill='%23fff' stroke='%23222' stroke-width='3'/%3E%3Ccircle cx='25' cy='30' r='3'/%3E%3Ccircle cx='39' cy='30' r='3'/%3E%3C/svg%3E" },
 };
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 };

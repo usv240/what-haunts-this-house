@@ -112,6 +112,7 @@ export function motionFor(f: Pick<Finding, 'kind' | 'hazard'>): string {
     case 'AVLN':
       return 'm-shake';
     case 'HAIL':
+      return 'm-hail';
     case 'LTNG':
       return 'm-flicker';
     default:

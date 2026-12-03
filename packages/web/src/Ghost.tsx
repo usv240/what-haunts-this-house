@@ -28,6 +28,14 @@ function Extra({ motion }: { motion: string }): React.JSX.Element | null {
       return <path className="extra wind" d="M0 20 H14 M0 28 H10 M0 36 H14" />;
     case 'm-shake':
       return <path className="extra crack" d="M8 66 L18 62 L26 68 L36 62 L46 68 L56 63" />;
+    case 'm-hail':
+      return (
+        <g className="extra hail">
+          <circle cx="14" cy="4" r="3" />
+          <circle cx="30" cy="0" r="3" />
+          <circle cx="48" cy="5" r="3" />
+        </g>
+      );
     case 'm-flicker':
       return <path className="extra bolt" d="M36 0 L28 14 H34 L28 26 L42 10 H36 Z" />;
     case 'm-seep':

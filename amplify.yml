@@ -1,0 +1,22 @@
+# Amplify Hosting build for the server version (spec 04 requirement 4).
+# Monorepo: set the app root to packages/web in the Amplify console (AMPLIFY_MONOREPO_APP_ROOT).
+version: 1
+applications:
+  - appRoot: packages/web
+    frontend:
+      phases:
+        preBuild:
+          commands:
+            - nvm use 24 || nvm install 24
+            - cd ../.. && npm ci --no-audit --no-fund && npm run typecheck && cd packages/web
+        build:
+          commands:
+            - NEXT_TELEMETRY_DISABLED=1 npx next build
+      artifacts:
+        baseDirectory: .next
+        files:
+          - '**/*'
+      cache:
+        paths:
+          - ../../node_modules/**/*
+          - .next/cache/**/*

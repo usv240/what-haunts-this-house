@@ -21,6 +21,7 @@
   --ghost-line: #2b2540;
   --haunt: #f4ebff;
   --water: #4a86c5;
+  --outline: #2b2540;
   color-scheme: light;
 }
 
@@ -45,6 +46,7 @@
   --ghost-line: #0c0a18;
   --haunt: #2a2240;
   --water: #5d9be0;
+  --outline: #9a90bf;
   color-scheme: dark;
 }
 
@@ -274,7 +276,7 @@ h3 {
 .wall,
 .room {
   fill: var(--wall);
-  stroke: var(--ghost-line);
+  stroke: var(--outline);
   stroke-width: 2;
 }
 path.room {
@@ -285,16 +287,16 @@ path.room {
 }
 .eave {
   fill: none;
-  stroke: var(--ghost-line);
+  stroke: var(--outline);
   stroke-width: 4;
 }
 .frame {
   fill: none;
-  stroke: var(--ghost-line);
+  stroke: var(--outline);
   stroke-width: 3;
 }
 .mark {
-  stroke: var(--ghost-line);
+  stroke: var(--outline);
   stroke-width: 2;
 }
 .window {
@@ -302,15 +304,15 @@ path.room {
 }
 .shutter {
   fill: var(--roof);
-  stroke: var(--ghost-line);
+  stroke: var(--outline);
 }
 .door {
   fill: var(--roof);
-  stroke: var(--ghost-line);
+  stroke: var(--outline);
 }
 .boards,
 .cellar-floor {
-  stroke: var(--ghost-line);
+  stroke: var(--outline);
   stroke-width: 2;
   fill: none;
 }
@@ -381,6 +383,11 @@ path.room {
 }
 .extra.shutter {
   fill: var(--roof);
+}
+.extra.hail circle {
+  fill: #dfe9f5;
+  stroke: var(--ghost-line);
+  stroke-width: 1;
 }
 .extra.bolt {
   fill: #f2c230;
@@ -494,6 +501,9 @@ path.room {
 }
 .m-flicker .ghost-svg {
   animation: flicker 3.2s linear infinite;
+}
+.m-hail .ghost-svg {
+  animation: drip 1.4s ease-in-out infinite;
 }
 .m-drip .ghost-svg {
   animation: drip 2.4s ease-in-out infinite;
