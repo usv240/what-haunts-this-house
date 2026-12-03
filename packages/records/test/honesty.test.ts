@@ -103,6 +103,77 @@ describe('cleanValue', () => {
       }),
     );
   });
+
+  // 4.4: Unicode dashes normalized
+  it('P01.27: cleanValue turns figure dash U+2010 into hyphen-minus', () => {
+    expect(cleanValue('word\u2010word')).toBe('word-word');
+  });
+
+  it('P01.27: cleanValue turns non-breaking hyphen U+2011 into hyphen-minus', () => {
+    expect(cleanValue('word\u2011word')).toBe('word-word');
+  });
+
+  it('P01.27: cleanValue turns figure dash U+2012 into hyphen-minus', () => {
+    expect(cleanValue('word\u2012word')).toBe('word-word');
+  });
+
+  it('P01.27: cleanValue turns en dash U+2013 into hyphen-minus', () => {
+    expect(cleanValue('word\u2013word')).toBe('word-word');
+  });
+
+  it('P01.27: cleanValue turns em dash U+2014 into hyphen-minus', () => {
+    expect(cleanValue('word\u2014word')).toBe('word-word');
+  });
+
+  it('P01.27: cleanValue turns horizontal bar U+2015 into hyphen-minus', () => {
+    expect(cleanValue('word\u2015word')).toBe('word-word');
+  });
+
+  it('P01.27: cleanValue turns minus sign U+2212 into hyphen-minus', () => {
+    expect(cleanValue('word\u2212word')).toBe('word-word');
+  });
+
+  it('P01.27: cleanValue turns small em dash U+FE58 into hyphen-minus', () => {
+    expect(cleanValue('word\uFE58word')).toBe('word-word');
+  });
+
+  it('P01.27: cleanValue turns small hyphen-minus U+FE63 into hyphen-minus', () => {
+    expect(cleanValue('word\uFE63word')).toBe('word-word');
+  });
+
+  it('P01.27: cleanValue turns fullwidth hyphen-minus U+FF0D into hyphen-minus', () => {
+    expect(cleanValue('word\uFF0Dword')).toBe('word-word');
+  });
+
+  // 4.4: Format characters removed
+  it('P01.27: cleanValue removes zero-width space U+200B', () => {
+    expect(cleanValue('word\u200Bword')).toBe('wordword');
+  });
+
+  it('P01.27: cleanValue removes BOM U+FEFF', () => {
+    expect(cleanValue('word\uFEFFword')).toBe('wordword');
+  });
+
+  it('P01.27: cleanValue removes right-to-left override U+202E', () => {
+    expect(cleanValue('word\u202Eword')).toBe('wordword');
+  });
+
+  it('P01.27: cleanValue removes left-to-right isolate U+2066', () => {
+    expect(cleanValue('word\u2066word')).toBe('wordword');
+  });
+
+  // 4.4: Property test
+  it('P01.27: cleanValue output never contains non-hyphen dashes or format characters', () => {
+    fc.assert(
+      fc.property(fc.string(), (s) => {
+        const cleaned = cleanValue(s);
+        // No dash other than U+002D
+        expect(cleaned).not.toMatch(/[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/);
+        // No Cf characters
+        expect(cleaned).not.toMatch(/\p{Cf}/u);
+      })
+    );
+  });
 });
 
 const sorted = (s: Set<string>): string[] => [...s].sort();

@@ -262,3 +262,327 @@ Append-only and hash-chained. Only scripts/evidence.ts writes this file, called 
 - detail: spec=c:\Hackathons\Kiroween 2026\projects\what-haunts-this-house\.kiro\specs\01-address-to-records\tasks.md task=4.3 The line gate success=true
 - prev: ff33b3bd7e16eafb25d7dfbb7a6e8be7479ae5792677d9910f931f3d74d98c3d
 - hash: bd6b54c3c89fe7663e241046c88e3adff543e41bc5996ba994e95351d95fecdf
+
+## 30
+
+- at: 2026-11-22T19:21:51.983Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue turns figure dash U+2010 into hyphen-minus (packages/records/test/honesty.test.ts)
+- prev: bd6b54c3c89fe7663e241046c88e3adff543e41bc5996ba994e95351d95fecdf
+- hash: 43c5cb28d3a261902af71720ddc5cb19d23f5ce995182992ea2e594d057c5f3c
+
+## 31
+
+- at: 2026-11-22T19:21:51.988Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue turns non-breaking hyphen U+2011 into hyphen-minus (packages/records/test/honesty.test.ts)
+- prev: 43c5cb28d3a261902af71720ddc5cb19d23f5ce995182992ea2e594d057c5f3c
+- hash: d1e24f3e855af4df8c4a6a8d09d12bf423d4908cfea2bd725c46f64e1897f2ff
+
+## 32
+
+- at: 2026-11-22T19:21:51.995Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue turns figure dash U+2012 into hyphen-minus (packages/records/test/honesty.test.ts)
+- prev: d1e24f3e855af4df8c4a6a8d09d12bf423d4908cfea2bd725c46f64e1897f2ff
+- hash: 9d6a565cf1173b6e152032d0f6ebcf5c191b0a809750094bf502f68106c2c803
+
+## 33
+
+- at: 2026-11-22T19:21:52.000Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue turns horizontal bar U+2015 into hyphen-minus (packages/records/test/honesty.test.ts)
+- prev: 9d6a565cf1173b6e152032d0f6ebcf5c191b0a809750094bf502f68106c2c803
+- hash: 985174d31f6f874af36ba6336ad937192aa03c35dad5004946c228e175dfb70f
+
+## 34
+
+- at: 2026-11-22T19:21:52.004Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue turns minus sign U+2212 into hyphen-minus (packages/records/test/honesty.test.ts)
+- prev: 985174d31f6f874af36ba6336ad937192aa03c35dad5004946c228e175dfb70f
+- hash: 6894f95b88d5535478aa5e943ab32ce1d13e5d2a6e976fc3fc7420b33dc14d0b
+
+## 35
+
+- at: 2026-11-22T19:21:52.014Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue turns small em dash U+FE58 into hyphen-minus (packages/records/test/honesty.test.ts)
+- prev: 6894f95b88d5535478aa5e943ab32ce1d13e5d2a6e976fc3fc7420b33dc14d0b
+- hash: ff77d413271accc045f8e6749853ce72c9ebce1900c8844e4871199bf2ca6838
+
+## 36
+
+- at: 2026-11-22T19:21:52.023Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue turns small hyphen-minus U+FE63 into hyphen-minus (packages/records/test/honesty.test.ts)
+- prev: ff77d413271accc045f8e6749853ce72c9ebce1900c8844e4871199bf2ca6838
+- hash: 2ddcbaa8da13eaf864a40a1938b91f6a9d490f10dbf8195dab64fcc47befb782
+
+## 37
+
+- at: 2026-11-22T19:21:52.036Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue turns fullwidth hyphen-minus U+FF0D into hyphen-minus (packages/records/test/honesty.test.ts)
+- prev: 2ddcbaa8da13eaf864a40a1938b91f6a9d490f10dbf8195dab64fcc47befb782
+- hash: 90fd92d61ee6184d2c6337d5fa445414837cf3a61cee635b79d69353ea02e732
+
+## 38
+
+- at: 2026-11-22T19:21:52.041Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue removes zero-width space U+200B (packages/records/test/honesty.test.ts)
+- prev: 90fd92d61ee6184d2c6337d5fa445414837cf3a61cee635b79d69353ea02e732
+- hash: ecedae9158a5978a3b05ee8f8d5b2c76dd51f9fc6e956b4a7ae957730703897c
+
+## 39
+
+- at: 2026-11-22T19:21:52.049Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue removes BOM U+FEFF (packages/records/test/honesty.test.ts)
+- prev: ecedae9158a5978a3b05ee8f8d5b2c76dd51f9fc6e956b4a7ae957730703897c
+- hash: 5d738752684e72bfcc227ad3deaed70b3b42ea74c2880672f546b4f969307a2b
+
+## 40
+
+- at: 2026-11-22T19:21:52.052Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue removes right-to-left override U+202E (packages/records/test/honesty.test.ts)
+- prev: 5d738752684e72bfcc227ad3deaed70b3b42ea74c2880672f546b4f969307a2b
+- hash: 417201d0ae9685a1491b56a9981313203072f382b14ef908e552aa8bdc267e28
+
+## 41
+
+- at: 2026-11-22T19:21:52.057Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue removes left-to-right isolate U+2066 (packages/records/test/honesty.test.ts)
+- prev: 417201d0ae9685a1491b56a9981313203072f382b14ef908e552aa8bdc267e28
+- hash: 6b8af3f93058d18c7f74dadc8991fbe8424521e3f5955543b2dd7dbd8c0b2c8d
+
+## 42
+
+- at: 2026-11-22T19:21:59.020Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue turns figure dash U+2010 into hyphen-minus (packages/records/test/honesty.test.ts)
+- prev: 6b8af3f93058d18c7f74dadc8991fbe8424521e3f5955543b2dd7dbd8c0b2c8d
+- hash: 7aa135fb0ab924fcfcaf5bfbb02d2204e9e2a37681e9de2debdc7bca58bea5d6
+
+## 43
+
+- at: 2026-11-22T19:21:59.027Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue turns non-breaking hyphen U+2011 into hyphen-minus (packages/records/test/honesty.test.ts)
+- prev: 7aa135fb0ab924fcfcaf5bfbb02d2204e9e2a37681e9de2debdc7bca58bea5d6
+- hash: aad07c4780d47f64b81b042cf16c35322d5989d90df5dae0fdfc9c76f13dea0a
+
+## 44
+
+- at: 2026-11-22T19:21:59.033Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue turns figure dash U+2012 into hyphen-minus (packages/records/test/honesty.test.ts)
+- prev: aad07c4780d47f64b81b042cf16c35322d5989d90df5dae0fdfc9c76f13dea0a
+- hash: b7a29c5a8b833588943abbff5d399788cb5680a760261125c7341083e38f4de2
+
+## 45
+
+- at: 2026-11-22T19:21:59.038Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue turns horizontal bar U+2015 into hyphen-minus (packages/records/test/honesty.test.ts)
+- prev: b7a29c5a8b833588943abbff5d399788cb5680a760261125c7341083e38f4de2
+- hash: eb2cda5a069531dbc93bd078dd3797d09e66ec80f8b9348a0eb8dbb43754e311
+
+## 46
+
+- at: 2026-11-22T19:21:59.042Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue turns minus sign U+2212 into hyphen-minus (packages/records/test/honesty.test.ts)
+- prev: eb2cda5a069531dbc93bd078dd3797d09e66ec80f8b9348a0eb8dbb43754e311
+- hash: cb4940a5a678826d85dae3e8db9aea719b9bc3b44a335fbeb03737f86fea4bd2
+
+## 47
+
+- at: 2026-11-22T19:21:59.046Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue turns small em dash U+FE58 into hyphen-minus (packages/records/test/honesty.test.ts)
+- prev: cb4940a5a678826d85dae3e8db9aea719b9bc3b44a335fbeb03737f86fea4bd2
+- hash: 286837d53d2e5a40320dc0af8ddc61ddcf87905dae962e8e1ca5f1f9039f79c2
+
+## 48
+
+- at: 2026-11-22T19:21:59.050Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue turns small hyphen-minus U+FE63 into hyphen-minus (packages/records/test/honesty.test.ts)
+- prev: 286837d53d2e5a40320dc0af8ddc61ddcf87905dae962e8e1ca5f1f9039f79c2
+- hash: 9403b5cea29978d8e5d2d5140c80577ba16281d1d05df67bc8ef755df04b96f9
+
+## 49
+
+- at: 2026-11-22T19:21:59.054Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue turns fullwidth hyphen-minus U+FF0D into hyphen-minus (packages/records/test/honesty.test.ts)
+- prev: 9403b5cea29978d8e5d2d5140c80577ba16281d1d05df67bc8ef755df04b96f9
+- hash: 657fbf0c284f2432021d635b063c73f6f7cc32fd9876f399d5b7ec9b7c60c94a
+
+## 50
+
+- at: 2026-11-22T19:21:59.056Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue removes zero-width space U+200B (packages/records/test/honesty.test.ts)
+- prev: 657fbf0c284f2432021d635b063c73f6f7cc32fd9876f399d5b7ec9b7c60c94a
+- hash: 35b5834f126a292d4fbf15a37de12737f209e6fa03c54c655d4367416ac3d55b
+
+## 51
+
+- at: 2026-11-22T19:21:59.064Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue removes BOM U+FEFF (packages/records/test/honesty.test.ts)
+- prev: 35b5834f126a292d4fbf15a37de12737f209e6fa03c54c655d4367416ac3d55b
+- hash: e192a40000e3259708c694f7cde49408cf139bd4c06ca049efeca96548df6eed
+
+## 52
+
+- at: 2026-11-22T19:21:59.068Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue removes right-to-left override U+202E (packages/records/test/honesty.test.ts)
+- prev: e192a40000e3259708c694f7cde49408cf139bd4c06ca049efeca96548df6eed
+- hash: 572fe1bb0af9aafb451edaf0542f3934c345737397b85be36886018e16f7ba82
+
+## 53
+
+- at: 2026-11-22T19:21:59.072Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue removes left-to-right isolate U+2066 (packages/records/test/honesty.test.ts)
+- prev: 572fe1bb0af9aafb451edaf0542f3934c345737397b85be36886018e16f7ba82
+- hash: ffd55052c76fc27ab8fa0f83a569012aa40a8e69133615ab6c82cba2d7713659
+
+## 54
+
+- at: 2026-11-22T19:22:05.790Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue turns figure dash U+2010 into hyphen-minus (packages/records/test/honesty.test.ts)
+- prev: ffd55052c76fc27ab8fa0f83a569012aa40a8e69133615ab6c82cba2d7713659
+- hash: 67e32f5c30a7a1530c1bdca4b6e37381c79adc28cef37d8db38465739d1c6d09
+
+## 55
+
+- at: 2026-11-22T19:22:05.800Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue turns non-breaking hyphen U+2011 into hyphen-minus (packages/records/test/honesty.test.ts)
+- prev: 67e32f5c30a7a1530c1bdca4b6e37381c79adc28cef37d8db38465739d1c6d09
+- hash: 1fd824a52643d5053f32315deee604f3c2226863e590636fbd40811d811f0f37
+
+## 56
+
+- at: 2026-11-22T19:22:05.805Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue turns figure dash U+2012 into hyphen-minus (packages/records/test/honesty.test.ts)
+- prev: 1fd824a52643d5053f32315deee604f3c2226863e590636fbd40811d811f0f37
+- hash: 759f1e6962c6424b947cd9b56448190b180a2beceb0ffde9af886216d80a84a9
+
+## 57
+
+- at: 2026-11-22T19:22:05.810Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue turns horizontal bar U+2015 into hyphen-minus (packages/records/test/honesty.test.ts)
+- prev: 759f1e6962c6424b947cd9b56448190b180a2beceb0ffde9af886216d80a84a9
+- hash: c6ce713b83440347ec37e78733afedeb4ffeb1f23d397ebad7d983905ada9031
+
+## 58
+
+- at: 2026-11-22T19:22:05.815Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue turns minus sign U+2212 into hyphen-minus (packages/records/test/honesty.test.ts)
+- prev: c6ce713b83440347ec37e78733afedeb4ffeb1f23d397ebad7d983905ada9031
+- hash: 4097f4a27cd25e35140545205cfbdbb0e82c7c67ee3413edb227aad73b32c96d
+
+## 59
+
+- at: 2026-11-22T19:22:05.819Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue turns small em dash U+FE58 into hyphen-minus (packages/records/test/honesty.test.ts)
+- prev: 4097f4a27cd25e35140545205cfbdbb0e82c7c67ee3413edb227aad73b32c96d
+- hash: c6196cd363ad62176b3f15718be5d6c8f8dd13cdc95ef05c1212446e8e65bec4
+
+## 60
+
+- at: 2026-11-22T19:22:05.824Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue turns small hyphen-minus U+FE63 into hyphen-minus (packages/records/test/honesty.test.ts)
+- prev: c6196cd363ad62176b3f15718be5d6c8f8dd13cdc95ef05c1212446e8e65bec4
+- hash: b29afec931d3ca7ddab684fde859d84638d199ba4fc16b2fd16e42796062e50c
+
+## 61
+
+- at: 2026-11-22T19:22:05.829Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue turns fullwidth hyphen-minus U+FF0D into hyphen-minus (packages/records/test/honesty.test.ts)
+- prev: b29afec931d3ca7ddab684fde859d84638d199ba4fc16b2fd16e42796062e50c
+- hash: 264ef0bc99317127d41fa931bf62601f6780d7a7cf0655a28e76b4d80c152657
+
+## 62
+
+- at: 2026-11-22T19:22:05.833Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue removes zero-width space U+200B (packages/records/test/honesty.test.ts)
+- prev: 264ef0bc99317127d41fa931bf62601f6780d7a7cf0655a28e76b4d80c152657
+- hash: 10d715fec953f3e91b90b0bc0c9cc92e241d509c33f67d6fc6581c648dfaec4c
+
+## 63
+
+- at: 2026-11-22T19:22:05.837Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue removes BOM U+FEFF (packages/records/test/honesty.test.ts)
+- prev: 10d715fec953f3e91b90b0bc0c9cc92e241d509c33f67d6fc6581c648dfaec4c
+- hash: 20ac49728f8c15ec0c6453d2f65b36aa3319aaeb20ad669fe03dcf09cf051bb0
+
+## 64
+
+- at: 2026-11-22T19:22:05.840Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue removes right-to-left override U+202E (packages/records/test/honesty.test.ts)
+- prev: 20ac49728f8c15ec0c6453d2f65b36aa3319aaeb20ad669fe03dcf09cf051bb0
+- hash: bbcad8a3bdc5b3329366b74dcce5c7e219890859c986c375e05fa4ae8bbc95c9
+
+## 65
+
+- at: 2026-11-22T19:22:05.843Z
+- via: reporter
+- event: property test failed
+- detail: P01.27: cleanValue removes left-to-right isolate U+2066 (packages/records/test/honesty.test.ts)
+- prev: bbcad8a3bdc5b3329366b74dcce5c7e219890859c986c375e05fa4ae8bbc95c9
+- hash: ba9fb2b651ef84eac9513a929165ae3a9f247518f33b6736eba5745cc2679424

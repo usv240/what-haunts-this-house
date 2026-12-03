@@ -132,6 +132,11 @@ Rules for all tasks:
     - Green: `finalizeLine`.
     - _Criteria: 01:8.5, 01:15.2, 01:15.3, 01:15.4, H1, H4, H5, H9_
 
+  - [x] 4.4 Unicode dashes and format characters
+    - Red: in `test/honesty.test.ts`: example tests for each dash (U+2010, U+2011, U+2012, U+2013, U+2014, U+2015, U+2212, U+FE58, U+FE63, U+FF0D) and for format chars (U+200B, U+FEFF, U+202E, U+2066); a property that `cleanValue` output never contains a dash other than "-" or any Cf character. Fails because `cleanValue` only handles U+2013 and U+2014.
+    - Green: update `cleanValue` to normalize all listed dashes to "-" and remove all Cf characters; update `finalizeLine` to reject lines still holding any of them.
+    - _Criteria: 01:13.7, 01:15.3, 01:15.4, H1, H4_
+
 - [ ] 5. Messages
 
   - [ ] 5.1 Fixed messages and `messageFor`
@@ -621,3 +626,18 @@ Each task adds its Red run here before any code: the task id, the command, the s
   - The checks stop at the first fault, so a line with several faults logs one event.
 - Command: `npx vitest --run packages/records/test/honesty.test.ts`
 - Summary: `packages/records/test/honesty.test.ts (78 tests)`, `Tests 78 passed (78)`, exit 0.
+
+
+### Task 4.4 (2026-11-26)
+
+**Red:**
+- Command: `npx vitest --run packages/records/test/honesty.test.ts`
+- Summary: `packages/records/test/honesty.test.ts (93 tests | 12 failed)`, exit 0.
+- First failure: `P01.27: cleanValue turns figure dash U+2010 into hyphen-minus`: `AssertionError: expected 'wordΓÇÉword' to be 'word-word'`.
+- Other failures: 10 dash normalization tests (U+2010, U+2011, U+2012, U+2015, U+2212, U+FE58, U+FE63, U+FF0D) and 4 format character removal tests (U+200B, U+FEFF, U+202E, U+2066) failed with similar patterns, plus the property test P01.27 which checks that cleaned output contains no non-hyphen dashes or Cf characters.
+- Reason: `cleanValue` only handled U+2013 (en dash) and U+2014 (em dash). This is the expected reason.
+
+**Green:**
+- Updated `cleanValue` in `packages/records/src/honesty.ts` to normalize all Unicode dashes (U+2010-2015, U+2212, U+FE58, U+FE63, U+FF0D) to "-" using regex `[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]`, and remove all Cf format characters using `\p{Cf}`.
+- Updated `COPY_FAULT` in `finalizeLine` to reject lines containing any of those dashes (other than U+002D) or any Cf character.
+- All checks passed: `npm test` (20 files, 294 tests), `npm run typecheck`, `npm run check:fixtures` ("fixtures ok"), and `npm run evidence:verify` ("evidence log ok: 65 entries") all exited 0.

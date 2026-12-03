@@ -546,7 +546,7 @@ Rules for these lines:
 ```ts
 export const BANNED_WORDS: RegExp;       // \b(safe|safely|safety)\b|risk-free|no risk, case-insensitive (H4)
 export const BUILDING_PHRASES: RegExp;   // your house|your home|your building|this house|this home|this building (H1)
-export function cleanValue(v: string): string;   // em and en dash to "-", emoji removed, control characters removed
+export function cleanValue(v: string): string;   // all Unicode dashes (U+2010-2015, U+2212, U+FE58, U+FE63, U+FF0D) to "-", Cf format characters removed, emoji removed
 export function numbersAndDates(text: string): Set<string>;  // H5 tokens
 export function recordTokens(record: RecordFields): Set<string>;
 export function finalizeLine(source: RecordSourceId, scope: Scope, line: string, record: RecordFields): string;
@@ -555,7 +555,7 @@ export function finalizeLine(source: RecordSourceId, scope: Scope, line: string,
 `finalizeLine` runs on every template line:
 
 1. Recorded values were already passed through `cleanValue` when the template was filled (copy.md).
-2. If the line contains a banned word (H4), or a building phrase when `scope` is not "address" or "point" (H1), or, for the water source, lacks "likely serve" (H9), the line is replaced by the source's fallback line, "The source record is linked below.", and a log event of kind "honesty-fallback" is written. Recorded values are the only way this can happen, because the template text itself passes these checks (P01.18).
+2. If the line contains a banned word (H4), or a building phrase when `scope` is not "address" or "point" (H1), or, for the water source, lacks "likely serve" (H9), or contains any Unicode dash other than U+002D (U+2010 to U+2015, U+2212, U+FE58, U+FE63, U+FF0D) or any Cf format character, the line is replaced by the source's fallback line, "The source record is linked below.", and a log event of kind "honesty-fallback" is written. Recorded values are the only way this can happen, because the template text itself passes these checks (P01.18).
 3. If `numbersAndDates(line)` is not a subset of `recordTokens(record)` (H5), the same fallback is used. Template code puts every derived number in `record`, so this is a guard against a template bug, and P01.20 tests it.
 
 `numbersAndDates` extracts, from text that is not part of a longer word (so "LA1071009" gives nothing): full dates in ISO form or written out ("January 24, 2026" gives "2026-01-24"), month and year ("December 2025" gives "2025-12"), plain numbers with thousands separators removed ("1,183" gives "1183"), decimals and percentages. `recordTokens` applies the same extraction to every string value and adds every number value. Spec 03 reuses both for the check on model text.

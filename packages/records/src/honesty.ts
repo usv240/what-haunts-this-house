@@ -15,20 +15,23 @@ export const BANNED_WORDS: RegExp = /\b(?:safe|safely|safety)\b|risk-free|no ris
 /** The six H1 building phrases, in any letter case, anywhere in the text (01:15.4). */
 export const BUILDING_PHRASES: RegExp = /your house|your home|your building|this house|this home|this building/i;
 
-const DASHES = /[\u2013\u2014]/g;
+const DASHES = /[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/g;
 const WHITE_SPACE_CONTROLS = /[\t\n\v\f\r\u0085]/g;
 const CONTROLS = /\p{Cc}/gu;
+const FORMAT_CHARS = /\p{Cf}/gu;
 // Emoji pictographs, skin tone modifiers, flag letters, the joiner, the emoji variation selector,
 // the keycap mark and the tag characters used in subdivision flags.
 const EMOJI = /\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Regional_Indicator}|[\u200D\uFE0F\u20E3]|[\u{E0020}-\u{E007F}]/gu;
 
 /**
  * Cleans a recorded value before it goes into a template line (copy.md, 01:13.7).
- * Em and en dashes become "-". Tab, line feed, vertical tab, form feed, carriage return and next line
- * become a space, so two values never run together. Every other control character and every emoji is removed.
+ * All Unicode dashes (U+2010 to U+2015, U+2212, U+FE58, U+FE63, U+FF0D) become "-".
+ * Tab, line feed, vertical tab, form feed, carriage return and next line become a space,
+ * so two values never run together. Every other control character, every Cf format character
+ * and every emoji is removed.
  */
 export function cleanValue(v: string): string {
-  return v.replace(DASHES, '-').replace(WHITE_SPACE_CONTROLS, ' ').replace(CONTROLS, '').replace(EMOJI, '');
+  return v.replace(DASHES, '-').replace(WHITE_SPACE_CONTROLS, ' ').replace(FORMAT_CHARS, '').replace(CONTROLS, '').replace(EMOJI, '');
 }
 
 // H5 numbers and dates (design section 13). A token never starts or ends inside a longer word,
@@ -133,8 +136,9 @@ export function recordTokens(record: RecordFields): Set<string> {
 /** The line that replaces any template line that fails a check in `finalizeLine` (design section 13). */
 export const FALLBACK_LINE = 'The source record is linked below.';
 
-// A dash, an emoji or a control character still in a filled line means a template bug (copy.md).
-const COPY_FAULT = /[\u2013\u2014]|\p{Cc}|\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Regional_Indicator}/u;
+// A dash other than hyphen-minus, a Cf format character, an emoji or a control character still in a
+// filled line means a template bug (copy.md).
+const COPY_FAULT = /[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]|\p{Cf}|\p{Cc}|\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Regional_Indicator}/u;
 const LIKELY_SERVE = /likely serve/i;
 // "serves this address" or "serve this address" with no "likely " right before it (H9).
 const SERVES_WITHOUT_LIKELY = /(?<!likely )\bserves? this address/i;
