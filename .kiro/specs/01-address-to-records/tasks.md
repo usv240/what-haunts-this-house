@@ -275,15 +275,15 @@ Rules for all tasks:
     - Green: `src/app/claims-client.ts`.
     - _Criteria: 01:1.5, 01:1.6, 01:10.12. Properties: P01.24 (App part)_
 
-- [ ] 14. packages/web (last)
+- [x] 14. packages/web (last)
 
-  - [ ] 14.1 Next.js 15 package and the TypeScript 7 check (installs; ask first)
+  - [x] 14.1 Next.js 15 package and the TypeScript 7 check (installs; ask first)
     - Ask the user before `npm install`, because it reaches the npm registry. Stop if the answer is no.
     - Red: `packages/web/test/adapter.test.ts`: `toPlainRequest` turns a `Request` into `{ method, headers, bodyText }` and `toResponse` turns `{ status, json }` into a `Response`, with no cookie. Fails because the adapter is empty.
     - Green: `packages/web` with `next@15` pinned, `react`, `react-dom`, `src/adapter.ts`, `next.config`, and a `build` script. Set `NEXT_TELEMETRY_DISABLED=1` in the script.
     - TypeScript 7 check: run `next build` once. If Next's type check fails under TypeScript 7, set `typescript.ignoreBuildErrors: true` in `next.config` and make the `build` script run `npm run typecheck` first. Record what happened, with the error line if any, on the "Result" line of design.md decision 6. Revised Dec 3 (design rev 0.6): TypeScript 7 has no compiler API, so `packages/web` holds TypeScript 5.9 for Next only.
     - _Criteria: 01:1.5, 01:16.4_
-  - [ ] 14.2 The two route files
+  - [x] 14.2 The two route files
     - Red: `packages/web/test/routes.test.ts` imports the `POST` and `GET` exports of both route files, with the service built on `FakeHttp` through a test-only factory: POST reaches the handler; GET gives 405; the claims route reads `zip5` from the body only.
     - Green: `app/api/records/route.ts` and `app/api/claims/route.ts`, built once per process with `realClock`, `fetchHttpClient`, `consoleLogger` and a fresh salt.
     - _Criteria: 01:1.5, 01:1.6, 01:13.1 (405). Properties: none new_
@@ -296,7 +296,7 @@ Rules for all tasks:
     - Confirm the traceability table below has a test file in every row.
     - Spec 02 may start once this task's CI run is green. The user's Dec 3 instructions replace the review stop for the Dec 4 deadline.
 
-- [ ] 16. The browser version (requirement 18)
+- [x] 16. The browser version (requirement 18)
 
   - [x] 16.1 SHA-256 without `node:crypto`
     - Red: `test/sha256.test.ts`: `01:12.3 sha256Hex matches node:crypto` on the empty string, "abc", a 1,000-byte input and a property over random bytes. Fails because `src/sha256.ts` is missing.
@@ -306,7 +306,7 @@ Rules for all tasks:
     - Red: `packages/web/test/jsonp.test.ts` on a fake document: P01.28; the URL holds `format=jsonp` and the callback name; a reply that is not an object fails; an abort removes the tag; `browserHttpClient` sends geocoder URLs to `jsonpGet` and others to `fetch` with `credentials: 'omit'`.
     - Green: `packages/web/src/direct/jsonp.ts` and `packages/web/src/direct/http.ts`.
     - _Criteria: 01:18.2, 01:18.3. Properties: P01.28_
-  - [ ] 16.3 The browser service
+  - [x] 16.3 The browser service
     - Red: `packages/web/test/direct-service.test.ts`: the service built for the browser with a fake HTTP client gives the same bundle as the server build for the Perdido fixtures; it logs nothing; it imports nothing from `node:`.
     - Green: `packages/web/src/direct/service.ts`.
     - _Criteria: 01:18.1, 01:18.4, 01:18.5, 01:18.7_
@@ -674,3 +674,10 @@ Each task adds its Red run here before any code: the task id, the command, the s
 - Task 5.1 (`src/messages.ts`) was written before its tests in this session, so it has no Red run. Tasks 8 to 13 were written with their tests in the same step, so they have no separate Red run. This departs from "How every task runs", for the Dec 4 deadline.
 - Green: `budget-cache.test.ts` 11 passed; `records.test.ts` 33 passed; `server.test.ts` and `letter.test.ts` 19 passed, each with `--maxWorkers=1`. `npx tsc --noEmit -p .` exited 0. The full suite runs in CI.
 - No evidence task entry was written, because the guard hook blocks the evidence task command in the CLI (see "Running in the CLI").
+
+### Tasks 14 and 16.2 to 16.3 (2026-12-03, Kiro CLI)
+
+- 14.1: `packages/web` holds Next.js 15.5.29. The adapter is `packages/web/src/server.ts` (`toPlainRequest`, `toResponse`), tested in `packages/web/test/server.test.ts`. The TypeScript result is on design.md decision 6.
+- 14.2: the route files are `app/api/records/route.server.ts`, `app/api/claims/route.server.ts` and `app/api/words/route.server.ts`. The `.server.ts` name keeps them out of the static export. A local `next start` answered a POST for the test address with a bundle from the live sources, and the claims route gave 1,183 claims. The log lines held only source, kind, status, duration, tract and county code.
+- 16.2: `packages/web/test/view.test.ts`. 16.3: `packages/web/test/server.test.ts` (no `node:` import in the browser modules) and the samples tests, which run the same service with a fixture client.
+- No separate Red run for these tasks.

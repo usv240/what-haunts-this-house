@@ -1,0 +1,45 @@
+// Spec 01 tasks 14.1, 14.2 and 16.3: the Next adapters, the route files and the browser build.
+import { readFileSync } from 'node:fs';
+import { NOT_POST } from '@what-haunts/records';
+import { describe, expect, it } from 'vitest';
+import * as claims from '../app/api/claims/route.server.ts';
+import * as records from '../app/api/records/route.server.ts';
+import * as words from '../app/api/words/route.server.ts';
+import { toPlainRequest, toResponse } from '../src/server.ts';
+
+describe('adapters', () => {
+  it('01:16.4 toPlainRequest keeps only X-Forwarded-For; toResponse sets no cookie', async () => {
+    const req = new Request('https://example.org/api/records', {
+      method: 'POST',
+      headers: { 'x-forwarded-for': '198.51.100.1', cookie: 'a=b', 'content-type': 'application/json' },
+      body: '{"address":"x"}',
+    });
+    const plain = await toPlainRequest(req);
+    expect(plain).toEqual({ method: 'POST', headers: { 'x-forwarded-for': '198.51.100.1' }, bodyText: '{"address":"x"}' });
+    const res = toResponse({ status: 400, json: { message: 'm' } });
+    expect(res.status).toBe(400);
+    expect(res.headers.get('set-cookie')).toBeNull();
+  });
+});
+
+describe('route files', () => {
+  it('01:13.1 a GET on each route gives 405 and calls no source', async () => {
+    for (const r of [records, claims, words]) {
+      const res = await r.GET(new Request('https://example.org/api/x'));
+      expect(res.status).toBe(405);
+      expect(await res.json()).toEqual({ message: NOT_POST });
+    }
+  });
+  it('01:10.11 the claims route reads zip5 from the body only', async () => {
+    const res = await claims.POST(new Request('https://example.org/api/claims?zip5=70112', { method: 'POST', body: '{}' }));
+    expect(res.status).toBe(400);
+  });
+});
+
+describe('browser build', () => {
+  it('01:18.1 the browser modules import nothing from node:', () => {
+    for (const f of ['../src/clients.ts', '../src/direct/http.ts', '../src/direct/jsonp.ts', '../src/samples.ts', '../src/App.tsx', '../../records/src/service.ts', '../../records/src/cache.ts', '../../records/src/http.ts']) {
+      expect(readFileSync(new URL(f, import.meta.url), 'utf8')).not.toMatch(/from 'node:/);
+    }
+  });
+});
