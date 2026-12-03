@@ -1,0 +1,28 @@
+{
+  "displayFieldName": "",
+  "fieldAliases": {
+    "Display_Category": "Display_Category",
+    "n": "n"
+  },
+  "fields": [
+    {
+      "name": "Display_Category",
+      "type": "esriFieldTypeString",
+      "alias": "Display_Category",
+      "length": 200
+    },
+    {
+      "name": "n",
+      "type": "esriFieldTypeInteger",
+      "alias": "n"
+    }
+  ],
+  "features": [
+    {
+      "attributes": {
+        "Display_Category": "Verified Non-Lead",
+        "n": 1
+      }
+    }
+  ]
+}

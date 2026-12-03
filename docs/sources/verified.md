@@ -404,12 +404,74 @@ Findings:
 - A browser cannot set `User-Agent`. Calls from the static site go without the descriptive one in data.md. Calls from the server version keep it.
 - So the static site on GitHub Pages can read all eight sources. Only the model step on Amazon Bedrock needs the server, because it needs AWS credentials.
 
-## Part 7. Facts cited on the page (Dec 3, 2026)
+## Part 7. Facts cited on the page, and the lead service line layers (Dec 3, 2026)
 
-These are not record sources. The page cites them as plain lines with a link, and reads nothing from them at lookup time.
+The first section is not a record source. The page cites it as a plain line with a link, and reads nothing from it at lookup time. The sections after it record source 9, the nearby lead service line counts (spec 06 requirement 2), and the population figures on the page.
 
 ### EPA: service line inventories (Lead and Copper Rule Revisions)
 
 - Page: `https://www.epa.gov/ground-water-and-drinking-water/revised-lead-and-copper-rule`, read on Dec 3, 2026 with no key.
 - It says EPA's guidance helps water systems "comply with the Lead and Copper Rule Revisions requirement to prepare and maintain an inventory of service line materials by October 16, 2024."
 - The page line: "EPA rules required water systems to prepare and maintain an inventory of service line materials by October 16, 2024." It sits on the first screen and in the basement card for an address outside New York State (spec 02 criteria 1.6 and 3.11).
+
+### Source 9: lead service line counts within 250 meters (spec 06)
+
+Re-checked on Dec 3, 2026 for spec 06 task 2, after the research in `docs/research/lsl-sources.md`. Client: Node `fetch`, User-Agent `what-haunts-this-house source check (Kiroween 2026; https://github.com/usv240/what-haunts-this-house)`, header `Origin: https://usv240.github.io`, at most one request per 1.1 seconds to any host, no key, token, cookie or login.
+
+- Each statistics call was made at a city hall point (or the city and county building), geocoded with the Census geocoder (`/geocoder/locations/onelineaddress`). The points were kept in memory and are written nowhere. Below they are `<x>,<y>`.
+- Only count queries were sent to an inventory layer: `outStatistics` with `groupByFieldsForStatistics` and `returnGeometry=false`. No row, no `outFields` and no geometry was requested.
+- The statistics call, for every layer, with `<layer>`, `<field>` and the OID field `OBJECTID`:
+
+```
+<layer>/query?where=1%3D1&geometry=<x>,<y>&geometryType=esriGeometryPoint&inSR=4326&distance=250&units=esriSRUnit_Meter&spatialRel=esriSpatialRelIntersects&outStatistics=%5B%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22OBJECTID%22%2C%22outStatisticFieldName%22%3A%22n%22%7D%5D&groupByFieldsForStatistics=<field>&returnGeometry=false&f=json
+```
+
+- The population call, for every system, on EPA's water system boundaries layer (the same layer as source 6), with `<PWSID>`:
+
+```
+https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/Water_System_Boundaries/FeatureServer/0/query?where=PWSID%3D'<PWSID>'&outStatistics=%5B%7B%22statisticType%22%3A%22sum%22%2C%22onStatisticField%22%3A%22Population_Served_Count%22%2C%22outStatisticFieldName%22%3A%22pop%22%7D%2C%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22PWSID%22%2C%22outStatisticFieldName%22%3A%22systems%22%7D%5D&returnGeometry=false&f=json
+```
+
+Decoded, its `outStatistics` is `[{"statisticType":"sum","onStatisticField":"Population_Served_Count","outStatisticFieldName":"pop"},{"statisticType":"count","onStatisticField":"PWSID","outStatisticFieldName":"systems"}]`. Each reply had `systems` 1.
+
+- The last update is the layer's `editingInfo.lastEditDate` from `<layer>?f=json`, converted to a UTC date, or, when the layer has none, the date named in the row.
+- The lookup page is the system's own page or map where a visitor can find the line for one address. Each was fetched on Dec 3, 2026 and answered HTTP 200.
+
+| PWSID | System | Layer | Class field or fields | OID | Statistics at the city hall point, 250 m (HTTP 200 each) | CORS | Last update | Lookup page for the visitor | Population served (EPA, `pop`) |
+|---|---|---|---|---|---|---|---|---|---|
+| PA1510001 | Philadelphia Water Department | `https://services2.arcgis.com/POWz8dBwmjnei8fu/arcgis/rest/services/PWD_PFI/FeatureServer/0` | `SLClass` | `OBJECTID` | Galvanized 8; Lead 40; Non-Lead 1981; Unknown 615. Total 2644 | `*` | layer last edited 2026-11-28 | `https://water.phila.gov/service-line/` (title "Service Line Material Map", Philadelphia Water Department) | 1,600,000 |
+| TX0150018 | San Antonio Water System | `https://utility.arcgis.com/usrsvcs/servers/ab122966be944210a6a06f8161ffb49c/rest/services/ServiceLine/ServiceLineInventory/FeatureServer/0` | `sys_mat` (system side), `cus_mat` (customer side) | `OBJECTID` | `sys_mat`: Non-Lead 150; Unknown 53. `cus_mat`: Non-Lead 31; Unknown 172. Total 203 on each side | echo | no `editingInfo`; the system's LastUpdated table (`https://services.arcgis.com/g7IVOf0Gf9OkqkzV/arcgis/rest/services/InventoryUpdated_view/FeatureServer/0`, fields `Updated` and `Lang`, no address data) says "June 2026"; the layer item was modified 2024-10-04 | `https://experience.arcgis.com/experience/1204c39bf0234d54ad74e4a2ae4c4269/` (the system's Water Service Line Inventory Map; no other lookup page is listed in lsl-sources.md) | 1,999,472 |
+| TX0570004 | Dallas Water Utilities | `https://services2.arcgis.com/rwnOSbfKSwyTBcwN/arcgis/rest/services/ServiceLine_viewing_270d198a2a4f44cdbc63b617e6c52ff2/FeatureServer/0` | `bothsidesstatus` | `OBJECTID` | Non-Lead 235; Unknown 451. Total 686 | `*` | layer last edited 2026-12-02 | `https://dallascityhall.com/departments/waterutilities/Pages/Lead-and-Copper-.aspx` (title "Water Utilities, Lead and Copper"; it links to the map) | 1,356,479 |
+| CO0116001 | Denver Water | `https://services.arcgis.com/czCXlxn6hYtK4vdg/arcgis/rest/services/LRP_Inventory_LCRR_DEMO/FeatureServer/0` | `lsli_final_lead_cat` | `OBJECTID` | "Confirmed lead service line; included in the Lead Reduction Program." 11; "No lead service line. Not included in Lead Reduction Program." 450; "Unknown; likely to have lead service line. Included in the Lead Reduction Program." 88; "Unknown; unlikely to have lead service line. Not included in the Lead Reduction Program." 4. Total 553 | `*` | layer last edited 2026-11-10 (layer name "LSLI_20261109") | `https://experience.arcgis.com/experience/26531bf694514f75806ab04f2d236647` (the system's "Lead Service Line Inventory - LCRR" map; no other lookup page is listed in lsl-sources.md) | 1,287,000 |
+| MI0001800 | Detroit Water and Sewerage Department | `https://utility.arcgis.com/usrsvcs/servers/785ae3fe403c46e48434c9f3108f9c10/rest/services/Service_Lines_Public/FeatureServer/0` | `FEDERALCLASSIFICATION` | `OBJECTID` | Lead Status Unknown 47; Non-Lead 2. Total 49 | echo | no `editingInfo`; the service item (`https://www.arcgis.com/sharing/rest/content/items/785ae3fe403c46e48434c9f3108f9c10?f=json`, "Water Service Lines (Public)") was modified 2026-03-11 | `https://experience.arcgis.com/experience/bad3aa3323f94e4daa11f2a7f9ebfe4c` (the department's "Service Line Materials Inventory - Public Viewer"; no other lookup page is listed in lsl-sources.md) | 633,218 |
+| DC0000002 | DC Water | `https://geo.dcwater.com/arcgis/rest/services/Public/WaterServiceInfo_LPRAP/MapServer/1` | `Display_Category` | `OBJECTID` | Suspected Non-Lead 4; Verified Non-Lead 21. Total 25 | echo | MapServer, no `editingInfo`; the web map item `95c030f1bfdd4eada6108686a0e99425` ("DC Water Service information") was modified 2026-10-02 | `https://www.dcwater.com/resources/open-data-portal/service-line-materials-dashboard` (title "Service Line Materials Dashboard") | 632,323 |
+| PA5020038 | Pittsburgh Water | `https://services5.arcgis.com/jAsbh6V9IpseXByp/arcgis/rest/services/PGH2O_Water_Service_Line_Material/FeatureServer/0` | `FinalReportedMaterialPublic` (system side), `FinalReportedMaterialPrivate` (customer side) | `OBJECTID` | Public: Abandoned_Lead 1; Lead 33; NonLead 590; Unknown 249. Private: Abandoned_Unknown 2; Galvanized 10; Lead 86; NonLead 692; Unknown 83. Total 873 on each side | `*` | layer last edited 2026-10-29 | `https://www.pgh2o.com/your-water/community-lead-response` (title "Community Lead Response"; it links to the map) | 520,000 |
+
+Each reply holds only `fields`, the group value and `n` for each class, with no address, row or geometry. The totals agree with the research run on the same day for Philadelphia, San Antonio (`cus_mat`), Dallas, Denver, Detroit, DC Water and Pittsburgh (`FinalReportedMaterialPrivate`).
+
+Population of the seven covered systems: 1,600,000 + 1,999,472 + 1,356,479 + 1,287,000 + 633,218 + 632,323 + 520,000 = 8,028,492. The same layer with `where=PWSID IN ('PA1510001','TX0150018','TX0570004','CO0116001','MI0001800','DC0000002','PA5020038')` and the same `outStatistics` returned `{"pop":8028492,"systems":7}`.
+
+#### The ArcGIS error body
+
+The same statistics call on the Philadelphia layer with `groupByFieldsForStatistics=NoSuchField` returned HTTP 200 with `{"error":{"code":400,"message":"","details":["Unable to perform query. Please check your parameters."]}}`. So the adapter checks the body for `error`, as for every ArcGIS call.
+
+#### Fixtures recorded from these calls
+
+Saved under `fixtures/lsl-nearby/`, statistics replies only:
+
+- `philadelphia-slclass.json`: Philadelphia, `SLClass`, with a Lead class (40).
+- `san-antonio-sys-mat.json` and `san-antonio-cus-mat.json`: a two-sided system.
+- `pittsburgh-public.json` and `pittsburgh-private.json`: a two-sided system with Lead classes on both sides.
+- `dc-few.json`: DC Water, `Display_Category`, total 1. The point was on the Washington Monument grounds, public land; it is not saved.
+- `error-body.json`: the error body above.
+
+### New York: the population served by community water systems
+
+- Call: the boundaries layer above with `where=PWSID LIKE 'NY%'` and the same `outStatistics`:
+
+```
+https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/Water_System_Boundaries/FeatureServer/0/query?where=PWSID%20LIKE%20'NY%25'&outStatistics=%5B%7B%22statisticType%22%3A%22sum%22%2C%22onStatisticField%22%3A%22Population_Served_Count%22%2C%22outStatisticFieldName%22%3A%22pop%22%7D%2C%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22PWSID%22%2C%22outStatisticFieldName%22%3A%22systems%22%7D%5D&returnGeometry=false&f=json
+```
+
+- Result, Dec 3, 2026: HTTP 200, `{"pop":18094875,"systems":1791}`. So 1,791 New York community water systems in the layer list 18,094,875 people served in all.
+- This is a sum of each system's own `Population_Served_Count`. A person served by two systems counts twice, so it is not a count of New York residents.

@@ -21,9 +21,9 @@ Built from requirements.md rev 0.1 and design.md rev 0.1. Working rules for ever
 
 - [x] 1. Spec and research
   - [x] 1.1 `docs/research/judge-2.md`, `docs/research/lsl-sources.md`, `docs/sources/epa-protect-your-tap-2026-12-03.json`, `docs/agent-runs/cloud-judge-what-haunts-this-house-2026-12-03.md`, and this spec. Done when committed and pushed.
-- [ ] 2. Lead service line counts near the address (requirement 2)
-  - [ ] 2.1 verified.md Part 7 with the seven layers, the calls and the results; data.md source 9; honesty.md H10; design.md steering on the theme.
-  - [ ] 2.2 Red: P06.2 and 06:2.1 to 2.7 tests over statistics fixtures. Green: `lsl-nearby.ts`, the service step, the basement card, the letter fact, the link to the system's lookup page.
+- [-] 2. Lead service line counts near the address (requirement 2)
+  - [x] 2.1 verified.md Part 7 with the seven layers, the calls and the results; data.md source 9; honesty.md H10; design.md steering on the theme.
+  - [-] 2.2 Red: P06.2 and 06:2.1 to 2.7 tests over statistics fixtures. Green: `lsl-nearby.ts`, the service step, the basement card, the letter fact, the link to the system's lookup page.
   - [ ] 2.3 The population served by the covered systems, read from EPA's boundaries layer, in `docs/headline.md` and on the page.
 - [ ] 3. The field study (requirement 1)
   - [ ] 3.1 Red: P06.1 for the formatter. Green: `scripts/field-study.ts`.

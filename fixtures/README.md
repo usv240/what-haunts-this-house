@@ -32,3 +32,7 @@ Recorded for the built-in New York sample on the page (spec 02, task 2.1), at th
 - `nylsl/grouped-categories.json`: the inventory's row count per `sl_category` (27 groups), from `scripts/headline.ts`. Counts only.
 
 No NFIP claims recording was made for the New York sample, because a ZIP code with years of loss is not committed for a New York place. The sample says so.
+
+## Added on Dec 3, 2026 for spec 06
+
+`lsl-nearby/` holds statistics replies from seven water systems' service line layers (source 9, docs/sources/verified.md Part 7): the class and its count, with the reply's `fields` list, and nothing else. No row, address, ZIP code, coordinate or geometry is in them. Each was a count-only query with a 250 meter distance at a point kept in memory and never written: a city hall point for `philadelphia-slclass.json`, `san-antonio-sys-mat.json`, `san-antonio-cus-mat.json`, `pittsburgh-public.json` and `pittsburgh-private.json`, and a point on the Washington Monument grounds, public land, for `dc-few.json` (total 1). `error-body.json` is the ArcGIS error body for a group field the layer does not have.

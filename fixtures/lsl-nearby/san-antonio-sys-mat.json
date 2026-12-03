@@ -1,0 +1,34 @@
+{
+  "displayFieldName": "",
+  "fieldAliases": {
+    "sys_mat": "sys_mat",
+    "n": "n"
+  },
+  "fields": [
+    {
+      "name": "sys_mat",
+      "type": "esriFieldTypeString",
+      "alias": "sys_mat",
+      "length": 254
+    },
+    {
+      "name": "n",
+      "type": "esriFieldTypeInteger",
+      "alias": "n"
+    }
+  ],
+  "features": [
+    {
+      "attributes": {
+        "sys_mat": "Non-Lead",
+        "n": 150
+      }
+    },
+    {
+      "attributes": {
+        "sys_mat": "Unknown",
+        "n": 53
+      }
+    }
+  ]
+}

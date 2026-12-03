@@ -17,14 +17,14 @@ fileMatchPattern: "**/*.{tsx,jsx,css,scss,svg}"
   - the hurricane ghost pulls at the shutters;
   - the lead line ghost waits under the sink;
   - the radon ghost seeps up through the cellar floor.
-  - The disaster history is a quiet room, not a ghost: a row of dated marks on the door frame, drawn still.
+  - The disaster history is not a ghost and is never called "quiet": the attic card gives the count of distinct declarations, and the door frame shows one tally mark per declaration, grouped by fives, drawn still.
   - Other hazards follow the same idea: the form says where the hazard enters the house.
 - Quiet rooms are drawn, lit and empty, with a label naming what was checked.
 - Reduced motion:
   - when `prefers-reduced-motion: reduce` is set, all animation and transitions stop, and each ghost shows its final pose;
   - no information is carried by motion alone.
 - Light and dark:
-  - light is the default; a "Night" toggle switches to dark, and the choice is held in memory only;
+  - light is the default for a first visit; a "Night" toggle switches to dark in one press, and the choice is remembered in `localStorage` under one key, `whth-theme`, holding only "night" or "light";
   - both meet WCAG 2.2 AA contrast for text, at 4.5:1 for body text;
   - the drawing stays legible in both.
 - Accessibility:

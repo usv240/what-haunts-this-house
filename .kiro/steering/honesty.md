@@ -70,3 +70,12 @@ These rules come from the "Honesty rules" section of docs/brief.md. Each rule is
 - EPA's service area boundaries are estimates. Text built from them says "the water system that likely serves this address", or "the water systems that likely serve this address" when there is more than one.
 - The text never drops "likely" and never says a system does serve the address.
 - Check: every line built from the water system boundary contains "likely serve" and none of "serves this address" without "likely" before it.
+
+## H10. Nearby counts are for the area, not the address's line
+
+- Text built from a nearby count (source 9) says "within 250 meters of this address".
+- It never says "this street", never names a home, and never says the address's own line is lead or not.
+- A nearby count is never a ghost. It is a record in the basement card and a letter fact.
+- Class labels are the system's own record values, shown inside quotation marks. The H1 and H4 checks apply to the page's own wording around them.
+- When fewer than 10 service lines are listed within 250 meters, the text is "Fewer than 10 service lines are listed within 250 meters of this address." and no class count is shown.
+- Check: for any nearby counts, the text contains "within 250 meters of this address", none of the H1 phrases and not "this street"; a total under 10 shows no class count (P06.2).

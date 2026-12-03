@@ -1,0 +1,66 @@
+{
+  "objectIdFieldName": "OBJECTID",
+  "uniqueIdField": {
+    "name": "OBJECTID",
+    "isSystemMaintained": true
+  },
+  "globalIdFieldName": "",
+  "geometryType": "esriGeometryPoint",
+  "spatialReference": {
+    "wkid": 102729,
+    "latestWkid": 2272,
+    "vcsWkid": 115702,
+    "latestVcsWkid": 115702
+  },
+  "fields": [
+    {
+      "name": "n",
+      "type": "esriFieldTypeInteger",
+      "alias": "n",
+      "sqlType": "sqlTypeInteger",
+      "domain": null,
+      "defaultValue": null
+    },
+    {
+      "name": "FinalReportedMaterialPrivate",
+      "type": "esriFieldTypeString",
+      "alias": "FinalReportedMaterialPrivate",
+      "sqlType": "sqlTypeOther",
+      "length": 150,
+      "domain": null,
+      "defaultValue": null
+    }
+  ],
+  "features": [
+    {
+      "attributes": {
+        "n": 2,
+        "FinalReportedMaterialPrivate": "Abandoned_Unknown"
+      }
+    },
+    {
+      "attributes": {
+        "n": 10,
+        "FinalReportedMaterialPrivate": "Galvanized"
+      }
+    },
+    {
+      "attributes": {
+        "n": 86,
+        "FinalReportedMaterialPrivate": "Lead"
+      }
+    },
+    {
+      "attributes": {
+        "n": 692,
+        "FinalReportedMaterialPrivate": "NonLead"
+      }
+    },
+    {
+      "attributes": {
+        "n": 83,
+        "FinalReportedMaterialPrivate": "Unknown"
+      }
+    }
+  ]
+}

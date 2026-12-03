@@ -1,4 +1,4 @@
-// Spec 05 task 5.1: the privacy warden's sweep (05:4.1). Synthetic values only.
+﻿// Spec 05 task 5.1: the privacy warden's sweep (05:4.1). Synthetic values only.
 import { describe, expect, it } from 'vitest';
 import { report, sweepText } from './privacy-sweep.ts';
 
@@ -28,6 +28,13 @@ describe('privacy sweep', () => {
     expect(g!.expected).toMatch(/^tests: synthetic/);
     // The test ZIP code next to a year of loss is allowed outright, so it is not a hit at all.
     expect(sweepText('fixtures/claims/70112-page-1.json', '"reportedZipCode":"70112","dateOfLoss":"2005-08-29"')).toEqual([]);
+  });
+
+  it('06:2.9 research notes and spec 06 may hold Federal Register document numbers and ArcGIS item ids next to dates, and nothing else', () => {
+    const [r] = sweepText('docs/research/judge-2.md', 'https://www.federalregister.gov/documents/2024/10/30/2024-23549/x');
+    expect(r!.expected).toMatch(/^source notes/);
+    const [a] = sweepText('docs/agent-runs/x.md', 'https://www.federalregister.gov/documents/2024/10/30/2024-23549/x');
+    expect(a!.expected).toBeNull();
   });
 
   it('05:4.5 warden finding: a run id after "run," is not a tract, and a tract after other words still is', () => {

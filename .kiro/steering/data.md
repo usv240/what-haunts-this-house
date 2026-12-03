@@ -4,7 +4,7 @@ inclusion: always
 
 # Data sources
 
-Eight public sources: the brief's five, plus the EPA water system boundaries (6), the EPA radon zones (7) and the NFIP claims (8). None needs a key, a token or a login. Every one was checked without a key on Nov 18, 2026 with 1300 Perdido St, New Orleans, LA 70112 and a Buffalo, NY address marked Lead in the inventory (kept out of the repository, because it is one household's record). The calls and results are in docs/sources/verified.md.
+Nine public sources: the brief's five, plus the EPA water system boundaries (6), the EPA radon zones (7), the NFIP claims (8) and the nearby lead service line counts (9, added in spec 06 on Dec 3, 2026). None needs a key, a token or a login. Every one was checked without a key on Nov 18, 2026 with 1300 Perdido St, New Orleans, LA 70112 and a Buffalo, NY address marked Lead in the inventory (kept out of the repository, because it is one household's record). The calls and results are in docs/sources/verified.md.
 
 Superfund sites are out of scope.
 
@@ -87,6 +87,24 @@ Never add a source that needs a key or a login. Never invent an endpoint or a fi
 - What we take: `metadata.count` and the `yearOfLoss` of each row. Nothing else. We group by year ourselves, because `$apply` is ignored.
 - It is for the letter only, worded as "in this ZIP code". It says nothing about any one building.
 
+## 9. Lead service line counts near the address (spec 06)
+
+- Seven water systems publish a keyless ArcGIS layer of their service line inventory. The covered list, keyed by PWSID, is in packages/records/src/sources/lsl-nearby.ts. Layers, fields, calls and results: docs/sources/verified.md Part 7.
+  - PA1510001 Philadelphia Water Department, SLClass.
+  - TX0150018 San Antonio Water System, sys_mat (system side) and cus_mat (customer side).
+  - TX0570004 Dallas Water Utilities, othsidesstatus.
+  - CO0116001 Denver Water, lsli_final_lead_cat.
+  - MI0001800 Detroit Water and Sewerage Department, FEDERALCLASSIFICATION.
+  - DC0000002 DC Water, Display_Category.
+  - PA5020038 Pittsburgh Water, FinalReportedMaterialPublic (system side) and FinalReportedMaterialPrivate (customer side).
+- Read it only when source 6 answers with a PWSID in the covered list. It runs after source 6, inside the 9 second total budget, with the 5 second source timeout.
+- One GET per class field: <layer>/query?where=1=1&geometry=<x>,<y>&geometryType=esriGeometryPoint&inSR=4326&distance=250&units=esriSRUnit_Meter&spatialRel=esriSpatialRelIntersects&outStatistics=[{"statisticType":"count","onStatisticField":"OBJECTID","outStatisticFieldName":"n"}]&groupByFieldsForStatistics=<field>&returnGeometry=false&f=json.
+- Counts only. Never outFields, never a row, never geometry. Every layer also holds street addresses, and some hold account or parcel ids.
+- What we take: each group value (the class, as the system names it) and its count 
+. A blank group shows as "no class recorded".
+- Result kinds: answered, few (total under 10), not-covered, failed, timed-out. Check the body for error.
+- Word it as honesty rule H10 says: "within 250 meters of this address". A nearby count is never a ghost and is never the address's own line.
+- Show the link to the system's own service line lookup page, the layer link and its update date.
 ## Calls
 
 - Server version (Amplify Hosting): server route handlers make every call. The browser calls only our own routes.

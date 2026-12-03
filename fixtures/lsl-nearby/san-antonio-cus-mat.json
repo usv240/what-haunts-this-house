@@ -1,0 +1,34 @@
+{
+  "displayFieldName": "",
+  "fieldAliases": {
+    "cus_mat": "cus_mat",
+    "n": "n"
+  },
+  "fields": [
+    {
+      "name": "cus_mat",
+      "type": "esriFieldTypeString",
+      "alias": "cus_mat",
+      "length": 254
+    },
+    {
+      "name": "n",
+      "type": "esriFieldTypeInteger",
+      "alias": "n"
+    }
+  ],
+  "features": [
+    {
+      "attributes": {
+        "cus_mat": "Non-Lead",
+        "n": 31
+      }
+    },
+    {
+      "attributes": {
+        "cus_mat": "Unknown",
+        "n": 172
+      }
+    }
+  ]
+}

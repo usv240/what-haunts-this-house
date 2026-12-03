@@ -65,6 +65,7 @@ export const RULES: readonly Rule[] = [
   { path: /^\.kiro\/steering\/|^\.kiro\/specs\/|^docs\/|^README\.md$|^powers\/haunted-records\/dev\.kiro\//, kinds: ['locid'], why: 'rules that name the Locid field to ban it' },
   { path: /^docs\/sources\/verified\.md$/, kinds: ['coordinates', 'tract', 'zip-date'], why: 'the source checks with the test address point and tract' },
   { path: /^docs\/history-rewrite\.md$/, kinds: ['zip-date'], why: 'commit hashes and dates, no address' },
+  { path: /^docs\/research\/|^\.kiro\/specs\/06-field-study-and-first-screen\//, kinds: ['zip-date'], why: 'source notes: Federal Register document numbers and ArcGIS item ids next to dates, no address' },
   { path: /^\.kiro\/EVIDENCE\.md$/, kinds: ['zip-date', 'tract'], why: 'hashes and times in the evidence log' },
   { path: /^package-lock\.json$|^packages\/web\/out\/_next\//, kinds: ['ip', 'coordinates', 'zip-date', 'tract'], why: 'version numbers, hashes and bundled library code' },
 ];
