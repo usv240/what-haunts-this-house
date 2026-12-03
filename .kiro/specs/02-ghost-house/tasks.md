@@ -7,6 +7,7 @@ Built from requirements.md rev 0.1 and design.md rev 0.1. Each subtask is test f
 | Rev | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 2026-12-03 | Kiro | First task list. |
+| 0.2 | 2026-12-03 | Kiro | Task 5: the phone layout, against requirements rev 0.2. |
 
 ## Tasks
 
@@ -46,6 +47,20 @@ Built from requirements.md rev 0.1 and design.md rev 0.1. Each subtask is test f
   - [x] 4.1 Static and server builds
     - Both `next build` modes succeed in CI; the static build has the CSP meta tag and no `api` route; the server build has the three routes.
     - _Criteria: 02:8.1 to 02:8.3_
+
+- [-] 5. Phone layout
+  - [x] 5.1 Room markers and numbered cards
+    - Red: `packages/web/test/layout.test.tsx`: P02.6 and 02:3.8.
+    - Green: `MARKER_AT`, `roomNumbers` and `ghostBox` in `src/House.tsx`; the marker and card CSS.
+    - _Criteria: 02:3.8. Properties: P02.6_
+  - [-] 5.2 Visual check
+    - `scripts/visual-check.ts`, run in CI after the static build. Done when a CI run on main is green.
+    - _Criteria: 02:7.5_
+
+## Notes (2026-12-03, Kiro CLI, second run)
+
+- 5.1: Red run: 2 failed, because `roomNumbers` and the other exports did not exist yet; the reporter logged the P02.6 failure. Green: 2 passed with `--maxWorkers=1`, and the other web tests (18) still passed.
+- 5.2: the first local run against the static build found the street label "street main" under the Pipe Keeper at 390 px. The label now reads in two short lines. The local run then passed at 390, 768 and 1440 px.
 
 ## Notes (2026-12-03, Kiro CLI)
 

@@ -631,3 +631,12 @@ Append-only and hash-chained. Only scripts/evidence.ts writes this file, called 
 - detail: P01.7: street rows are used only without address rows, and the most serious category wins in any row order (packages/records/test/records.test.ts)
 - prev: 43bea80557b0b5f0441f4eec41823e285d852b684b60bd0e02df60a4f388fbe8
 - hash: 686302a80bc9e5d0c6b1edef7851680c549882fbdf6e6927e79d925403014438
+
+## 71
+
+- at: 2026-12-03T08:08:54.367Z
+- via: reporter
+- event: property test failed
+- detail: P02.6: for any ghosts per room and any width from 360 to 1440 px, no marker touches a ghost or another marker (packages/web/test/layout.test.tsx)
+- prev: 686302a80bc9e5d0c6b1edef7851680c549882fbdf6e6927e79d925403014438
+- hash: f25ce1215e01f30cd033f30dddf7021a5f9e57bb8a09c0b52f1824a55fcb5054

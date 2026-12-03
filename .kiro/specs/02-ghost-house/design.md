@@ -5,6 +5,7 @@
 | Rev | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 2026-12-03 | Kiro | First draft, against requirements rev 0.1. |
+| 0.2 | 2026-12-03 | Kiro | Room markers (section 5) and the visual check (section 8), against requirements rev 0.2. |
 
 ## 1. Overview
 
@@ -87,6 +88,7 @@ Quiet rooms are named by the record: "Flood zone", "Lead service line", "Radon z
 - Ghost buttons are HTML buttons placed over the SVG by room, so they are real focusable controls. Each holds its own small inline SVG form from `ghosts.tsx`.
 - Motion lives in CSS keyframes on the ghost's class: `rise` for floods, `drift-up` for smoke and radon, `tug` for shutters, `sway` for wind, `shake` for earthquake, `drip` for the pipe. `@media (prefers-reduced-motion: reduce)` sets `animation: none; transition: none` everywhere, and each ghost's resting transform is its final pose.
 - The attic beam carries one tick per decade with a declaration, labeled by year, drawn still. The marks come from the disaster letter fact's record; with no letter fact, the beam is bare.
+- Room markers (02:3.8): each room with an item gets a numbered circle at a fixed spot in viewBox units (`MARKER_AT` in House.tsx). Each spot lies outside every ghost button's box at every slot count the room can hold, from 360 px wide up, where a 60 by 66 px ghost is largest against the drawing (P02.6). The basement ghost row sits at 84 percent so the basement marker fits under it. The street label is two short lines, clear of the service line ghost. Room labels live only in the numbered room cards.
 - Themes: CSS custom properties on `:root` and `.night`. Colours are chosen to meet 4.5:1 for text in both.
 
 ## 6. Accessibility
@@ -110,3 +112,5 @@ Quiet rooms are named by the record: "Flood zone", "Lead service line", "Radon z
 | P02.5 | rendered markup of a bundle with no finding |
 | 02:7.6 | axe-core on the idle page and both samples |
 | 02:7.4 | contrast ratios from the CSS variables |
+| P02.6, 02:3.8 | `packages/web/test/layout.test.tsx`: marker boxes against generated ghost counts and widths; marker and card numbers match on both samples |
+| 02:7.5 | `scripts/visual-check.ts` in CI: headless Chrome on the static build at 390, 768 and 1440 px with reduced motion, on the first screen and both samples. It fails on any overlap of text, ghost buttons and markers, or on sideways scroll. The screenshots are a CI artifact. |

@@ -7,6 +7,7 @@ Spec 02: The ghost house.
 | Rev | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 2026-12-03 | Kiro | First draft, for the Dec 4 shipping scope that the user approved on Dec 3, 2026, on the condition that every ghost links to its public source record and nothing is invented. Built from docs/brief.md, .kiro/steering (product, design, copy, honesty) and spec 01 rev 0.8. |
+| 0.2 | 2026-12-03 | Kiro | Criterion 3.8 and property P02.6: numbered room markers on the drawing and numbered room cards, because the quiet room labels do not fit a phone-sized drawing. Criterion 7.5 names the three widths the visual check opens. |
 
 ## Introduction
 
@@ -79,6 +80,7 @@ Out of scope: the letter (spec 03), the headline number and deployment (spec 04)
 5. EACH quiet room SHALL be drawn lit and empty, with a label naming the record that was checked and its result.
 6. THE page SHALL give a text equivalent of the house: the list of ghosts, then the list of quiet rooms, in the bundle's order, each with its line and a button that opens its source panel.
 7. WHEN the bundle has no finding, THE house SHALL be drawn empty and the page SHALL show "No high ratings on these records." followed by the checked list (H4).
+8. THE drawing SHALL carry one numbered marker for each room that holds a ghost or a quiet room, numbered from 1 in the order roof, attic, walls, ground floor, basement, yard. THE room cards under the drawing SHALL carry the same numbers and the labels. THE drawing SHALL hold no other text label for a room.
 
 ### Requirement 4: Source panels (H6)
 
@@ -124,7 +126,7 @@ Out of scope: the letter (spec 03), the headline number and deployment (spec 04)
 2. WHEN `prefers-reduced-motion: reduce` is set, ALL animation and transitions SHALL stop and each ghost SHALL show its final pose. No information SHALL be carried by motion alone.
 3. THE page SHALL open in light mode. A "Night" toggle button with `aria-pressed` SHALL switch to dark mode. The choice SHALL be held in memory only.
 4. BOTH themes SHALL meet WCAG 2.2 AA contrast: 4.5:1 for body text and 3:1 for large text and for the outlines of controls.
-5. THE page SHALL work from 390 px to 1440 px wide with no horizontal scrolling. Touch targets SHALL be at least 44 px.
+5. THE page SHALL work from 390 px to 1440 px wide with no horizontal scrolling. Touch targets SHALL be at least 44 px. AT 390, 768 and 1440 px, on the first screen and after each sample, no piece of text, ghost button or room marker SHALL overlap another (scripts/visual-check.ts).
 6. AN axe-core scan of the page, before a lookup and after each sample, SHALL report zero violations.
 
 ### Requirement 8: Privacy in the page (H8)
@@ -146,3 +148,4 @@ Out of scope: the letter (spec 03), the headline number and deployment (spec 04)
 | P02.3 | For any bundle, the rendered page text contains none of the H4 words, no em or en dash and no exclamation mark outside the visitor's own address. | 02:3.4, H4 |
 | P02.4 | For any bundle, the flood insurance sentence appears if and only if `floodInsuranceStatement` is true. | 02:5.1, H7 |
 | P02.5 | For any bundle with no finding, the page shows the quiet house line and a checked row for every record source. | 02:3.7, H4 |
+| P02.6 | For any number of ghosts in each room, up to the most that room can hold, and any page width from 360 px to 1440 px, no room marker touches a ghost button or another marker. | 02:3.8, 02:7.5 |

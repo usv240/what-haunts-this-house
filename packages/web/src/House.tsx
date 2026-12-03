@@ -2,10 +2,47 @@
 // The drawn house, its ghosts and its quiet rooms (spec 02 requirement 3, design section 5).
 import React from 'react';
 import { GhostForm } from './Ghost.tsx';
-import { ROOM_LABELS, type Room, ROOMS } from './rooms.ts';
+import { HAZARD_ROOM, ROOM_LABELS, type Room, ROOMS } from './rooms.ts';
 import type { GhostView, QuietView, ViewModel } from './view.ts';
 
-const ROW_Y: Readonly<Record<Room, number>> = { roof: 19, attic: 27, walls: 42, ground: 62, basement: 86, yard: 70 };
+const ROW_Y: Readonly<Record<Room, number>> = { roof: 19, attic: 27, walls: 42, ground: 62, basement: 84, yard: 70 };
+
+/** The most ghosts a room can hold: its hazards by 02:3.2, plus the flood zone, service line and radon. */
+export const ROOM_ROW_MAX: Readonly<Record<Room, number>> = Object.fromEntries(
+  ROOMS.map((r) => [
+    r,
+    Object.values(HAZARD_ROOM).filter((x) => x === r).length + (r === 'ground' ? 1 : 0) + (r === 'basement' ? 2 : 0),
+  ]),
+) as Record<Room, number>;
+
+/**
+ * Where each room's number sits on the drawing, in viewBox units (400 by 560). Each spot is clear of
+ * every ghost position from 360 px wide up (P02.6), so no label is drawn over a ghost.
+ */
+export const MARKER_AT: Readonly<Record<Room, { x: number; y: number }>> = {
+  roof: { x: 88, y: 160 },
+  attic: { x: 150, y: 160 },
+  walls: { x: 200, y: 289 },
+  ground: { x: 90, y: 401 },
+  basement: { x: 200, y: 526 },
+  yard: { x: 372, y: 505 },
+};
+export const MARKER_R = 12;
+
+/** The number of each room that holds a ghost or a quiet room, in ROOMS order from 1. */
+export function roomNumbers(vm: Pick<ViewModel, 'byRoom'>): Partial<Record<Room, number>> {
+  const out: Partial<Record<Room, number>> = {};
+  let n = 0;
+  for (const r of ROOMS) if (vm.byRoom[r].ghosts.length + vm.byRoom[r].quiet.length > 0) out[r] = ++n;
+  return out;
+}
+
+/** A ghost button's box in viewBox units at a given page width. The house is min(width - 32, 520) px wide. */
+export function ghostBox(pos: { left: number; top: number }, pageWidth: number): { x0: number; x1: number; y0: number; y1: number } {
+  const scale = Math.min(pageWidth - 32, 520) / 400;
+  const [cx, cy, hw, hh] = [pos.left * 4, pos.top * 5.6, 30 / scale, 33 / scale];
+  return { x0: cx - hw, x1: cx + hw, y0: cy - hh, y1: cy + hh };
+}
 
 /** Where a ghost button sits over the drawing, in percent of the box. */
 export function ghostPosition(g: Pick<GhostView, 'room' | 'slot' | 'of'>): { left: number; top: number } {
@@ -21,6 +58,7 @@ export function ghostPosition(g: Pick<GhostView, 'room' | 'slot' | 'of'>): { lef
 function Drawing({ vm }: { vm: ViewModel }): React.JSX.Element {
   const lit = (r: Room): string => (vm.byRoom[r].quiet.length > 0 && vm.byRoom[r].ghosts.length === 0 ? 'room lit' : 'room');
   const years = vm.disasterYears;
+  const nums = roomNumbers(vm);
   return (
     <svg className="house-svg" viewBox="0 0 400 560" aria-hidden="true" focusable="false">
       <defs>
@@ -60,17 +98,32 @@ function Drawing({ vm }: { vm: ViewModel }): React.JSX.Element {
       <path className="pipe-line" d="M0 470 H130 V420" />
       <rect className="sink" x="112" y="398" width="40" height="10" rx="2" />
       <path className="cellar-floor" d="M72 536 H328" />
-      <text className="street-label" x="6" y="462">street main</text>
+      <text className="street-label" x="6" y="446">
+        <tspan x="6">street</tspan>
+        <tspan x="6" dy="17">main</tspan>
+      </text>
       {/* Yard. */}
       <path className="grass" d="M0 430 Q20 422 40 430 T80 430 M320 430 Q340 422 360 430 T400 430" />
+      {/* One number per room with an item; the room card under the drawing carries the same number. */}
+      {ROOMS.map((r) =>
+        nums[r] ? (
+          <g key={r} className="marker" data-room={r}>
+            <circle cx={MARKER_AT[r].x} cy={MARKER_AT[r].y} r={MARKER_R} />
+            <text x={MARKER_AT[r].x} y={MARKER_AT[r].y} textAnchor="middle" dominantBaseline="central">
+              {nums[r]}
+            </text>
+          </g>
+        ) : null,
+      )}
     </svg>
   );
 }
 
 export function House({ vm, onOpen }: { vm: ViewModel; onOpen: (key: string) => void }): React.JSX.Element {
+  const nums = roomNumbers(vm);
   return (
     <div className="house-wrap">
-      <div className="house" role="group" aria-label="The house. Each ghost is a record rated high. Press a ghost to see its record.">
+      <div className="house" role="group" aria-label="The house. Each ghost is a record rated high. Press a ghost to see its record. The numbers on the drawing match the numbered room cards.">
         <Drawing vm={vm} />
         {vm.ghosts.map((g) => {
           const pos = ghostPosition(g);
@@ -94,7 +147,12 @@ export function House({ vm, onOpen }: { vm: ViewModel; onOpen: (key: string) => 
           if (ghosts.length === 0 && quiet.length === 0) return null;
           return (
             <li key={r} className={ghosts.length ? 'room-card haunted' : 'room-card quiet'}>
-              <h3>{ROOM_LABELS[r]}</h3>
+              <h3>
+                <span className="room-num" aria-hidden="true">
+                  {nums[r]}
+                </span>
+                {ROOM_LABELS[r]}
+              </h3>
               {ghosts.length ? (
                 <ul className="chips">
                   {ghosts.map((g) => (

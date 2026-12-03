@@ -334,6 +334,30 @@ path.room {
   stroke-width: 3;
 }
 
+/* Room numbers on the drawing match the numbered room cards (02:3.8). */
+.marker circle {
+  fill: var(--accent);
+  stroke: var(--panel);
+  stroke-width: 2;
+}
+.marker text {
+  fill: var(--accent-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+.room-num {
+  display: inline-block;
+  min-width: 26px;
+  height: 26px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-text);
+  text-align: center;
+  font-weight: 700;
+  line-height: 26px;
+}
+
 /* Ghost buttons sit over the drawing, centred on their spot. */
 .ghost {
   position: absolute;

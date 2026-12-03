@@ -190,7 +190,7 @@ export function App({ initial = { kind: 'idle' }, mode = MODE }: { initial?: Pha
             </h2>
             {phase.sampleNote ? <p className="note sample-note">{phase.sampleNote}</p> : null}
             <p className="note">
-              Ghosts stand for records rated high. Lit rooms were checked and are quiet. Hazard ratings describe the <T term="census tract" />, from the{' '}
+              Ghosts stand for records rated high. Lit rooms were checked and are quiet. Each number on the drawing matches a numbered room card. Hazard ratings describe the <T term="census tract" />, from the{' '}
               <T term="National Risk Index" />. The <T term="flood zone" /> is read at the address point.
             </p>
             <House vm={vm} onOpen={setPanelKey} />
