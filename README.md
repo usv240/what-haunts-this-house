@@ -1,5 +1,7 @@
 # What Haunts This House
 
+Kiroween 2026 entry, Costume Contest category. Apache-2.0.
+
 ## Judges: try it
 
 **Live:** https://usv240.github.io/what-haunts-this-house/
@@ -10,7 +12,11 @@
 4. Press any ghost, quiet lamp or list entry to open its source panel: the record as the source sent it, its version, and a link to the public record. Press any "i" for a plain definition.
 5. Scroll to "Questions to ask before you sign" for the letter to the seller or landlord. Copy or print it.
 
-The "Night" button switches to the dark theme. With reduced motion set in your system, the ghosts stand still in their final pose.
+Each room with a record has a number on the drawing. The room card with the same number lists what was checked there. The "Night" button switches to the dark theme. With reduced motion set in your system, the ghosts stand still in their final pose.
+
+![The Perdido sample at 1440 px: ghosts on the roof, the walls and the ground floor, numbered rooms, and room cards with the quiet records](docs/screenshots/perdido-1440.png)
+
+At 390 px the room cards sit under the drawing: [docs/screenshots/perdido-390.png](docs/screenshots/perdido-390.png). Both were taken by `scripts/visual-check.ts` with reduced motion set.
 
 ## What it does
 
@@ -63,11 +69,12 @@ The server version is built and its routes are tested, but it is not deployed. D
 
 - **Brief first.** docs/brief.md was written with Claude Code on Nov 14, 2026, before any Kiro work. It is pre-existing work, disclosed here.
 - **Steering.** `.kiro/steering/` holds the product, data, honesty, copy, design and testing rules. The honesty rules H1 to H9 (scope words, "not yet identified", street-level matches, never "safe", numbers from the records, source links, the flood insurance statement, no personal data, "likely serves") are each tested by name.
-- **Specs.** `.kiro/specs/01-address-to-records`, `02-ghost-house`, `03-the-letter` and `04-headline-and-deploy`, each with requirements, design and tasks. The Dec 4 shipping scope is recorded as spec 01 requirements rev 0.8 and specs 02 to 04 rev 0.1.
+- **Specs.** `.kiro/specs/01-address-to-records`, `02-ghost-house`, `03-the-letter` and `04-headline-and-deploy`, each with requirements, design and tasks. The Dec 4 shipping scope is recorded as spec 01 requirements rev 0.8, spec 02 rev 0.2 (the phone layout, Dec 3) and specs 03 and 04 rev 0.1.
 - **Tests.** Vitest and fast-check. Property tests cover the category normalizer, address matching, query literals, budgets and retries, the cache, every classification, the honesty gate on every line, the bundle, logging privacy, rate limits, the JSONP client, the view model, the letter and the model check. Tests never touch the network: they read recorded fixtures in `fixtures/`, which hold only the test address 1300 Perdido St and the placeholder street EXAMPLE.
 - **Hooks.** `.kiro/hooks/` has a fixture check on save, an evidence log entry when a spec task completes, and a guard that blocks direct edits of the evidence log.
 - **Evidence log.** `.kiro/EVIDENCE.md` is append-only and hash-chained, written only by `scripts/evidence.ts`. The Vitest reporter adds an entry for each failed property test. Check it with `npm run evidence:verify`; CI runs that check.
-- **CLI notes.** Work from Dec 3 ran in the Kiro CLI, where IDE hooks do not fire. The fixture check was run by hand on each new fixture. The evidence task entry could not be written by hand, because the guard hook blocks that command outside the hook; failed property tests were still logged by the reporter. Full suites run in GitHub Actions (`.github/workflows/ci.yml`). On Dec 3 the full suite also ran on the build machine with one worker: 379 tests in 28 files passed.
+- **CLI notes.** Work from Dec 3 ran in the Kiro CLI, where IDE hooks do not fire. The fixture check was run by hand on each new fixture. The evidence task entry could not be written by hand, because the guard hook blocks that command outside the hook; failed property tests were still logged by the reporter. Full suites run in GitHub Actions (`.github/workflows/ci.yml`). In CI run 47065136864 on Dec 3, 381 tests in 29 files passed. `.kiro/README.md` lists every task that has no task entry in the evidence log, and says why none could be added from the CLI without weakening the guard.
+- **Visual check.** `scripts/visual-check.ts` opens the static build in headless Chrome at 390, 768 and 1440 px, on the first screen and after each sample. It fails if any text, ghost or room number overlaps another, or if the page scrolls sideways. CI runs it on every push and keeps the screenshots as an artifact.
 
 ## Run it locally
 
@@ -80,6 +87,7 @@ npm run typecheck         # TypeScript 7 over every package
 npm run check:fixtures    # every fixture parses and holds only allowed addresses
 npm run evidence:verify   # the hash chain in .kiro/EVIDENCE.md
 npm run build:pages       # static site into packages/web/out
+node scripts/visual-check.ts   # Chrome or Edge, headless, on that build at 390, 768 and 1440 px
 npm run build:server      # server version (next build)
 ```
 
