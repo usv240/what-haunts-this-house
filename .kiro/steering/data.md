@@ -89,7 +89,8 @@ Never add a source that needs a key or a login. Never invent an endpoint or a fi
 
 ## Calls
 
-- Server route handlers make every call. The browser calls only our own routes.
+- Server version (Amplify Hosting): server route handlers make every call. The browser calls only our own routes.
+- Static version (GitHub Pages, approved by the user on Dec 3, 2026): the page calls each source directly, with no proxy. The geocoder is read with `format=jsonp`; every other source answers a browser (docs/sources/verified.md Part 6). The page says that each source sees the query and the visitor's network address. Spec 01 requirement 18 governs it.
 - Timeouts:
   - geocoder: 5 seconds;
   - each record source: 5 seconds;
@@ -104,7 +105,7 @@ Never add a source that needs a key or a login. Never invent an endpoint or a fi
 - Cache each source's response for 24 hours, keyed by a SHA-256 hash of the normalized address or of the tract or county id.
 - The address itself is never a key in plain text, and never sits in a file name.
 - Nothing about an address outlives the 24-hour cache entry.
-- The cache lives in server memory only, never on disk or in a shared cloud store. It holds at most 500 entries. When it is full, the oldest entry goes first.
+- The cache lives in server memory only, never on disk or in a shared cloud store. In the static version it lives in the page's memory only. It holds at most 500 entries. When it is full, the oldest entry goes first.
 
 ## Rate limits
 

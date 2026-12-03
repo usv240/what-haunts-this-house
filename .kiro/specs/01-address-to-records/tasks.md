@@ -8,6 +8,15 @@ Built from requirements.md rev 0.5 and design.md rev 0.4.
 |---|---|---|---|
 | 0.1 | 2026-11-18 | Kiro | First task list. |
 | 0.2 | 2026-11-19 | Kiro | No real New York address may ever be written to disk. Task 2.2 is now the New York redaction module and its tests, written first against made-up rows in memory. Task 2.3 records the fixtures and redacts every New York row and geocoder response in memory before writing; rows are picked by `sl_category` and `locality`, never by an address. The old 2.3 (edit after recording) is removed. Tasks are marked complete only by the task runner. Approved. |
+| 0.3 | 2026-12-03 | Kiro | Against requirements rev 0.8 and design rev 0.6, the shipping scope for Dec 4 that the user approved on Dec 3. Work moves from the IDE task runner to the Kiro CLI (see "Running in the CLI" below). Task 14.1's install is approved by the user's Dec 3 instructions. New task 16: the browser version. Task 15 becomes the CI checkpoint. |
+
+## Running in the CLI (from Dec 3, 2026)
+
+- The task runner is not available in the CLI. A subtask is marked `[-]` when it starts and `[x]` only when its Done line holds: its tests pass with one worker, `npm run typecheck` passes, and no other test broke.
+- This machine runs low on memory, so only the test files a subtask touches run locally, with `--maxWorkers=1`. The full suites run on GitHub Actions (`.github/workflows/ci.yml`). A green CI run completes each top-level task.
+- IDE hooks that do not fire in the CLI are run by hand at the moment they would fire:
+  - the fixture check (PostFileSave): `node scripts/check-fixture.ts <file>` after each fixture is written;
+  - the evidence task log (PostTaskExec): its command, `node scripts/evidence.ts task`, is blocked in the CLI by the evidence guard hook (PreToolUse), which allows only the hook itself to append. So no task entry is written for CLI tasks. Failed property tests are still logged by the Vitest reporter, and `npm run evidence:verify` runs in CI.
 
 ## How every task runs
 
@@ -272,7 +281,7 @@ Rules for all tasks:
     - Ask the user before `npm install`, because it reaches the npm registry. Stop if the answer is no.
     - Red: `packages/web/test/adapter.test.ts`: `toPlainRequest` turns a `Request` into `{ method, headers, bodyText }` and `toResponse` turns `{ status, json }` into a `Response`, with no cookie. Fails because the adapter is empty.
     - Green: `packages/web` with `next@15` pinned, `react`, `react-dom`, `src/adapter.ts`, `next.config`, and a `build` script. Set `NEXT_TELEMETRY_DISABLED=1` in the script.
-    - TypeScript 7 check: run `next build` once. If Next's type check fails under TypeScript 7, set `typescript.ignoreBuildErrors: true` in `next.config` and make the `build` script run `npm run typecheck` first. Do not install a second TypeScript. Record what happened, with the error line if any, on the "Result" line of design.md decision 6.
+    - TypeScript 7 check: run `next build` once. If Next's type check fails under TypeScript 7, set `typescript.ignoreBuildErrors: true` in `next.config` and make the `build` script run `npm run typecheck` first. Record what happened, with the error line if any, on the "Result" line of design.md decision 6. Revised Dec 3 (design rev 0.6): TypeScript 7 has no compiler API, so `packages/web` holds TypeScript 5.9 for Next only.
     - _Criteria: 01:1.5, 01:16.4_
   - [ ] 14.2 The two route files
     - Red: `packages/web/test/routes.test.ts` imports the `POST` and `GET` exports of both route files, with the service built on `FakeHttp` through a test-only factory: POST reaches the handler; GET gives 405; the claims route reads `zip5` from the body only.
@@ -282,10 +291,25 @@ Rules for all tasks:
 - [ ] 15. Checkpoint
 
   - [ ] 15.1 Full run and traceability
-    - Run `npm test`, `npm run typecheck`, `npm run check:fixtures` and `npm run evidence:verify`. All must exit 0. Record the summary lines here.
+    - From Dec 3: the full run is the CI workflow on GitHub Actions, not a local run. It runs `npm test`, `npm run typecheck`, `npm run check:fixtures` and `npm run evidence:verify`. A green run completes this task.
     - Scan every file changed in spec 01 for em and en dashes, emoji and the H4 words outside the rules that list them.
-    - Fill the "Tests" column of the table below with the test file and test name for each row, and confirm that no row is empty.
-    - Ask the user to review before spec 02.
+    - Confirm the traceability table below has a test file in every row.
+    - Spec 02 may start once this task's CI run is green. The user's Dec 3 instructions replace the review stop for the Dec 4 deadline.
+
+- [ ] 16. The browser version (requirement 18)
+
+  - [ ] 16.1 SHA-256 without `node:crypto`
+    - Red: `test/sha256.test.ts`: `01:12.3 sha256Hex matches node:crypto` on the empty string, "abc", a 1,000-byte input and a property over random bytes. Fails because `src/sha256.ts` is missing.
+    - Green: `src/sha256.ts`; `cache.ts` and `limiter.ts` use it.
+    - _Criteria: 01:12.3, 01:18.1_
+  - [ ] 16.2 JSONP geocoder client and the browser HTTP client
+    - Red: `packages/web/test/jsonp.test.ts` on a fake document: P01.28; the URL holds `format=jsonp` and the callback name; a reply that is not an object fails; an abort removes the tag; `browserHttpClient` sends geocoder URLs to `jsonpGet` and others to `fetch` with `credentials: 'omit'`.
+    - Green: `packages/web/src/direct/jsonp.ts` and `packages/web/src/direct/http.ts`.
+    - _Criteria: 01:18.2, 01:18.3. Properties: P01.28_
+  - [ ] 16.3 The browser service
+    - Red: `packages/web/test/direct-service.test.ts`: the service built for the browser with a fake HTTP client gives the same bundle as the server build for the Perdido fixtures; it logs nothing; it imports nothing from `node:`.
+    - Green: `packages/web/src/direct/service.ts`.
+    - _Criteria: 01:18.1, 01:18.4, 01:18.5, 01:18.7_
 
 ## Traceability
 

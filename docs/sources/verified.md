@@ -378,3 +378,28 @@ The last word is compared without regard to letter case, so "Carson City" gives 
 - The National Risk Index uses them too: tract 09110502100 answered with `STCOFIPS` "09110", `COUNTY` "Capitol".
 - OpenFEMA Disaster Declarations Summaries does not: `fipsStateCode eq '09' and fipsCountyCode eq '110'` returned `metadata.count` 0, while `fipsCountyCode eq '003'` (Hartford County) returned 30, the latest on 2024-10-24 with `designatedArea` "Hartford (County)(in PMSA 1170,3280,5440)".
 - So for Connecticut, a disaster query by the geocoder's county code would wrongly read as "no declarations". Spec 01 skips that source for state "09" with a plain message.
+
+## Part 6. Calls from a browser (Dec 3, 2026)
+
+Checked on Dec 3, 2026 with curl, sending `Origin: https://usv240.github.io` and no key, for the test address 1300 Perdido St, New Orleans, LA 70112, its point, tract and parish. A browser can read a GET response from another site only when the response carries `Access-Control-Allow-Origin` for the page's origin or `*`. These calls send no custom header, so the browser sends no preflight request.
+
+| Source | HTTP status | `Access-Control-Allow-Origin` | From a browser |
+|---|---|---|---|
+| 1 Census geocoder, `format=json` | 200 | none | no |
+| 1 Census geocoder, `format=jsonp&callback=<name>` | 200, `Content-Type: application/javascript` | none (not needed for a script tag) | yes, as a script |
+| 2 FEMA NFHL layer 28 | 200 | the sent origin, echoed | yes |
+| 3 FEMA National Risk Index | 200 | `*` | yes |
+| 4 OpenFEMA disaster declarations v2 | 200 | `*` | yes |
+| 5 New York inventory rows | 200 | `*` | yes |
+| 5 New York inventory metadata (`api/views/j63k-4n92.json`) | 200 | `*` | yes |
+| 6 EPA water system boundaries | 200 | `*` | yes |
+| 7 EPA radon zones | 200 | the sent origin, echoed | yes |
+| 8 OpenFEMA NFIP claims v3 | 200 | `*` | yes |
+
+Findings:
+
+- The geocoder sends no CORS header, so `fetch` from a page cannot read it. It does answer `format=jsonp` with the reply wrapped in the named callback (2,034 bytes for the test address, callback name at byte 501). The static site loads it with a script tag. That is not a proxy: the browser calls census.gov directly.
+- A script tag runs what census.gov sends. The page accepts only a reply that calls the one callback name it made for that request, and it keeps no data in the callback beyond the parsed object.
+- Every other source answers a browser directly.
+- A browser cannot set `User-Agent`. Calls from the static site go without the descriptive one in data.md. Calls from the server version keep it.
+- So the static site on GitHub Pages can read all eight sources. Only the model step on Amazon Bedrock needs the server, because it needs AWS credentials.

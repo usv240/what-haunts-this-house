@@ -105,60 +105,60 @@ describe('cleanValue', () => {
   });
 
   // 4.4: Unicode dashes normalized
-  it('P01.27: cleanValue turns figure dash U+2010 into hyphen-minus', () => {
+  it('01:13.7 cleanValue turns hyphen U+2010 into hyphen-minus', () => {
     expect(cleanValue('word\u2010word')).toBe('word-word');
   });
 
-  it('P01.27: cleanValue turns non-breaking hyphen U+2011 into hyphen-minus', () => {
+  it('01:13.7 cleanValue turns non-breaking hyphen U+2011 into hyphen-minus', () => {
     expect(cleanValue('word\u2011word')).toBe('word-word');
   });
 
-  it('P01.27: cleanValue turns figure dash U+2012 into hyphen-minus', () => {
+  it('01:13.7 cleanValue turns figure dash U+2012 into hyphen-minus', () => {
     expect(cleanValue('word\u2012word')).toBe('word-word');
   });
 
-  it('P01.27: cleanValue turns en dash U+2013 into hyphen-minus', () => {
+  it('01:13.7 cleanValue turns en dash U+2013 into hyphen-minus', () => {
     expect(cleanValue('word\u2013word')).toBe('word-word');
   });
 
-  it('P01.27: cleanValue turns em dash U+2014 into hyphen-minus', () => {
+  it('01:13.7 cleanValue turns em dash U+2014 into hyphen-minus', () => {
     expect(cleanValue('word\u2014word')).toBe('word-word');
   });
 
-  it('P01.27: cleanValue turns horizontal bar U+2015 into hyphen-minus', () => {
+  it('01:13.7 cleanValue turns horizontal bar U+2015 into hyphen-minus', () => {
     expect(cleanValue('word\u2015word')).toBe('word-word');
   });
 
-  it('P01.27: cleanValue turns minus sign U+2212 into hyphen-minus', () => {
+  it('01:13.7 cleanValue turns minus sign U+2212 into hyphen-minus', () => {
     expect(cleanValue('word\u2212word')).toBe('word-word');
   });
 
-  it('P01.27: cleanValue turns small em dash U+FE58 into hyphen-minus', () => {
+  it('01:13.7 cleanValue turns small em dash U+FE58 into hyphen-minus', () => {
     expect(cleanValue('word\uFE58word')).toBe('word-word');
   });
 
-  it('P01.27: cleanValue turns small hyphen-minus U+FE63 into hyphen-minus', () => {
+  it('01:13.7 cleanValue turns small hyphen-minus U+FE63 into hyphen-minus', () => {
     expect(cleanValue('word\uFE63word')).toBe('word-word');
   });
 
-  it('P01.27: cleanValue turns fullwidth hyphen-minus U+FF0D into hyphen-minus', () => {
+  it('01:13.7 cleanValue turns fullwidth hyphen-minus U+FF0D into hyphen-minus', () => {
     expect(cleanValue('word\uFF0Dword')).toBe('word-word');
   });
 
   // 4.4: Format characters removed
-  it('P01.27: cleanValue removes zero-width space U+200B', () => {
+  it('01:13.7 cleanValue removes zero-width space U+200B', () => {
     expect(cleanValue('word\u200Bword')).toBe('wordword');
   });
 
-  it('P01.27: cleanValue removes BOM U+FEFF', () => {
+  it('01:13.7 cleanValue removes BOM U+FEFF', () => {
     expect(cleanValue('word\uFEFFword')).toBe('wordword');
   });
 
-  it('P01.27: cleanValue removes right-to-left override U+202E', () => {
+  it('01:13.7 cleanValue removes right-to-left override U+202E', () => {
     expect(cleanValue('word\u202Eword')).toBe('wordword');
   });
 
-  it('P01.27: cleanValue removes left-to-right isolate U+2066', () => {
+  it('01:13.7 cleanValue removes left-to-right isolate U+2066', () => {
     expect(cleanValue('word\u2066word')).toBe('wordword');
   });
 

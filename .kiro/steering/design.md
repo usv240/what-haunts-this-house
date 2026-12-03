@@ -24,7 +24,7 @@ fileMatchPattern: "**/*.{tsx,jsx,css,scss,svg}"
   - when `prefers-reduced-motion: reduce` is set, all animation and transitions stop, and each ghost shows its final pose;
   - no information is carried by motion alone.
 - Light and dark:
-  - support both via `prefers-color-scheme`;
+  - light is the default; a "Night" toggle switches to dark, and the choice is held in memory only;
   - both meet WCAG 2.2 AA contrast for text, at 4.5:1 for body text;
   - the drawing stays legible in both.
 - Accessibility:

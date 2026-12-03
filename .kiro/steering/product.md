@@ -57,4 +57,4 @@ Work one spec at a time, in order. Do not start a spec before the previous one i
 
 ## Stack
 
-TypeScript. Next.js with server route handlers that call the public APIs. Hosted on AWS Amplify. One model on Amazon Bedrock for the ghost lines and the letter: the smallest Claude model that writes well, with its id looked up, never guessed. Vitest and fast-check. Apache-2.0.
+TypeScript. Next.js with server route handlers that call the public APIs. Hosted on AWS Amplify. The same page is also exported as a static site to GitHub Pages, where the browser calls the sources directly and the model step is off (approved by the user on Dec 3, 2026). One model on Amazon Bedrock for the ghost lines and the letter: the smallest Claude model that writes well, with its id looked up, never guessed. Vitest and fast-check. Apache-2.0.

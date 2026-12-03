@@ -9,6 +9,7 @@
 | 0.3 | 2026-11-19 | Kiro | Against requirements rev 0.5. The radon and Connecticut corrections are reviewed and accepted. Section 17 becomes later-work notes, with the Connecticut geocoder note. Approved. |
 | 0.4 | 2026-11-19 | Kiro | Section 5 adds `PerSource<T>`, added in task 1.4. Section 15.2: real New York rows and geocoder responses are edited in memory before any file is written (tasks rev 0.2). Approved. |
 | 0.5 | 2026-11-22 | Kiro | Section 7.3 and the section 15.4 P01.8 row: `installDate(raw, currentYear)` also shows a year alone and an M/D/YYYY date as YYYY-MM-DD, each only with a year from 1800 to `currentYear`; "NULL" and the T form give "no date recorded" (requirements rev 0.6). |
+| 0.6 | 2026-12-03 | Kiro | Against requirements rev 0.8 (shipping scope for Dec 4, approved by the user on Dec 3). New section 18: the same service in the browser, with a JSONP geocoder client and a fetch client. `cache.ts` and `limiter.ts` hash with a small synchronous SHA-256 in `sha256.ts`, because `node:crypto` is not in the browser. Decision 6 result recorded: Next.js 15 needs the TypeScript JavaScript API, which TypeScript 7 does not ship, so `packages/web` holds TypeScript 5.9 for Next's own use and the root check stays on TypeScript 7. Properties P01.27 and P01.28. |
 
 ## 1. Overview
 
@@ -22,7 +23,7 @@ Decisions:
 4. **No work after the response.** Amplify Hosting does not support running code after a response (`unstable_after`, verified.md Part 4), so a source 8 call that outlives the records request may be frozen or lost. The claims route treats such a call as absent once its 10 second budget has passed (section 9).
 5. **One honesty gate.** Every template line passes through `finalizeLine` (section 12). It enforces copy.md and H1, H4 and H9 at run time, so a recorded value cannot smuggle a banned word into a line.
 6. **TypeScript 7 with Next.js 15.** The task that sets up `packages/web` runs `next build` under the repository's TypeScript 7.0.2. If Next's build-time type check fails under TypeScript 7, `next.config` sets `typescript.ignoreBuildErrors: true`, and the package's `build` script runs `npm run typecheck` before `next build`, so types are still checked on every build. No second TypeScript version is installed. That task records the result on the line below.
-   - Result: not yet checked (tasks.md, task 14.1).
+   - Result, Dec 3, 2026: the `typescript` package at 7.0.2 ships only `lib/tsc.js`, `lib/getExePath.js` and `lib/version.cjs`, with no compiler API. Next.js 15 reads `tsconfig.json` through the TypeScript compiler API (`readConfigFile` and `parseJsonConfigFileContent`) before each build, and `ignoreBuildErrors` skips only the type check. So decision 6 is revised: `packages/web` lists `typescript@^5.9.0` as a dev dependency (5.9.3 installed), used only by Next inside `packages/web`, with `typescript.ignoreBuildErrors: true`. `npm run typecheck` at the root still checks every file with TypeScript 7, and CI runs it before the build.
 
 ## 2. Layout
 
@@ -674,6 +675,32 @@ The example tests listed at the end of requirements.md use the fixtures in secti
 3. County name: in 01:2.2.
 4. Made-up points: accepted on open water or public land, named in the file name and listed in `fixtures/README.md` (section 15.2).
 5. The 405 and 500 messages: in 01:13.1.
+
+## 18. The same service in the browser (requirement 18)
+
+`createRecordsService(deps)` takes the same `ServiceDeps` in both places. Nothing in `packages/records/src` imports `node:*`, so the page can bundle it. What changes:
+
+| Part | Server version | Browser version |
+|---|---|---|
+| HTTP client | `fetchHttpClient(userAgent)` in `http.ts` | `browserHttpClient()` in `packages/web/src/direct/http.ts`: geocoder URLs go to `jsonpGet`, every other URL to `fetch` with `credentials: 'omit'` and `referrerPolicy: 'no-referrer'` |
+| Geocoder | `format=json` | the same URL with `format=jsonp&callback=<name>`, loaded by a script tag |
+| Cache | `MemoryCache` in module scope on the server | `MemoryCache` in module scope in the page |
+| Logger | `consoleLogger` | `silentLogger`, which writes nothing (01:18.7) |
+| Rate limits | requirement 17 | none (01:18.5) |
+| Salt | 16 random bytes at process start | not used |
+
+`jsonpGet(url, signal, doc)` in `packages/web/src/direct/jsonp.ts`:
+
+1. Makes a callback name `whth_<16 random hex digits>` and sets `url`'s `format=jsonp` and `callback=<name>`.
+2. Defines `window[name]` to take one argument. An object resolves the call with `{ status: 200, json }`. Anything else rejects with `NetworkError`.
+3. Adds a script tag with that `src`, `async`, and `referrerPolicy = 'no-referrer'`. A script `error` event rejects with `NetworkError`.
+4. On abort, resolve, or reject, it removes the tag and replaces `window[name]` with a no-op that is then deleted, so a late reply does nothing (P01.28).
+
+`doc` is a parameter, so tests pass a fake document and never load a script.
+
+`sha256.ts` exports `sha256Hex(bytes: Uint8Array): string`, a plain implementation of FIPS 180-4. P01.17 already checks key shape. An example test checks it against `node:crypto` on the test side only.
+
+The page picks the version at build time: `WHTH_MODE=direct` builds the static site, which calls `createRecordsService` in the page; any other value builds the server version, which posts to the routes. Spec 02 holds that switch.
 
 ## 17. Later-work notes
 

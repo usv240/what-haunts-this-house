@@ -13,6 +13,7 @@ Spec 01: Address to records.
 | 0.5 | 2026-11-19 | Kiro | The two corrections in 0.4 are reviewed and accepted: radon by point (01:9.1) and Connecticut disasters skipped (01:5.9, 01:13.9). Both were confirmed against the live APIs. "Carson City" giving "this city" and "District of Columbia" giving "this area" stay as example rows in 01:2.8. No criterion changed. Approved. |
 | 0.6 | 2026-11-22 | Kiro | 01:6.12 and P01.8: installation dates also show a year alone and an M/D/YYYY date, each only with a year from 1800 to the current year; "NULL" and the T form give "no date recorded". |
 | 0.7 | 2026-11-22 | Kiro | Layout only: title is "# Requirements Document" with the spec name below it, requirement headings read "### Requirement N: Title", each block has "**User Story:**" and a "#### Acceptance Criteria" heading. No id or wording changed. |
+| 0.8 | 2026-12-03 | Kiro | Shipping scope for Dec 4, approved by the user on Dec 3, 2026, on the condition that every ghost links to its public source record and nothing is invented. The same records service now runs in two places: on the server (the records and claims routes, for Amplify Hosting) and in the browser (the static site on GitHub Pages). New requirement 18 says what changes in the browser. 01:1.5 and 01:1.6 apply to the server version only. The browser check of every source is in docs/sources/verified.md Part 6. |
 
 ## Introduction
 
@@ -391,6 +392,20 @@ The named limits live in one place in the code, and every criterion below refers
 9. THE records service SHALL hold client keys and counts in server memory only, and SHALL delete each key when its rate window ends, no later than the next access to the rate limit table.
 10. THE records service SHALL NOT write the client IP or the client key to any log or error report (H8).
 
+### Requirement 18: The records service in the browser (static site)
+
+**User Story:** as a judge, I want to open one public link and type an address, so that I see the house without anyone running a server.
+
+#### Acceptance Criteria
+
+1. THE records service SHALL run unchanged in a browser: the same source clients, normalizers, classification, template lines, honesty gate and cache. Only the HTTP client and the clock are swapped.
+2. IN the browser, THE records service SHALL call each source directly from the page, with no proxy, as docs/sources/verified.md Part 6 found possible. 01:1.5 and 01:1.6 apply only to the server version.
+3. IN the browser, THE records service SHALL read the Census geocoder with `format=jsonp` and a callback name made for that one request, and SHALL accept only a reply that calls that name with an object. Every other source SHALL be read with `fetch` and no credentials.
+4. IN the browser, THE cache SHALL live in the page's memory only, with the same keys, 24-hour age limit and 500-entry cap as requirement 12. It SHALL be gone when the page is closed.
+5. IN the browser, THE rate limits of requirement 17 do not apply, because no server of ours is called. Each source applies its own limits.
+6. THE page SHALL say, before the first lookup, that in this version the visitor's browser asks each public source directly, so each source sees the query and the visitor's network address.
+7. THE browser version SHALL keep no address, ZIP code or point in storage, cookies, the URL or logs. It SHALL write no log line.
+8. THE browser version SHALL use the same messages as requirement 13 when a source fails, including a source that the browser cannot reach.
 ## Correctness properties
 
 Each property is a fast-check property test named `P01.<n>: ...`. Tests read recorded fixtures, use fake clients and a fake clock, and never call the network.
@@ -423,6 +438,8 @@ Each property is a fast-check property test named `P01.<n>: ...`. Tests read rec
 | P01.24 | For any timing of source 8 on a fake clock, the record bundle either holds the final NFIP letter facts or marks them "pending"; for a pending bundle, a claims route request with the same ZIP5 returns the same result source 8 produced, or a timeout no later than 10 seconds after source 8 started, and makes no second source 8 call while one is running for that ZIP5; and for any claims route answer time, the App's letter holds the claims if the answer came within 12 seconds and the NFIP timeout message otherwise, and never changes afterwards. | 01:10.8 to 01:10.10, 01:10.12, 01:11.4, 01:11.5 |
 | P01.25 | For any sequence of records route and claims route requests from any set of client IPs, at any times on a fake clock: no client key gets more than `RECORDS_PER_CLIENT` records requests or `CLAIMS_PER_CLIENT` claims requests served in one fixed window; the instance never serves more than `RECORDS_PER_INSTANCE` records requests in one instance window; a refused request calls no source, carries the per-client message when its client is over and the instance message otherwise, and its <n> equals the time left in the window that refused it, rounded up and at least 1; refused requests count toward the windows; each window lasts exactly `WINDOW_SECONDS` from its first request and does not slide; the client IP is the last `X-Forwarded-For` entry, or "no-forwarded-for" when there is none; and no key is held after its window ends. | 01:17.1 to 01:17.7, 01:17.9 |
 | P01.26 | For any county name, the scope word is "this county", "this parish", "this borough" or "this city" exactly when the last word, in any letter case, is "County", "Parish", "Borough" or "City", and "this area" otherwise, including for a missing or empty name; and every disaster and radon line and every message that names the county for that place uses that scope word and no other. | 01:2.8, 01:5.8, 01:9.5, 01:13.6 |
+| P01.27 | For any string, `cleanValue` returns text with no Unicode dash other than U+002D and no format character (category Cf). Added with task 4.4 on Nov 26, 2026, and listed here on Dec 3. | 01:13.7, 01:15.3 |
+| P01.28 | For any reply to a geocoder script call, the browser client accepts it only when it calls the callback name made for that request with an object, and for any other reply, or none by the budget, it gives a failure; the callback and its script tag are gone afterwards. | 01:18.3 |
 
 Example tests, named `01:<req>.<n> ...`, cover the rest. The ones that must exist:
 
