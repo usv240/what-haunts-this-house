@@ -1,0 +1,181 @@
+﻿{
+    "source":  "US EPA, Protect Your Tap: A Quick Check for Lead",
+    "page":  "https://www.epa.gov/ground-water-and-drinking-water/protect-your-tap-quick-check-lead-0",
+    "data_folder":  "https://www3.epa.gov/region1/pyt/data/",
+    "fetched":  "2026-12-03",
+    "page_last_updated":  "November 24, 2026",
+    "terms":  "US federal government work, public domain",
+    "nodes":  [
+                  {
+                      "id":  "dtqn-pyt-fysl",
+                      "question":  "Find Your Water Line/Service Line",
+                      "description":  "\u003cp\u003eIf you have a private well, it may not have a meter. You can look for your water line and continue with the guide.\u003c/p\u003e\u003cp\u003eIf your meter was outside, then the line should enter the home closest to that spot.\u003c/p\u003e \u003cp\u003eIf your meter was inside, then the line should be near it on the same wall.\u003c/p\u003e \u003cp\u003eIf you couldn’t find your meter, look for the service line by checking your basement or first floor, looking first along the exterior walls particularly on the side of the building facing the street. The incoming pipe will come into your home through an external wall or the floor and then connects to the water meter. You should see a valve on it, and it may look something like the picture below. Once you find the pipe, continue to the next section.\u003c/p\u003e \u003cp\u003eIf you couldn\u0027t find your meter because you cannot access your basement, you may still want to learn about how to reduce your exposure to lead in drinking water.\u003c/p\u003e \u003cp style=\"text-align:center;margin:1em auto;\"\u003e\u003cimg alt=\"Photo showing water meter and where pipe/service line comes into the house. Arrow points to area on service line where you should scratch.\" height=\"420\" width=\"560\" src=\"https://www.epa.gov/sites/default/files/2020-02/pyt-service-line.jpg\" /\u003e\u003c/p\u003e \u003cp\u003eI found my water line/service line.\u003c/p\u003e",
+                      "answers":  [
+                                      {
+                                          "text":  "Yes, continue with the guide.",
+                                          "target":  "dtqn-pyt-wypmo"
+                                      },
+                                      {
+                                          "text":  "No, I\u0027d like to skip to \u003cbutton class=\u0027dtn-rye-btn button\u0027\u003eReduce Exposure\u003c/button\u003e",
+                                          "target":  "dtan-pyt-rye"
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "dtqn-pyt-wypmo",
+                      "question":  "What\u0027s Your Pipe Made of?",
+                      "description":  "\u003cp\u003eMy pipe appears to be:\u003c/p\u003e \u003cp style=\"text-align:center;margin:1em auto;\"\u003e\u003cimg alt=\"Collage of pipes: plastic, scratched lead, copper and galvanized steel and valve\" height=\"300\" width=\"900\" src=\"https://www.epa.gov/sites/default/files/2020-02/pyt-pipe-materials.jpg\" /\u003e\u003c/p\u003e",
+                      "answers":  [
+                                      {
+                                          "text":  "Plastic (can be various colors; white, blue, black, green, etc)",
+                                          "target":  "dtqn-pyt-p"
+                                      },
+                                      {
+                                          "text":  "Metal (copper, silver or gray) \u003cdiv class=\"orspacer\"\u003e\u003ca href=\"#\" class=\"orlink\"\u003eOr\u003c/a\u003e\u003c/div\u003e",
+                                          "target":  "dtqn-pyt-dwkom"
+                                      },
+                                      {
+                                          "text":  "I\u0027d like to skip to \u003cbutton class=\u0027dtn-testing-btn button\u0027\u003eTesting\u003c/button\u003e",
+                                          "target":  "dtqn-pyt-tydw"
+                                      },
+                                      {
+                                          "text":  "I\u0027d like to skip to \u003cbutton class=\u0027dtn-rye-btn button\u0027\u003eReduce Exposure\u003c/button\u003e",
+                                          "target":  "dtan-pyt-rye"
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "dtqn-pyt-p",
+                      "question":  "Plastic",
+                      "description":  "\u003cp\u003eYour pipe appears plastic. Plastic is not a source of lead in drinking water.\u003c/p\u003e \u003cp\u003eThere still might be lead in other parts of your plumbing. It might still be good to have your water tested and know how to reduce exposure.\u003c/p\u003e \u003cp style=\"text-align:center;margin:1em auto;\"\u003e\u003cimg alt=\"Close-up of plastic pipes\" height=\"375\" width=\"400\" src=\"https://www.epa.gov/sites/default/files/2020-02/pyt-plastic-pipes.jpg\" /\u003e\u003c/p\u003e",
+                      "answers":  [
+                                      {
+                                          "text":  "Continue with the guide to \u003cbutton class=\u0027dtn-rye-btn button\u0027\u003eReduce Exposure\u003c/button\u003e \u003cdiv class=\"orspacer\"\u003e\u003ca href=\"#\" class=\"orlink\"\u003eOr\u003c/a\u003e\u003c/div\u003e",
+                                          "target":  "dtan-pyt-rye"
+                                      },
+                                      {
+                                          "text":  "I\u0027d like to skip to \u003cbutton class=\u0027dtn-testing-btn button\u0027\u003eTesting\u003c/button\u003e",
+                                          "target":  "dtqn-pyt-tydw"
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "dtqn-pyt-dwkom",
+                      "question":  "Determining what kind of metal",
+                      "description":  "\u003cdiv class=\"l-grid l-grid--2-col\"\u003e \u003cdiv\u003e \u003cp\u003eUse a key or a coin to gently scratch the pipe you found close to where it comes in through the wall or floor and look at what color it is. If it is orange, or pale orange, it is copper. If it is some shade of gray, scratch that section of pipe. If it is hard to scratch and a magnet sticks to the pipe, you may have galvanized steel pipes. If it is soft and a magnet does not stick, you may have lead pipes.\u003c/p\u003e \u003c/div\u003e \u003cdiv\u003e \u003cdiv class=\"box box--related-info\"\u003e \u003cdiv class=\"box__title\"\u003eMaterials You May Need\u003c/div\u003e \u003cdiv class=\"box__content\"\u003e\u003cp\u003eYou may need something to scratch a pipe, like a key or coin and a magnet (any magnet will work) to test your pipes. These tools will be used to determine if your metal pipes are made from galvanized steel, copper or lead.\u003c/p\u003e\u003cp\u003e\u003cspan class=\"figure image center\" style=\"width:600px;\"\u003e\u003cimg alt=\"Materials you may need to scratch a pipe, like a key or coin and a magnet to test your pipes.\" height=\"120\" width=\"600\" class=\"center media-element file-full\" src=\"https://www.epa.gov/sites/default/files/2020-02/pyt-materials-needed.jpg\" /\u003e\u003c/span\u003e\u003c/p\u003e \u003c/div\u003e \u003c/div\u003e \u003c/div\u003e \u003c/div\u003e \u003cdiv\u003e\u003cp style=\"text-align:center;margin:1em auto;\"\u003e\u003cimg alt=\"Photo showing water meter and where pipe/service line comes into the house. Arrow points to area on service line where you should scratch.\" height=\"420\" width=\"560\" src=\"https://www.epa.gov/sites/default/files/2020-02/pyt-service-line-sh.jpg\" /\u003e\u003c/p\u003e \u003cp\u003eWhat did you find out about your pipe?\u003c/p\u003e\u003c/div\u003e",
+                      "answers":  [
+                                      {
+                                          "text":  "My pipe is orange and a magnet won\u0027t stick. It\u0027s likely copper.",
+                                          "target":  "dtqn-pyt-mpatbolap"
+                                      },
+                                      {
+                                          "text":  "My pipe was hard to scratch, and a magnet stuck. It\u0027s likely galvanized steel.",
+                                          "target":  "dtqn-pyt-gsp"
+                                      },
+                                      {
+                                          "text":  "My pipe was easy to scratch, and a magnet didn\u0027t stick. You may have a lead pipe.",
+                                          "target":  "dtqn-pyt-lp"
+                                      },
+                                      {
+                                          "text":  "I can\u0027t tell what color it is.",
+                                          "target":  "dtan-pyt-rye"
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "dtqn-pyt-mpatbolap",
+                      "question":  "Copper Pipes",
+                      "description":  "\u003cp\u003eIf you scratch the pipe and underneath the color of the pipe is orange like a penny and a magnet doesn\u0027t stick to it, your service line is copper. Copper is not a source of lead in drinking water. However, copper exposure in drinking water may also pose a health risk. If you drink water that contains high levels of copper, you may experience nausea, vomiting, stomach cramps, or diarrhea.\u003c/p\u003e \u003cp\u003eYou still may have lead elsewhere in your plumbing. If you are concerned about lead in your drinking water, you can call your local health department or water company to find out about testing your water or visit \u003ca href=\"https://www.epa.gov/safewater\" target=\"_blank\" rel=\"noopener noreferrer\" title=\"Link opens in a new window/tab.\"\u003eepa.gov/safewater\u003c/a\u003e for EPA\u0027s Lead in Drinking Water information. Some states or utilities offer programs to pay for water testing for residents. Contact your state or local water company to learn more.\u003c/p\u003e \u003cp style=\"text-align:center;margin:1em auto;\"\u003e\u003cimg alt=\"Close-up of a copper pipe and penny\" height=\"300\" width=\"575\" src=\"https://www.epa.gov/sites/default/files/2020-02/pyt-copper-pipe.jpg\" /\u003e\u003c/p\u003e",
+                      "answers":  [
+                                      {
+                                          "text":  "Next step: Continue with the Guide to \u003cbutton class=\u0027dtn-rye-btn button\u0027\u003eReduce Exposure\u003c/button\u003e \u003cdiv class=\"orspacer\"\u003e\u003ca href=\"#\" class=\"orlink\"\u003eOr\u003c/a\u003e\u003c/div\u003e",
+                                          "target":  "dtan-pyt-rye"
+                                      },
+                                      {
+                                          "text":  "I\u0027d like to skip to \u003cbutton class=\u0027dtn-testing-btn button\u0027\u003eTesting\u003c/button\u003e",
+                                          "target":  "dtqn-pyt-tydw"
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "dtqn-pyt-gsp",
+                      "question":  "Galvanized Steel Pipes",
+                      "description":  "\u003cp\u003eSteel pipes in older homes may pose a serious risk if they have been connected to lead plumbing at any point. Galvanized steel pipes can trap lead on their inside surface and periodically release those bits of lead, even after lead plumbing is removed. Some galvanized steel pipes have been lined with lead.\u003c/p\u003e \u003cp\u003eIf you are still concerned about lead in your drinking water, you can call your local health department or water company to find out about testing your water or visit \u003ca href=\"https://www.epa.gov/safewater\" target=\"_blank\" rel=\"noopener noreferrer\" title=\"Link opens in a new window/tab.\"\u003eepa.gov/safewater\u003c/a\u003e for EPA\u0027s Lead in Drinking Water information. Some states or utilities offer programs to pay for water testing for residents. Contact your state or local utility company to learn more.\u003c/p\u003e \u003cp style=\"text-align:center;margin:1em auto;\"\u003e\u003cimg alt=\"Closeup of galvanized steel pipe/valve and cross sectioned pipe showing galvanized steel outer pipe and lead lined inner pipe.\" height=\"330\" width=\"600\" src=\"https://www.epa.gov/sites/default/files/2020-02/pyt-gavanized-steel-pipe.jpg\" /\u003e\u003c/p\u003e",
+                      "answers":  [
+                                      {
+                                          "text":  "Next step: Continue with the Guide to \u003cbutton class=\u0027dtn-rye-btn button\u0027\u003eReduce Exposure\u003c/button\u003e \u003cdiv class=\"orspacer\"\u003e\u003ca href=\"#\" class=\"orlink\"\u003eOr\u003c/a\u003e\u003c/div\u003e",
+                                          "target":  "dtan-pyt-rye"
+                                      },
+                                      {
+                                          "text":  "I\u0027d like to skip to \u003cbutton class=\u0027dtn-testing-btn button\u0027\u003eTesting\u003c/button\u003e",
+                                          "target":  "dtqn-pyt-tydw"
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "dtsn-pyt",
+                      "question":  "How can lead enter my drinking water?",
+                      "description":  "\u003cp\u003eIn some cases, lead can enter drinking water through buried pipes that come into your home. These pipes are called \u0027\u0027lead service lines.\u0027\u0027 Service lines are the sections of pipe used to connect a home to the main water line. Lead can leach from these pipes into tap water. In homes served by a lead service line, the service line is the most significant source of lead in drinking water. This guide helps you determine if you have a lead service line and provides additional resources on how to reduce your risk of lead exposure.\u003c/p\u003e \u003cp\u003eLead can also be found in other plumbing materials and faucets. Water that has high acidity or low mineral content can corrode pipes and faucets, causing lead to leach into your drinking water. This happens more readily with hot water.\u003c/p\u003e \u003cp style=\"text-align:center;margin:1em auto;\"\u003e\u003cimg alt=\"Illustration of a service line connecting from a house to the main water line with possible sources of lead. Copper pipe with lead solder made or installed before 1986 contained high levels of lead. A service line that is lead can be a major source of lead contamination in water. Fixtures inside your home may contain lead. Lead particles can attach to the surface of galvanized pipes. Over time, the particles can enter your drinking water, causing elevated lead levels. Goose necks and pigtails are shorter pipes that connect the lead service line to the main and can contain lead.\" height=\"600\" width=\"930\" src=\"https://www.epa.gov/sites/default/files/2020-06/lead-service-line-plp.jpg\" /\u003e\u003c/p\u003e \u003ch3\u003eWhere does your water come from?\u003c/h3\u003e \u003cp\u003eIf you rent or own in a housing complex, you can ask your landlord/property manager for information on your water supply.  (Select one)\u003c/p\u003e",
+                      "answers":  [
+                                      {
+                                          "text":  "Private Well",
+                                          "target":  "dtqn-pyt-ihapw"
+                                      },
+                                      {
+                                          "text":  "Municipal Water (I get a water bill)",
+                                          "target":  "dtqn-pyt-iywcfmws"
+                                      },
+                                      {
+                                          "text":  "I live in a rental property",
+                                          "target":  "dtqn-pyt-yliarp"
+                                      },
+                                      {
+                                          "text":  "I don\u0027t know?",
+                                          "target":  "dtqn-pyt-fywm"
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "dtqn-pyt-fywm",
+                      "question":  "Find Your Water Meter",
+                      "description":  "\u003cp\u003eThe first step is to locate your water meter. Your water meter may be inside: in the basement, crawlspace, or garage.\u003c/p\u003e \u003cp style=\"text-align:center;margin:1em auto;\"\u003e\u003cimg alt=\"Water Meter\" height=\"300\" width=\"400\" src=\"https://www.epa.gov/sites/default/files/2020-02/pyt-water-meter.jpg\" /\u003e\u003c/p\u003e \u003cp\u003eYour water meter may be outside: near your home between the main and the house, on the sidewalk, or in the yard.\u003c/p\u003e \u003cp style=\"text-align:center;margin:1em auto;\"\u003e\u003cimg alt=\"Water Meter\" height=\"275\" width=\"415\" src=\"https://www.epa.gov/sites/default/files/2020-02/pyt-water-meter-2.jpg\" /\u003e\u003c/p\u003e \u003cp\u003eCan you find your water meter?\u003c/p\u003e",
+                      "answers":  [
+                                      {
+                                          "text":  "Continue with the Guide",
+                                          "target":  "dtqn-pyt-fysl"
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "dtqn-pyt-lp",
+                      "question":  "Lead Pipes",
+                      "description":  "\u003cp\u003eIf your pipe can be easily scratched and a magnet doesn\u0027t stick to it then it may be made of lead. Lead pipes are more likely to be found in older cities and homes built before 1986.\u003c/p\u003e \u003cp\u003eThere is no safe level of lead in drinking water. If you have lead pipes you should take actions to reduce your exposure to lead in water. Call your local health department or water company to find out about testing your water or visit \u003ca href=\"https://www.epa.gov/safewater\" target=\"_blank\" rel=\"noopener noreferrer\" title=\"Link opens in a new window/tab.\"\u003eepa.gov/safewater\u003c/a\u003e for EPA\u0027s Lead in Drinking Water information.\u003c/p\u003e \u003cp\u003eYou can contact your water company or a licensed plumber to confirm if the pipe that connects your home to the water main (called the service line) is made from lead and ask about replacement opportunities.\u003c/p\u003e \u003cp\u003eIf you are concerned about blood lead levels, you can consult with a family doctor or pediatrician. State, city, or county departments of health can also provide more information.\u003c/p\u003e \u003cp\u003eVisit \u003ca href=\"https://www.epa.gov/ground-water-and-drinking-water/basic-information-about-lead-drinking-water\" title=\"Link opens in a new window/tab.\" target=\"_blank\" rel=\"noopener noreferrer\"\u003eBasic Information about Lead in Drinking Water\u003c/a\u003e for more information.\u003c/p\u003e \u003cp style=\"text-align:center;margin:1em auto;\"\u003e\u003cimg alt=\"Close-up of lead service line.\" height=\"300\" width=\"550\" src=\"https://www.epa.gov/sites/default/files/2020-02/pyt-lead-sl.jpg\" /\u003e\u003c/p\u003e",
+                      "answers":  [
+                                      {
+                                          "text":  "Next step: Continue with the Guide to \u003cbutton class=\u0027dtn-rye-btn button\u0027\u003eReduce Exposure\u003c/button\u003e",
+                                          "target":  "dtan-pyt-rye"
+                                      },
+                                      {
+                                          "text":  "I\u0027d like to skip to\u003cbutton class=\u0027dtn-testing-btn button\u0027\u003eTesting\u003c/button\u003e",
+                                          "target":  "dtqn-pyt-tydw"
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "dtqn-pyt-tydw",
+                      "question":  "Test Your Drinking Water",
+                      "description":  "\u003cp\u003eEven if you know your service line is not lead, lead can be found in other plumbing materials and faucets. Testing your drinking water is the only way to confirm if lead is present. Since each home has different plumbing, pipes, and materials, test results are likely to be different.\u003c/p\u003e \u003cp\u003eSome states or utilities offer programs to pay for water testing and/or lead service line replacement for residents. Contact your state or local water company for more information.\u003c/p\u003e  \u003cp\u003eU.S. EPA recommends sending samples to a certified laboratory for analysis. Testing costs between $15.00 and $100.00. Certified laboratories for testing are available by contacting your state or your local drinking water company. Carefully follow the directions of the certified laboratory for collecting the water sample and collect the sample from faucets where you drink.\u003c/p\u003e \u003cp\u003e\u003ca href=\"https://www.epa.gov/dwlabcert/contact-information-certification-programs-and-certified-laboratories-drinking-water\" target=\"_blank\" rel=\"noopener noreferrer\" title=\"Link opens in a new window/tab.\"\u003eFind Certified Labs to Test Your Drinking Water for Lead.\u003c/a\u003e\u003c/p\u003e \u003ch4\u003eAdditional Resources\u003c/h4\u003e \u003col style=\"list-style-type: disc;\"\u003e \u003cli\u003e\u003ca href=\"https://www.epa.gov/ground-water-and-drinking-water/protect-your-tap-quick-check-lead\" target=\"_blank\" rel=\"noopener noreferrer\" title=\"Link opens in a new window/tab.\"\u003eLearn more about Protect Your Tap\u003c/a\u003e\u003c/li\u003e \u003cli\u003e\u003ca href=\"https://www.epa.gov/lead/learn-about-lead\" target=\"_blank\" rel=\"noopener noreferrer\" title=\"Link opens in a new window/tab.\"\u003eLearn About Lead, U.S. EPA\u003c/a\u003e\u003c/li\u003e \u003cli\u003e\u003ca href=\"https://www.epa.gov/ground-water-and-drinking-water/basic-information-about-lead-drinking-water\" target=\"_blank\" rel=\"noopener noreferrer\" title=\"Link opens in a new window/tab.\"\u003eBasic Information about Lead in Drinking Water, US EPA\u003c/a\u003e\u003c/li\u003e \u003cli\u003e\u003ca href=\"https://www.cdc.gov/nceh/lead/prevention/sources/water.htm\" target=\"_blank\" rel=\"noopener noreferrer\" title=\"Link opens in a new window/tab.\"\u003eLead in Water, Center for Disease Control (CDC)\u003c/a\u003e\u003c/li\u003e \u003cli\u003e\u003ca href=\"https://www.lslr-collaborative.org\" target=\"_blank\" rel=\"noopener noreferrer\" title=\"Link opens in a new window/tab.\"\u003eLead Service Line Replacement Collaborative\u003c/a\u003e\u003c/li\u003e \u003cli\u003e\u003ca href=\"https://www.epa.gov/ground-water-and-drinking-water/3ts-reducing-lead-drinking-water-toolkit\" target=\"_blank\" rel=\"noopener noreferrer\" title=\"Link opens in new window/tab\"\u003e3 Ts for Reducing Lead in Drinking Water Toolkit\u003c/a\u003e\u003c/li\u003e \u003c/ol\u003e",
+                      "answers":  [
+                                      {
+                                          "text":  "\u003cspan class=\"s2tspacer\"\u003eI\u0027d like to skip to \u003cbutton class=\u0027dtn-rye-btn button\u0027\u003eReduce Exposure\u003c/button\u003e\u003c/span\u003e",
+                                          "target":  "dtan-pyt-rye"
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "dtan-pyt-rye",
+                      "title":  "Reduce Your Exposure",
+                      "description":  "\u003cp\u003eThe tips below will help you reduce exposure to lead in your drinking water.  Lead pipes are more likely to be found in older cities and homes built before 1986. If you have a confirmed lead pipe or lead in your drinking water, you may consider removing all lead sources. Check with your water supplier or town about the best way to replace your lead service line or other lead sources.\u003c/p\u003e \u003cp style=\"text-align:center;margin:1em auto;\"\u003e\u003cimg alt=\"Illustration of steps to reduce your exposure to lead in water. Tub and faucet. If you suspect a lead line, run water at a high volume tap. Everyone should run their kitchen tap to flush the line. Consider using a water filter certified to remove lead. Know when to replace the filter. Use only cold water for drinking, cooking and making baby formula. Boiling water does not remove lead. Regularly clean your faucet\u0027s screen, also known as an aerator.\" height=\"370\" width=\"930\" src=\"https://www.epa.gov/sites/default/files/2021-02/pyt-reduce-exposure.gif\" /\u003e\u003c/p\u003e \u003cp\u003e Bathing and showering should be safe for you and your children, even if the water contains lead. Human skin does not absorb lead.\u003c/p\u003e \u003cp\u003e\u003cstrong\u003eFlush your water before drinking.\u003c/strong\u003e If your tap water hasn’t been used for several hours, it is important to remove lead by running the water through the pipes before drinking or cooking. This is called flushing. Run the water from a high volume tap before drinking to flush your pipes, bringing fresh water into your home. The amount of time to run the water will depend on whether your home has a lead service line or not, and the length of the lead service line (it could be many minutes). Contact your water utility for recommendations about flushing times in your community. Flushing water from a high-volume tap may include taking a shower, doing laundry, or doing a load of dishes. After flushing, this water should be suitable for drinking, cooking, preparation of baby formula, for pets or other consumption. Consider collecting multiple containers of water after flushing to use later for consumption.\u003c/p\u003e \u003cp\u003e\u003cstrong\u003eUse your filter properly.\u003c/strong\u003e If you use a filter, choose a filter certified to remove lead. Read the directions to properly install, use and replace the filter\u0027s cartridge. Using the cartridge after it has expired can make it less effective at removing lead. Do not run hot water through the filter.\u003c/p\u003e \u003cp\u003e\u003cstrong\u003eUse only cold water for cooking and drinking.\u003c/strong\u003e Do not cook with, or drink water from the hot water tap. Hot water can dissolve lead more quickly than cold water. If you need hot water, draw water from the cold tap then heat it. \u003c/p\u003e \u003cp\u003e\u003cstrong\u003eCleaning Your Faucet\u0027s Screen (Aerator).\u003c/strong\u003e In addition to running your water before using it for cooking or drinking it is important to regularly clean your faucet\u0027s screen. If your faucet was manufactured before 1986, it\u0027s possible it has a higher lead content.\u003c/p\u003e \u003cp style=\"text-align:center;margin:0 auto;\"\u003e\u003cimg alt=\"Illustration of a faucet\u0027s screen (aerator) and steps on how to clean it. Step 1, unscrew the end-piece of your faucet where the water comes out. This is the aerator. Make note of how the pieces come off, so you can put this back together. Parts will vary. Step 2, Remove the screen and rinse out the debris. Step 3, Assemble and screw it back on.\" height=\"350\" width=\"600\" src=\"https://www.epa.gov/sites/default/files/2020-02/pyt-clean-faucet-screen.jpg\" /\u003e\u003c/p\u003e \u003cp style=\"text-align:center;margin:0 auto;clear:right;\"\u003e\u003cbr\u003e\u003cbutton class=\"button\" onClick=\"document.getElementById(\u0027cta-start-link\u0027).click();document.getElementById(\u0027dtsn-pyt\u0027).scrollIntoView({behavior:\u0027smooth\u0027});\" role=\"button\"\u003eStart Over\u003c/button\u003e \u003ca class=\"colorbox-inline\" href=\"#colorbox-tmdw\"\u003e\u003cbutton class=\"button\" id=\"dtn-testing-btn-2\"\u003eTesting \u0026amp; Resources\u003c/button\u003e\u003c/a\u003e \u003ca target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://www.epa.gov/aboutepa/forms/feedback-protect-your-tap-0\"\u003e\u003cbutton class=\"button\" role=\"button\" id=\"res-btn\" title=\"Give us your feedback.\"\u003eFeedback\u003c/button\u003e\u003c/a\u003e\u003c/p\u003e"
+                  }
+              ]
+}
