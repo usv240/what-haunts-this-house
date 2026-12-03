@@ -35,6 +35,7 @@ The log holds task entries for spec 01 tasks 2.1 to 2.4, 3.1 to 3.5 and 4.1 to 4
 | 02 ghost house | 6.1, 6.2 | Kiro CLI, Dec 3, third run | the commit that adds task 6 |
 | 03 the letter | 1.1 to 4.1 | Kiro CLI, Dec 3 | f1b4926, 840184d |
 | 04 headline and deploy | 1.1, 2.1, 3.1, 4.1, 5.1 | Kiro CLI, Dec 3 | 86c2a79, 840184d, d83e54d |
+| 04 headline and deploy | 4.2 to 4.5 | Kiro CLI, the server version run approved on Dec 4 | be69fbb, 5463f15, 8f68fa4, and the commit that closes task 4 |
 
 Failed property tests in those tasks were still logged by the reporter (entries 66 to 70 on Dec 3, entry 71, for P02.6, in the second run, and the P02.7 and P02.8 entries in the third run). Each spec's tasks.md holds the notes for its CLI tasks.
 

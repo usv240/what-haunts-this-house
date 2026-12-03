@@ -8,7 +8,7 @@ Kiroween 2026 entry, Costume Contest category. Apache-2.0.
 
 1. Press **Sample: 1300 Perdido St, New Orleans**. Ghosts appear in the drawn house from recorded public replies, with no network call, so the sample works even if a source is down.
 2. Press **Sample: 16 Example Ave, New York (edited)** to see the lead service line ghost in the basement. That address and its inventory row are edited so they point to no real home.
-3. Type your own US address. Your browser asks each public source directly and the house fills in within about ten seconds.
+3. Type your own US address. Your browser asks each public source directly and the house fills in within about ten seconds. A few seconds later, the ghost lines may change to a rewording by Claude Haiku 5.5 on Amazon Bedrock, from the server version below. Each of those lines is marked "Written by a model".
 4. Press any ghost, quiet lamp or list entry to open its source panel: the record as the source sent it, its version, and a link to the public record. Press any "i" for a plain definition.
 5. Scroll to "Questions to ask before you sign" for the letter to the seller or landlord. Copy or print it.
 
@@ -30,12 +30,11 @@ One number from the New York inventory (docs/headline.md): 2,479,527 of its 5,86
 
 | | Static site (live link above) | Server version |
 |---|---|---|
-| Host | GitHub Pages, built by `.github/workflows/pages.yml` | AWS Amplify Hosting, built by `amplify.yml` |
-| Who calls the sources | Your browser, directly. No proxy. | Our Next.js route handlers (`/api/records`, `/api/claims`) |
-| Ghost lines | Templates | Templates, or a sentence from Claude Haiku 5.5 on Amazon Bedrock (`/api/words`) when it passes the number-and-date check |
+| Host | GitHub Pages, built by `.github/workflows/pages.yml` | One AWS Lambda function behind a function URL, from `infra/template.json`. `amplify.yml` is a second way to host it, on Amplify Hosting. |
+| Who calls the sources | Your browser, directly. No proxy. | Our route handlers (`/api/records`, `/api/claims`) |
+| Ghost lines | Templates, or a rewording from the server version's `/api/words` when it answers | Templates, or a sentence from Claude Haiku 5.5 on Amazon Bedrock (`/api/words`) when it passes the number-and-date check |
 | Cache | Page memory, 24 hours, 500 entries | Server memory, same rules |
 | Rate limits | None of ours | 10 lookups per client and 120 per instance per minute |
-
 ### Which sources answer a browser
 
 Checked on Dec 3, 2026 (docs/sources/verified.md Part 6). All eight are read by the static site:
@@ -51,29 +50,71 @@ Checked on Dec 3, 2026 (docs/sources/verified.md Part 6). All eight are read by 
 | EPA radon zones | Yes, CORS |
 | OpenFEMA NFIP redacted claims v3 | Yes, CORS |
 
-Only the model step needs a server, because it needs AWS credentials. On the static site it is off, and the page says so.
+Only the model step needs a server, because it needs AWS credentials. The static site asks the server version's `/api/words` for it, as the next section says.
 
-Privacy: on the static site your browser sends the query to each source, so each source sees the address or point it is asked about and your network address. The page sets no cookie, uses no storage, keeps nothing in the URL, writes no log and loads no analytics. The server version logs only the source name, result kind, HTTP status, duration, tract and county code.
+Privacy: on the static site your browser sends the query to each source, so each source sees the address or point it is asked about and your network address. When the server version answers, the page also sends it the records behind each ghost, without the address: the service line record goes without `street_address`, `zip_code` and `locality`. The page says so under the address field. The page sets no cookie, uses no storage, keeps nothing in the URL, writes no log and loads no analytics. The server version logs only the source name, result kind, HTTP status, duration, tract and county code, and keeps its log for 1 day.
 
-## Deploying the server version (owner steps)
+## Server version
 
-The server version is built and its routes are tested, but it is not deployed. Deploying it needs an AWS account step this machine does not have:
+**Function URL:** https://lplzbyfhi47ami4wxwnw63hshe0taiwc.lambda-url.us-east-1.on.aws
 
-1. In the Amplify console, create an app from the GitHub repository `usv240/what-haunts-this-house`, branch `main`. Authorize the Amplify GitHub app when asked.
-2. Mark it as a monorepo and set the app root to `packages/web`. Amplify reads `amplify.yml`. Framework: Next.js SSR.
-3. Give the app a compute role (Hosting, then Compute settings) with `bedrock:InvokeModel` on the inference profile `us.anthropic.claude-haiku-5-5` and its foundation model in the regions the profile routes to. Enable access to Claude Haiku 5.5 in the Bedrock console if your account asks for it.
-4. Optional environment variables: `WHTH_MODEL_ID` (default `us.anthropic.claude-haiku-5-5`) and `WHTH_BEDROCK_REGION` (default `us-east-1`).
-5. After the first deploy, check which `X-Forwarded-For` entry holds the viewer address (spec 01, 01:17.6). Until then the rate limit may key every client the same.
+It answers POST only, at `/api/records` (body `{"address": "..."}`), `/api/claims` (body `{"zip5": "..."}`) and `/api/words` (body `{"items": [...]}`). Browsers may call it from https://usv240.github.io only.
 
+What it adds to the static site:
+
+- The ghost lines can be reworded by Claude Haiku 5.5 on Amazon Bedrock. The page checks every model line again: any number or date that is not in the record puts the template line back (honesty rule H5). Each model line is marked "Written by a model" in the ghost list, the source panel and the letter on screen. The copied and printed letter carry no mark.
+- If the function is down, slow (8 seconds) or refuses, the page keeps the template lines. The records always come from your browser, so the static site works without the function.
+- The same records and claims routes as the Next.js server version, with the rate limits.
+
+Cost guards:
+
+| Guard | Setting |
+|---|---|
+| Reserved concurrency | 2. At most two requests run at once. |
+| Timeout | 15 seconds per request. The routes stop sooner: 9 seconds for records, 10 for claims, 8 for words. |
+| Model output | At most 1,000 output tokens per call (`MODEL_MAX_TOKENS`). A reply cut short fails to parse, and the page keeps the templates. |
+| CORS | https://usv240.github.io only, POST, `content-type` header, no credentials. |
+| Rate limits | 10 lookups or word requests per client IP and 10 claims requests per minute, keyed by a salted hash of the function URL's source IP. A sent `X-Forwarded-For` is ignored. |
+| Budget | An AWS Budgets alert at 10 US dollars a month, at 80 percent of actual cost and 100 percent of forecast cost. The address is a deploy parameter, never in the repository. |
+| Role | `bedrock:InvokeModel` on the `us.anthropic.claude-haiku-5-5` inference profile and on `anthropic.claude-haiku-5-5` through that profile only, plus `logs:CreateLogStream` and `logs:PutLogEvents` on its own log group. |
+
+### Redeploy it
+
+Needs an AWS account with access to Claude Haiku 5.5 in Amazon Bedrock, and Node.js 22.18 or later.
+
+```
+npm ci
+npm run build:lambda      # bundles packages/lambda into packages/lambda/dist/index.mjs
+```
+
+With the AWS SAM CLI:
+
+```
+sam deploy --template-file infra/template.json --stack-name what-haunts-this-house --resolve-s3 --capabilities CAPABILITY_IAM --parameter-overrides AlertEmail=<your existing budget address>
+```
+
+With the AWS CLI only (this is how it was deployed):
+
+```
+aws cloudformation package --template-file infra/template.json --s3-bucket <a bucket you own> --use-json --output-template-file infra/packaged.json
+aws cloudformation deploy --template-file infra/packaged.json --stack-name what-haunts-this-house --capabilities CAPABILITY_IAM CAPABILITY_AUTO_EXPAND --parameter-overrides AlertEmail=<your existing budget address>
+aws cloudformation describe-stacks --stack-name what-haunts-this-house --query "Stacks[0].Outputs"
+```
+
+Leave out `AlertEmail` to make no budget. `infra/packaged.json` is ignored by git. To point a fork's static site at your function, set `WHTH_SERVER_URL` in `.github/workflows/pages.yml` and put your site's origin in `AllowOrigins` in `infra/template.json`.
+
+### Amplify Hosting (second way)
+
+`amplify.yml` builds the whole Next.js server version, page and routes, on Amplify Hosting. It needs the owner to connect the GitHub repository in the Amplify console, set the app root to `packages/web`, add a compute role with the Bedrock permission above, and, after the first deploy, check which `X-Forwarded-For` entry holds the viewer address (spec 01, 01:17.6). It is not deployed.
 ## How Kiro built this
 
 - **Brief first.** docs/brief.md was written with Claude Code on Nov 14, 2026, before any Kiro work. It is pre-existing work, disclosed here.
 - **Steering.** `.kiro/steering/` holds the product, data, honesty, copy, design and testing rules. The honesty rules H1 to H9 (scope words, "not yet identified", street-level matches, never "safe", numbers from the records, source links, the flood insurance statement, no personal data, "likely serves") are each tested by name.
-- **Specs.** `.kiro/specs/01-address-to-records`, `02-ghost-house`, `03-the-letter` and `04-headline-and-deploy`, each with requirements, design and tasks. The Dec 4 shipping scope is recorded as spec 01 requirements rev 0.8, spec 02 rev 0.2 (the phone layout, Dec 3) and specs 03 and 04 rev 0.1.
+- **Specs.** `.kiro/specs/01-address-to-records`, `02-ghost-house`, `03-the-letter` and `04-headline-and-deploy`, each with requirements, design and tasks. The Dec 4 shipping scope is recorded as spec 01 requirements rev 0.8, spec 02 rev 0.2 (the phone layout, Dec 3), spec 03 rev 0.1 and spec 04 rev 0.2 (the server version on AWS Lambda, approved by the user on Dec 4).
 - **Tests.** Vitest and fast-check. Property tests cover the category normalizer, address matching, query literals, budgets and retries, the cache, every classification, the honesty gate on every line, the bundle, logging privacy, rate limits, the JSONP client, the view model, the letter and the model check. Tests never touch the network: they read recorded fixtures in `fixtures/`, which hold only the test address 1300 Perdido St and the placeholder street EXAMPLE.
 - **Hooks.** `.kiro/hooks/` has a fixture check on save, an evidence log entry when a spec task completes, and a guard that blocks direct edits of the evidence log.
 - **Evidence log.** `.kiro/EVIDENCE.md` is append-only and hash-chained, written only by `scripts/evidence.ts`. The Vitest reporter adds an entry for each failed property test. Check it with `npm run evidence:verify`; CI runs that check.
-- **CLI notes.** Work from Dec 3 ran in the Kiro CLI, where IDE hooks do not fire. The fixture check was run by hand on each new fixture. The evidence task entry could not be written by hand, because the guard hook blocks that command outside the hook; failed property tests were still logged by the reporter. Full suites run in GitHub Actions (`.github/workflows/ci.yml`). In CI run 47065136864 on Dec 3, 381 tests in 29 files passed. `.kiro/README.md` lists every task that has no task entry in the evidence log, and says why none could be added from the CLI without weakening the guard.
+- **CLI notes.** Work from Dec 3 ran in the Kiro CLI, where IDE hooks do not fire. The fixture check was run by hand on each new fixture. The evidence task entry could not be written by hand, because the guard hook blocks that command outside the hook; failed property tests were still logged by the reporter. Full suites run in GitHub Actions (`.github/workflows/ci.yml`). In CI run 47143744035 on Dec 3, 417 tests in 33 files passed. `.kiro/README.md` lists every task that has no task entry in the evidence log, and says why none could be added from the CLI without weakening the guard.
 - **Visual check.** `scripts/visual-check.ts` opens the static build in headless Chrome at 390, 768 and 1440 px, in the day and night themes, on the first screen, after each sample and with a source panel open. It fails if any text, ghost or room number overlaps another, if the page scrolls sideways, if axe-core (colour contrast on) finds a violation, if a ghost is hidden, outside the drawing or under 3:1 against it, or if anything moves with reduced motion set. CI runs it on every push and keeps the screenshots as an artifact.
 
 ## Run it locally
@@ -89,6 +130,7 @@ npm run evidence:verify   # the hash chain in .kiro/EVIDENCE.md
 npm run build:pages       # static site into packages/web/out
 node scripts/visual-check.ts   # Chrome or Edge, headless, on that build at 390, 768 and 1440 px
 npm run build:server      # server version (next build)
+npm run build:lambda      # the function for infra/template.json
 ```
 
 ## Third-party material and pre-existing work
@@ -108,11 +150,12 @@ Direct dependencies:
 | jsdom | 31.0.1 | MIT | page tests |
 | axe-core | 4.14.1 | MPL-2.0 | accessibility tests |
 | cross-env | 10.1.0 | MIT | build script |
+| rolldown | 1.2.19 | MIT | bundles the Lambda function |
 | @types/node, @types/react, @types/react-dom, @types/jsdom | 26.6.6, 19.3.3, 19.3.0, 30.0.0 | MIT | types |
 
 Their own dependencies are listed with licences in `package-lock.json`. No image, font or icon is downloaded: the house and ghosts are drawn in SVG and CSS, and the page uses system fonts.
 
-Model: Claude Haiku 5.5 by Anthropic, through Amazon Bedrock, on the server version only, under the AWS Service Terms and Anthropic's terms for Bedrock.
+Model: Claude Haiku 5.5 by Anthropic, through Amazon Bedrock, called only by the server version, under the AWS Service Terms and Anthropic's terms for Bedrock.
 
 Data sources, all public and keyless:
 
