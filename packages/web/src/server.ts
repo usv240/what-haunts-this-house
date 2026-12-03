@@ -1,5 +1,5 @@
 // Server version only: one records service, limiters and model client per process (spec 01 task 14.2).
-import { BedrockRuntimeClient, ConverseCommand } from '@aws-sdk/client-bedrock-runtime';
+import { BedrockRuntimeClient, ConverseCommand, type ConverseCommandInput } from '@aws-sdk/client-bedrock-runtime';
 import {
   consoleLogger,
   createLimiters,
@@ -8,6 +8,7 @@ import {
   fetchHttpClient,
   type Limiters,
   MemoryCache,
+  MODEL_MAX_TOKENS,
   type ModelClient,
   type PlainRequest,
   type PlainResponse,
@@ -19,19 +20,21 @@ import {
 
 let state: { svc: RecordsService; limits: Limiters; model: ModelClient } | null = null;
 
+/** One Converse request, with the output cap of 04:7.3. */
+export function converseInput(modelId: string, system: string, user: string): ConverseCommandInput {
+  return {
+    modelId,
+    system: [{ text: system }],
+    messages: [{ role: 'user', content: [{ text: user }] }],
+    inferenceConfig: { maxTokens: MODEL_MAX_TOKENS, temperature: 0.2 },
+  };
+}
+
 export function bedrockModel(region: string, modelId: string): ModelClient {
   const client = new BedrockRuntimeClient({ region });
   return {
     async converse(system, user, signal) {
-      const out = await client.send(
-        new ConverseCommand({
-          modelId,
-          system: [{ text: system }],
-          messages: [{ role: 'user', content: [{ text: user }] }],
-          inferenceConfig: { maxTokens: 1500, temperature: 0.2 },
-        }),
-        { abortSignal: signal },
-      );
+      const out = await client.send(new ConverseCommand(converseInput(modelId, system, user)), { abortSignal: signal });
       return (out.output?.message?.content ?? []).map((c) => ('text' in c && typeof c.text === 'string' ? c.text : '')).join('');
     },
   };

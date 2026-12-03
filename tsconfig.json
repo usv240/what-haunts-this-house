@@ -15,5 +15,5 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["scripts", "tests", "packages/records", "vitest.config.ts"]
+  "include": ["scripts", "tests", "packages/records", "packages/lambda", "vitest.config.ts"]
 }

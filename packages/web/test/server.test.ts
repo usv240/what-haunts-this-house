@@ -1,11 +1,11 @@
 // Spec 01 tasks 14.1, 14.2 and 16.3: the Next adapters, the route files and the browser build.
 import { readFileSync } from 'node:fs';
-import { NOT_POST } from '@what-haunts/records';
+import { MODEL_MAX_TOKENS, NOT_POST } from '@what-haunts/records';
 import { describe, expect, it } from 'vitest';
 import * as claims from '../app/api/claims/route.server.ts';
 import * as records from '../app/api/records/route.server.ts';
 import * as words from '../app/api/words/route.server.ts';
-import { toPlainRequest, toResponse } from '../src/server.ts';
+import { converseInput, toPlainRequest, toResponse } from '../src/server.ts';
 
 describe('adapters', () => {
   it('01:16.4 toPlainRequest keeps only X-Forwarded-For; toResponse sets no cookie', async () => {
@@ -19,6 +19,15 @@ describe('adapters', () => {
     const res = toResponse({ status: 400, json: { message: 'm' } });
     expect(res.status).toBe(400);
     expect(res.headers.get('set-cookie')).toBeNull();
+  });
+});
+
+describe('model call', () => {
+  it('04:7.3 each model call asks for at most MODEL_MAX_TOKENS, 1000 output tokens', () => {
+    expect(MODEL_MAX_TOKENS).toBe(1000);
+    const input = converseInput('us.anthropic.claude-haiku-5-5', 'system', 'user');
+    expect(input.inferenceConfig?.maxTokens).toBe(MODEL_MAX_TOKENS);
+    expect(input.modelId).toBe('us.anthropic.claude-haiku-5-5');
   });
 });
 

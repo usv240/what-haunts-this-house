@@ -19,8 +19,8 @@ Built from requirements.md rev 0.2. No separate design: each task is a file or o
   - [x] 3.1 `scripts/headline.ts` runs the grouped query once, normalizes with `normalizeCategory`, and prints the counts; the result goes into docs/headline.md and the page. Red: `scripts/headline.test.ts` sums a recorded grouped reply by normalized category.
 - [ ] 4. Server version
   - [x] 4.1 `amplify.yml` for the monorepo app root `packages/web`. The deploy itself is an account step for the owner (04:4.2).
-  - [ ] 4.2 `packages/lambda/src/handler.ts` routes a function URL event to the three handlers (04:6.1, 04:6.2), and `MODEL_MAX_TOKENS` caps each model call (04:7.3). Red: `packages/lambda/test/handler.test.ts` and the max tokens test in `packages/web/test/server.test.ts`.
-  - [ ] 4.3 `infra/template.json` (04:6.3 to 6.5, 04:7.1 to 7.5) and `npm run build:lambda`. Red: `packages/lambda/test/template.test.ts` reads the template and checks the role, the concurrency, the timeout, the CORS origin and the budget.
+  - [x] 4.2 `packages/lambda/src/handler.ts` routes a function URL event to the three handlers (04:6.1, 04:6.2), and `MODEL_MAX_TOKENS` caps each model call (04:7.3). Red: `packages/lambda/test/handler.test.ts` and the max tokens test in `packages/web/test/server.test.ts`.
+  - [x] 4.3 `infra/template.json` (04:6.3 to 6.5, 04:7.1 to 7.5) and `npm run build:lambda`. Red: `packages/lambda/test/template.test.ts` reads the template and checks the role, the concurrency, the timeout, the CORS origin and the budget.
   - [ ] 4.4 The static site asks the function for model text (04:8). Red: tests in `packages/web/test/page.test.tsx` and `packages/web/test/layout.test.tsx` for the fallback, the stripped items, the marks and the CSP.
   - [ ] 4.5 Deploy, then test the deployed routes with the test address only (04:6.6). Done on a green CI run.
 - [x] 5. README
@@ -31,3 +31,10 @@ Built from requirements.md rev 0.2. No separate design: each task is a file or o
 - 1.1: CI runs 47056476660, 47058029816 and 47059678603 were green.
 - 2.1: the first Pages run, 47059678610, deployed; https://usv240.github.io/what-haunts-this-house/ answered 200. A headless Edge run against the live site opened both samples, ran a live lookup of the test address (all sources answered or were skipped as expected, claims answered), opened a source panel, and found no horizontal scroll at 390 px or 1440 px.
 - 4.1: `amplify.yml` is written. Top-level task 4 stays open: the deploy needs the owner's Amplify console steps, listed in the README.
+
+## Notes (2026-12-04, Kiro CLI)
+
+- Bedrock check before any code: `aws bedrock get-foundation-model-availability` for `anthropic.claude-haiku-5-5` in us-east-1 gave authorization AUTHORIZED, entitlement AVAILABLE and region AVAILABLE. The inference profile `us.anthropic.claude-haiku-5-5` is ACTIVE and routes to us-east-1, us-east-2 and us-west-2. A Converse call capped at 10 output tokens answered through the profile. No console form was needed.
+- 4.2 Red: `npx vitest --run --maxWorkers=1 packages/lambda/test/handler.test.ts packages/web/test/server.test.ts` gave 8 failed of 12. The first reasons were `TypeError: route is not a function` (handler.ts held only `export {}`) and `expected undefined to be 1000` (no `MODEL_MAX_TOKENS` yet). Green: 12 passed, and typecheck passed.
+- 4.3 Red: `packages/lambda/test/template.test.ts` failed with `ENOENT` for infra/template.json. Green: 6 passed. `npm run build:lambda` bundles the handler with rolldown 1.2.19, which was already in the lock file through Vite and is now a direct dev dependency at the same version. The bundle answered a local call on an unknown path with 404.
+- No task entry was written to the log, for the reason in spec 01 tasks.md "Running in the CLI".

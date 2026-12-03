@@ -1,0 +1,149 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Transform": "AWS::Serverless-2016-10-31",
+  "Description": "What Haunts This House: the server routes /api/records, /api/claims and /api/words as one Lambda function behind a function URL (spec 04 requirements 6 and 7).",
+  "Parameters": {
+    "ModelProfileId": {
+      "Type": "String",
+      "Default": "us.anthropic.claude-haiku-5-5",
+      "Description": "The Bedrock inference profile the words route calls (spec 03, 03:4.2)."
+    },
+    "FoundationModelId": {
+      "Type": "String",
+      "Default": "anthropic.claude-haiku-5-5",
+      "Description": "The foundation model behind that profile."
+    },
+    "AlertEmail": {
+      "Type": "String",
+      "Default": "",
+      "NoEcho": true,
+      "Description": "The account's existing budget notification address. Leave empty to make no budget (04:7.5)."
+    }
+  },
+  "Conditions": {
+    "HasAlertEmail": { "Fn::Not": [{ "Fn::Equals": [{ "Ref": "AlertEmail" }, ""] }] }
+  },
+  "Resources": {
+    "LogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": "/aws/lambda/what-haunts-this-house-routes",
+        "RetentionInDays": 1
+      }
+    },
+    "FunctionRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": { "Service": "lambda.amazonaws.com" },
+              "Action": "sts:AssumeRole",
+              "Condition": { "StringEquals": { "aws:SourceAccount": { "Ref": "AWS::AccountId" } } }
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "invoke-one-model-and-write-own-logs",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Sid": "InvokeTheInferenceProfile",
+                  "Effect": "Allow",
+                  "Action": "bedrock:InvokeModel",
+                  "Resource": { "Fn::Sub": "arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/${ModelProfileId}" }
+                },
+                {
+                  "Sid": "InvokeTheModelThroughTheProfileOnly",
+                  "Effect": "Allow",
+                  "Action": "bedrock:InvokeModel",
+                  "Resource": [
+                    { "Fn::Sub": "arn:${AWS::Partition}:bedrock:us-east-1::foundation-model/${FoundationModelId}" },
+                    { "Fn::Sub": "arn:${AWS::Partition}:bedrock:us-east-2::foundation-model/${FoundationModelId}" },
+                    { "Fn::Sub": "arn:${AWS::Partition}:bedrock:us-west-2::foundation-model/${FoundationModelId}" }
+                  ],
+                  "Condition": {
+                    "StringEquals": {
+                      "bedrock:InferenceProfileArn": { "Fn::Sub": "arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/${ModelProfileId}" }
+                    }
+                  }
+                },
+                {
+                  "Sid": "WriteOwnLogs",
+                  "Effect": "Allow",
+                  "Action": ["logs:CreateLogStream", "logs:PutLogEvents"],
+                  "Resource": { "Fn::Sub": "${LogGroup.Arn}" }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "Function": {
+      "Type": "AWS::Serverless::Function",
+      "Properties": {
+        "FunctionName": "what-haunts-this-house-routes",
+        "Description": "The records, claims and words routes. Built by npm run build:lambda.",
+        "CodeUri": "../packages/lambda/dist",
+        "Handler": "index.handler",
+        "Runtime": "nodejs24.x",
+        "Architectures": ["arm64"],
+        "MemorySize": 512,
+        "Timeout": 15,
+        "ReservedConcurrentExecutions": 2,
+        "Role": { "Fn::GetAtt": ["FunctionRole", "Arn"] },
+        "LoggingConfig": { "LogGroup": { "Ref": "LogGroup" } },
+        "Environment": {
+          "Variables": {
+            "WHTH_MODEL_ID": { "Ref": "ModelProfileId" },
+            "WHTH_BEDROCK_REGION": { "Ref": "AWS::Region" },
+            "NODE_OPTIONS": "--enable-source-maps"
+          }
+        },
+        "FunctionUrlConfig": {
+          "AuthType": "NONE",
+          "Cors": {
+            "AllowOrigins": ["https://usv240.github.io"],
+            "AllowMethods": ["POST"],
+            "AllowHeaders": ["content-type"],
+            "AllowCredentials": false,
+            "MaxAge": 600
+          }
+        }
+      }
+    },
+    "Budget": {
+      "Type": "AWS::Budgets::Budget",
+      "Condition": "HasAlertEmail",
+      "Properties": {
+        "Budget": {
+          "BudgetName": "what-haunts-this-house-10usd",
+          "BudgetType": "COST",
+          "TimeUnit": "MONTHLY",
+          "BudgetLimit": { "Amount": 10, "Unit": "USD" }
+        },
+        "NotificationsWithSubscribers": [
+          {
+            "Notification": { "NotificationType": "ACTUAL", "ComparisonOperator": "GREATER_THAN", "Threshold": 80, "ThresholdType": "PERCENTAGE" },
+            "Subscribers": [{ "SubscriptionType": "EMAIL", "Address": { "Ref": "AlertEmail" } }]
+          },
+          {
+            "Notification": { "NotificationType": "FORECASTED", "ComparisonOperator": "GREATER_THAN", "Threshold": 100, "ThresholdType": "PERCENTAGE" },
+            "Subscribers": [{ "SubscriptionType": "EMAIL", "Address": { "Ref": "AlertEmail" } }]
+          }
+        ]
+      }
+    }
+  },
+  "Outputs": {
+    "FunctionUrl": {
+      "Description": "The function URL. The routes are /api/records, /api/claims and /api/words.",
+      "Value": { "Fn::GetAtt": ["FunctionUrl", "FunctionUrl"] }
+    }
+  }
+}

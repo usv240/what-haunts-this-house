@@ -9,6 +9,8 @@ import type { RecordFields, RecordSourceId, Scope } from './types.ts';
 /** 03:4.2: Claude Haiku 5.5, US inference profile, from the Amazon Bedrock model card read on Dec 3, 2026. */
 export const DEFAULT_MODEL_ID = 'us.anthropic.claude-haiku-5-5';
 export const WORDS_BUDGET_MS = 8_000;
+/** 04:7.3: the most output tokens one model call may ask for. A reply cut short fails to parse, and the templates stay. */
+export const MODEL_MAX_TOKENS = 1_000;
 export const MAX_WORDS_ITEMS = 40;
 export const MAX_WORDS_BYTES = 32_768;
 

@@ -17,7 +17,8 @@
     "evidence:verify": "node scripts/evidence.ts verify",
     "check:fixtures": "node scripts/check-fixture.ts --all",
     "build:pages": "npm run build:pages --workspace @what-haunts/web",
-    "build:server": "npm run build --workspace @what-haunts/web"
+    "build:server": "npm run build --workspace @what-haunts/web",
+    "build:lambda": "node packages/lambda/build.ts"
   },
   "devDependencies": {
     "@types/jsdom": "^30.0.0",
@@ -25,6 +26,7 @@
     "axe-core": "^4.14.1",
     "fast-check": "^4.10.3",
     "jsdom": "^31.0.1",
+    "rolldown": "1.2.19",
     "typescript": "^7.0.2",
     "vitest": "^5.1.1"
   }
