@@ -1,6 +1,6 @@
 // Route handlers for the server version (design section 11). Framework-free: plain request in, plain response out.
 import type { Clock, Logger } from './deps.ts';
-import { CLAIMS_PER_CLIENT, MAX_BODY_BYTES, RECORDS_PER_CLIENT, RECORDS_PER_INSTANCE, WINDOW_SECONDS } from './limits.ts';
+import { CLAIMS_PER_CLIENT, MAX_BODY_BYTES, RECORDS_PER_CLIENT, RECORDS_PER_INSTANCE, WINDOW_SECONDS, WORDS_PER_INSTANCE } from './limits.ts';
 import { clientIp, clientKey, FixedWindowLimiter } from './limiter.ts';
 import { ADDRESS_HELP, NOT_POST, SERVER_ERROR, tooManyFromClient, tooManyOnInstance } from './messages.ts';
 import type { RecordsService } from './service.ts';
@@ -20,6 +20,8 @@ export interface Limiters {
   records: FixedWindowLimiter;
   claims: FixedWindowLimiter;
   instance: FixedWindowLimiter;
+  /** 05:3.2: words requests that reach the model, all clients together. */
+  words: FixedWindowLimiter;
   logger: Logger;
 }
 
@@ -30,6 +32,7 @@ export function createLimiters(clock: Clock, salt: Uint8Array, logger: Logger): 
     records: new FixedWindowLimiter(clock, RECORDS_PER_CLIENT, ms),
     claims: new FixedWindowLimiter(clock, CLAIMS_PER_CLIENT, ms),
     instance: new FixedWindowLimiter(clock, RECORDS_PER_INSTANCE, ms),
+    words: new FixedWindowLimiter(clock, WORDS_PER_INSTANCE, ms),
     logger,
   };
 }

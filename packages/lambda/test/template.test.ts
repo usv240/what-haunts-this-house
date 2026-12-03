@@ -45,7 +45,11 @@ describe('infra/template.json', () => {
     const lg = byType('AWS::Logs::LogGroup');
     expect(lg).toHaveLength(1);
     expect(lg[0]!.Properties.RetentionInDays).toBe(1);
-    expect(fn[0]!.Properties.LoggingConfig).toEqual({ LogGroup: { Ref: 'LogGroup' } });
+    expect(fn[0]!.Properties.LoggingConfig.LogGroup).toEqual({ Ref: 'LogGroup' });
+  });
+
+  it('05:3.5 the platform start, end and report lines are dropped: JSON logs, system level WARN, app level INFO', () => {
+    expect(fn[0]!.Properties.LoggingConfig).toEqual({ LogGroup: { Ref: 'LogGroup' }, LogFormat: 'JSON', SystemLogLevel: 'WARN', ApplicationLogLevel: 'INFO' });
   });
 
   it('04:7.1 and 04:7.2 reserved concurrency 2 and a 15 second timeout', () => {

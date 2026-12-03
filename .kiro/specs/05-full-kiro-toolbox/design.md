@@ -116,7 +116,7 @@ The function can be called by anyone. Its spend per hour has five parts. Reserve
 
 Prices: Lambda arm64 compute and requests from the AWS Price List API for us-east-1, read through the AWS MCP server on Dec 3, 2026 (`AWSLambda`, usage types `Lambda-GB-Second-ARM` tier 1 and `Request-ARM`). Claude Haiku 5.5 on the US inference profile, 0.11 and 0.55 USD per million input and output tokens, from third-party listings: the Price List API has no Haiku 5.5 entry (its `model` values hold only "Claude 3 Haiku"). The write-up lists that price as needing confirmation. CloudWatch Logs ingestion at 0.50 USD per GB, from the AWS pricing page.
 
-After: Bedrock 240 x (9,300 x 0.11 + 1,000 x 0.55) / 1,000,000 = about 0.38 USD; total about 0.64 USD. That is under 1 USD but not well under. So `WORDS_PER_INSTANCE` is 1, not 2: 120 calls, Bedrock about 0.19 USD, total about 0.45 USD an hour. Before: about 7,200 x 0.0042 = 30 USD an hour from Bedrock alone.
+After: Bedrock 240 x (9,300 x 0.11 + 1,000 x 0.55) / 1,000,000 = about 0.38 USD; total about 0.64 USD. That is under 1 USD but not well under. So `WORDS_PER_INSTANCE` is 1, not 2: 120 calls, Bedrock about 0.18 USD, data out about 0.01 USD, total about 0.46 USD an hour. Before: about 7,200 x 0.0042 = 30.5 USD an hour from Bedrock alone, 30.9 USD in all.
 
 `packages/lambda/src/cost.ts` computes this from the named constants and from `infra/template.json`, and a test fails if the total reaches 0.50 USD. The page cost of the change: a second words request on one instance within a minute gets 429, and the page keeps its template lines (04:8.2).
 

@@ -97,7 +97,7 @@
         "Timeout": 15,
         "ReservedConcurrentExecutions": 2,
         "Role": { "Fn::GetAtt": ["FunctionRole", "Arn"] },
-        "LoggingConfig": { "LogGroup": { "Ref": "LogGroup" } },
+        "LoggingConfig": { "LogGroup": { "Ref": "LogGroup" }, "LogFormat": "JSON", "SystemLogLevel": "WARN", "ApplicationLogLevel": "INFO" },
         "Environment": {
           "Variables": {
             "WHTH_MODEL_ID": { "Ref": "ModelProfileId" },

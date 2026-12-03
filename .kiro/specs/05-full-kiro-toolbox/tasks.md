@@ -12,10 +12,10 @@ Built from requirements.md rev 0.1 and design.md rev 0.1. Run in the CLI as spec
 
 - [x] 1. Spec
   - [x] 1.1 requirements.md, design.md and this file. Done when committed and pushed.
-- [ ] 2. A lower worst case for the function (requirement 3)
-  - [ ] 2.1 Red: `packages/records/test/words-caps.test.ts` for 05:3.1 to 3.3 and P05.5; `packages/lambda/test/cost.test.ts` for 05:3.4; the template test for 05:3.5. Green: the caps in words.ts and limits.ts, the words limiter, `packages/lambda/src/cost.ts`, the template's log level.
-  - [ ] 2.2 Build, deploy to the existing stack, and check with the test address only. Done when the live words route answers 200 for the test address and 429 for a second request in the same minute.
-  - [ ] 2.3 One real check of the deployed stack through the AWS MCP server, from a Kiro run, with its log in `docs/mcp-runs/`.
+- [-] 2. A lower worst case for the function (requirement 3)
+  - [x] 2.1 Red: `packages/records/test/words-caps.test.ts` for 05:3.1 to 3.3 and P05.5; `packages/lambda/test/cost.test.ts` for 05:3.4; the template test for 05:3.5. Green: the caps in words.ts and limits.ts, the words limiter, `packages/lambda/src/cost.ts`, the template's log level.
+  - [x] 2.2 Build, deploy to the existing stack, and check with the test address only. Done when the live words route answers 200 for the test address and 429 for a second request in the same minute.
+  - [x] 2.3 One real check of the deployed stack through the AWS MCP server, from a Kiro run, with its log in `docs/mcp-runs/`.
 - [ ] 3. The haunted-records MCP server (requirement 2)
   - [ ] 3.1 Red: `packages/mcp/test/quasi.test.ts` (P05.2), `packages/mcp/test/tools.test.ts` (P05.1, P05.3, P05.4, 05:2.5), `packages/mcp/test/protocol.test.ts` (initialize, tools/list, tools/call, unknown method). Green: `packages/mcp/src/`.
   - [ ] 3.2 `npm run build:mcp` bundles the server into the power; `.kiro/settings/mcp.json` starts it. Done when `kiro-cli mcp status` reports it running.
@@ -38,3 +38,13 @@ Built from requirements.md rev 0.1 and design.md rev 0.1. Run in the CLI as spec
   - [ ] 8.1 README "How Kiro built this", and the submission write-up outside the repository.
 
 ## Notes
+
+### Task 2 (2026-12-03, Kiro CLI 3.8.1, engine v3)
+
+- Before any code, a burst of GET requests against the deployed function (each one a 405 from our code, so one billed invocation) reached 63 invocations a second with 40 parallel connections, 162 with 120 and 144 with 300. The rest were throttled by reserved concurrency (HTTP 429 from Lambda). The rate stopped rising past 120 connections, so the limit is on the function side. `MEASURED_INVOCATIONS_PER_SECOND` is 200.
+- Prices: the AWS Price List API through the AWS MCP server (`run_script`, `pricing:GetProducts`): Lambda arm64 0.0000133334 USD per GB-second (tier 1) and 0.20 USD per million requests in us-east-1. Its Bedrock `model` values hold no Claude Haiku 5.5 entry, only "Claude 3 Haiku", so the Haiku price stays the third-party one.
+- 2.1 Red: `npx vitest --run --no-file-parallelism --maxWorkers=1` on the four test files gave 4 failed of 13 and one failed suite: `Cannot find module '../src/cost.ts'`, `expected 32768 to be 8192`, `expected 200 to be 429`, `expected { LogGroup: ... } to deeply equal` the new LoggingConfig, and the fullest house test `expected ... to have a length of 40 but got 21`. P05.5 passed at first only because `WORDS_PER_INSTANCE` did not exist yet, so its loop never ran. With the constant added and no limiter, it failed for the right reason: counterexample two `ok` requests at the same time, `expected 0 to be greater than or equal to 60000`. The Vitest reporter logged that failure. Green: 43 passed in the seven touched files (words caps, cost, template, web words caps, letter, handler, server), and `npm run typecheck` passed.
+- 2.1 the worst-case hour from `worstHour`: after 0.46 USD (Bedrock 0.18, compute 0.05, requests 0.14, logs 0.07, data out 0.01); before 30.9 USD (Bedrock 30.5). With `WORDS_PER_INSTANCE` at 2 the total would have been about 0.64 USD, so it is 1.
+- `scripts/run-record.ts` (with `scripts/run-record.test.ts`) turns a `--output-format stream-json` run into a Markdown run record, with account ids, email addresses, home folder names, keys, IP addresses, Unicode dashes and emoji removed. It was written with its test in one step, as tooling, not Red first.
+- 2.2: `npm run build:lambda`, `aws cloudformation package` to the existing SAM bucket and `aws cloudformation deploy` to stack `what-haunts-this-house` in us-east-1, with no parameter override, so the budget address kept its old value and was never read. Live check with 1300 Perdido St only: records 200 in 2.5 s with 5 findings; words 200 in 3.5 s with model text for 5 of 5 (body 1,426 bytes); a second words request at once 429 in 149 ms, "This app has had too many lookups in the last minute. Please try again in 57 seconds."; a 9,000 character line 400; 22 items 400.
+- 2.3: `kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --model claude-sonnet-5.5 --output-format stream-json` asked Kiro to check the stack through the AWS MCP server. It made one `run_script` call (Lambda GetFunctionConcurrency, GetFunctionConfiguration, GetFunctionUrlConfig, Logs DescribeLogGroups, STS GetCallerIdentity, Budgets DescribeBudget) and found every value as expected: reserved concurrency 2, timeout 15, memory 512, retention 1 day, LogFormat JSON with SystemLogLevel WARN, CORS https://usv240.github.io only, budget 10 USD. Record: `docs/mcp-runs/aws-mcp-stack-check-2026-12-03.md`.

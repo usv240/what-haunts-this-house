@@ -2,7 +2,7 @@
 import type { Logger } from './deps.ts';
 import type { Limiters, PlainRequest, PlainResponse } from './handlers.ts';
 import { clientIp, clientKey } from './limiter.ts';
-import { NOT_POST, SERVER_ERROR, tooManyFromClient } from './messages.ts';
+import { NOT_POST, SERVER_ERROR, tooManyFromClient, tooManyOnInstance } from './messages.ts';
 import { chooseText } from './model-check.ts';
 import type { RecordFields, RecordSourceId, Scope } from './types.ts';
 
@@ -11,8 +11,10 @@ export const DEFAULT_MODEL_ID = 'us.anthropic.claude-haiku-5-5';
 export const WORDS_BUDGET_MS = 8_000;
 /** 04:7.3: the most output tokens one model call may ask for. A reply cut short fails to parse, and the templates stay. */
 export const MODEL_MAX_TOKENS = 1_000;
-export const MAX_WORDS_ITEMS = 40;
-export const MAX_WORDS_BYTES = 32_768;
+/** 05:3.1: the most findings one house can have: 18 hazards, the flood zone, radon and the service line. */
+export const MAX_WORDS_ITEMS = 21;
+/** 05:3.1: the fullest house sends about 7,000 bytes (packages/web/test/words-caps.test.ts). */
+export const MAX_WORDS_BYTES = 8_192;
 
 export interface ModelClient {
   converse(system: string, user: string, signal: AbortSignal): Promise<string>;
@@ -104,6 +106,14 @@ export async function handleWordsRoute(model: ModelClient, limits: Limiters, req
   const items = (body as { items?: unknown } | null)?.items;
   if (!Array.isArray(items) || items.length > MAX_WORDS_ITEMS || !items.every(isWordsItem)) {
     return { status: 400, json: { message: SERVER_ERROR } };
+  }
+  if (items.length > 0) {
+    // 05:3.2: counted only for a request that would reach the model, so a refused body uses none of it.
+    const words = limits.words.hit('instance');
+    if (!words.allowed) {
+      limits.logger.log({ source: 'records-route', kind: 'rate-limited' });
+      return { status: 429, json: { message: tooManyOnInstance(words.retryAfterSeconds) } };
+    }
   }
   return { status: 200, json: { words: await wordsFor(model, items, limits.logger) } };
 }

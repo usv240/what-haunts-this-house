@@ -9,6 +9,8 @@ export const CLAIMS_PER_CLIENT = 10;
 export const RECORDS_PER_INSTANCE = 120;
 /** Requirement 17: the length of every fixed rate window. */
 export const WINDOW_SECONDS = 60;
+/** 05:3.2: words requests that reach the model, per server instance per window, all clients together. */
+export const WORDS_PER_INSTANCE = 1;
 
 /** 01:11.2 */
 export const GEOCODER_BUDGET_MS = 5_000;

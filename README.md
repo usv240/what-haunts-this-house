@@ -73,10 +73,15 @@ Cost guards:
 | Reserved concurrency | 2. At most two requests run at once. |
 | Timeout | 15 seconds per request. The routes stop sooner: 9 seconds for records, 10 for claims, 8 for words. |
 | Model output | At most 1,000 output tokens per call (`MODEL_MAX_TOKENS`). A reply cut short fails to parse, and the page keeps the templates. |
+| Words input | At most 8,192 bytes and 21 items per request (`MAX_WORDS_BYTES`, `MAX_WORDS_ITEMS`), refused with HTTP 400 before any model call. The fullest house, 21 findings, sends about 7,000 bytes. |
+| Model calls | At most 1 words request per instance per minute reaches the model, from all clients together (`WORDS_PER_INSTANCE`). A second one gets HTTP 429, and the page keeps its template lines. |
+| Logs | JSON log format with the system log level at WARN, so Lambda writes no start, end or report line per call. Kept for 1 day. |
 | CORS | https://usv240.github.io only, POST, `content-type` header, no credentials. |
 | Rate limits | 10 lookups or word requests per client IP and 10 claims requests per minute, keyed by a salted hash of the function URL's source IP. A sent `X-Forwarded-For` is ignored. |
 | Budget | An AWS Budgets alert at 10 US dollars a month, at 80 percent of actual cost and 100 percent of forecast cost. The address is a deploy parameter, never in the repository. |
 | Role | `bedrock:InvokeModel` on the `us.anthropic.claude-haiku-5-5` inference profile and on `anthropic.claude-haiku-5-5` through that profile only, plus `logs:CreateLogStream` and `logs:PutLogEvents` on its own log group. |
+
+Worst-case hour, if someone floods the function (`packages/lambda/src/cost.ts`, checked by `packages/lambda/test/cost.test.ts`): about 0.46 US dollars. Bedrock 0.18 (120 model calls of at most 8,919 input and 1,000 output tokens), Lambda compute 0.05 (2 instances for the whole hour), requests 0.14 (200 calls a second, above the 162 a second a burst reached on Dec 3), logs 0.07 and data out 0.01. Before spec 05 the same flood could cost about 30.9 US dollars an hour, almost all of it Bedrock. The Lambda prices come from the AWS Price List API. The Claude Haiku 5.5 price (0.11 and 0.55 US dollars per million input and output tokens) comes from third-party listings, because the Price List API had no entry for it on Dec 3, 2026. The figure assumes nobody can make Lambda replace an instance at will: a new instance starts with a fresh limit.
 
 ### Redeploy it
 

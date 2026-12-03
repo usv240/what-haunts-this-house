@@ -667,3 +667,12 @@ Append-only and hash-chained. Only scripts/evidence.ts writes this file, called 
 - detail: P04.1: 04:8.4 H5 for any text the function sends, the shown line passes the model check or is the template line (packages/web/test/words-client.test.tsx)
 - prev: dfb5064eaefe0a5474d151fbdd4f83e1ae56f22737113fbecab0dd9d3213295d
 - hash: 328e654cc982aa346da0a4f00eddc2413341db802a32823d76a45fb84aed2188
+
+## 75
+
+- at: 2026-12-03T16:29:27.155Z
+- via: reporter
+- event: property test failed
+- detail: P05.5: for any requests at any times, model calls stay within WORDS_PER_INSTANCE per fixed window and never follow an oversize body (packages/records/test/words-caps.test.ts)
+- prev: 328e654cc982aa346da0a4f00eddc2413341db802a32823d76a45fb84aed2188
+- hash: 93615ba8f760dd765fb287b2088ce694ea24dddf065abe2c34fc6d4b531e9aea
