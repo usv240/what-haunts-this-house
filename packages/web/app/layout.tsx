@@ -1,0 +1,41 @@
+import type { Metadata, Viewport } from 'next';
+import React from 'react';
+import './globals.css';
+
+const direct = process.env.NEXT_PUBLIC_WHTH_MODE === 'direct';
+
+// Static build only (02:8.3): scripts from this site and the Census geocoder reply; calls to the source hosts.
+export const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://geocoding.geo.census.gov",
+  "connect-src 'self' https://hazards.fema.gov https://services.arcgis.com https://www.fema.gov https://health.data.ny.gov https://geodata.epa.gov",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "base-uri 'none'",
+  "form-action 'self'",
+  "object-src 'none'",
+].join('; ');
+
+export const metadata: Metadata = {
+  title: 'What Haunts This House',
+  description:
+    'Type a US address. The flood zone, natural hazard ratings, radon zone, disaster declarations and, in New York, the lead service line on public record appear as ghosts in a drawn house, each with its source.',
+  referrer: 'no-referrer',
+};
+
+export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
+
+export default function RootLayout({ children }: { children: React.ReactNode }): React.JSX.Element {
+  return (
+    <html lang="en">
+      <head>{direct ? <meta httpEquiv="Content-Security-Policy" content={CSP} /> : null}</head>
+      <body>
+        <a className="skip" href="#main">
+          Skip to the address field
+        </a>
+        {children}
+      </body>
+    </html>
+  );
+}

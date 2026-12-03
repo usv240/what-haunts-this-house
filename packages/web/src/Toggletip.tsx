@@ -1,0 +1,45 @@
+'use client';
+// The "i" toggletip (spec 02 requirement 6).
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { type Term, TERMS } from './terms.ts';
+
+export function Toggletip({ term }: { term: Term }): React.JSX.Element {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const wrap = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    const onFocus = (e: FocusEvent): void => {
+      if (wrap.current && !wrap.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('focusin', onFocus);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('focusin', onFocus);
+    };
+  }, [open]);
+  return (
+    <span className="tip" ref={wrap}>
+      <button type="button" className="tip-btn" aria-label={`About ${term}`} aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
+        i
+      </button>
+      <span id={id} role="status" className={open ? 'tip-text open' : 'tip-text'}>
+        {open ? TERMS[term] : ''}
+      </span>
+    </span>
+  );
+}
+
+/** A term followed by its toggletip. */
+export function T({ term, children }: { term: Term; children?: React.ReactNode }): React.JSX.Element {
+  return (
+    <span className="term">
+      {children ?? term}
+      <Toggletip term={term} />
+    </span>
+  );
+}

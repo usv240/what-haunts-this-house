@@ -1,0 +1,135 @@
+'use client';
+// The drawn house, its ghosts and its quiet rooms (spec 02 requirement 3, design section 5).
+import React from 'react';
+import { GhostForm } from './Ghost.tsx';
+import { ROOM_LABELS, type Room, ROOMS } from './rooms.ts';
+import type { GhostView, QuietView, ViewModel } from './view.ts';
+
+const ROW_Y: Readonly<Record<Room, number>> = { roof: 19, attic: 27, walls: 42, ground: 62, basement: 86, yard: 70 };
+
+/** Where a ghost button sits over the drawing, in percent of the box. */
+export function ghostPosition(g: Pick<GhostView, 'room' | 'slot' | 'of'>): { left: number; top: number } {
+  if (g.room === 'yard') {
+    const side = g.slot % 2 === 0 ? 8 : 92;
+    return { left: side, top: ROW_Y.yard - Math.floor(g.slot / 2) * 13 };
+  }
+  const span = g.room === 'roof' ? 44 : 56;
+  const left = g.of === 1 ? 50 : 50 - span / 2 + (span * g.slot) / (g.of - 1);
+  return { left, top: ROW_Y[g.room] };
+}
+
+function Drawing({ vm }: { vm: ViewModel }): React.JSX.Element {
+  const lit = (r: Room): string => (vm.byRoom[r].quiet.length > 0 && vm.byRoom[r].ghosts.length === 0 ? 'room lit' : 'room');
+  const years = vm.disasterYears;
+  return (
+    <svg className="house-svg" viewBox="0 0 400 560" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" className="sky-top" />
+          <stop offset="1" className="sky-bottom" />
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="400" height="430" fill="url(#sky)" />
+      <circle className="moon" cx="340" cy="52" r="22" />
+      <rect className="earth" x="0" y="430" width="400" height="130" />
+      {/* Roof and chimney. */}
+      <rect className="wall" x="262" y="62" width="26" height="60" />
+      <path className={lit('roof')} d="M44 172 L200 52 L356 172 Z" />
+      <path className="eave" d="M36 176 L200 46 L364 176" />
+      {/* Attic: a door frame with one mark per year with a declaration, drawn still. */}
+      <path className={lit('attic')} d="M110 168 L200 98 L290 168 Z" />
+      <rect className="frame" x="186" y="122" width="28" height="44" />
+      {years.map((y, i) => {
+        const yy = 162 - (i * 38) / Math.max(1, years.length - 1);
+        return <line key={y} className="mark" x1="214" x2="222" y1={yy} y2={yy} />;
+      })}
+      {/* Upper floor with two shuttered windows. */}
+      <rect className={lit('walls')} x="60" y="172" width="280" height="130" />
+      <rect className="window" x="96" y="200" width="56" height="60" />
+      <rect className="shutter" x="84" y="200" width="12" height="60" />
+      <rect className="shutter" x="152" y="200" width="12" height="60" />
+      <rect className="window" x="248" y="200" width="56" height="60" />
+      <rect className="shutter" x="236" y="200" width="12" height="60" />
+      <rect className="shutter" x="304" y="200" width="12" height="60" />
+      {/* Ground floor with the door and the floorboards. */}
+      <rect className={lit('ground')} x="60" y="302" width="280" height="128" />
+      <rect className="door" x="178" y="340" width="44" height="90" rx="3" />
+      <path className="boards" d="M60 424 H340 M60 416 H340" />
+      {/* Basement: the service line comes in from the street to the sink; the cellar floor. */}
+      <rect className={lit('basement')} x="72" y="436" width="256" height="104" />
+      <path className="pipe-line" d="M0 470 H130 V420" />
+      <rect className="sink" x="112" y="398" width="40" height="10" rx="2" />
+      <path className="cellar-floor" d="M72 536 H328" />
+      <text className="street-label" x="6" y="462">street main</text>
+      {/* Yard. */}
+      <path className="grass" d="M0 430 Q20 422 40 430 T80 430 M320 430 Q340 422 360 430 T400 430" />
+    </svg>
+  );
+}
+
+export function House({ vm, onOpen }: { vm: ViewModel; onOpen: (key: string) => void }): React.JSX.Element {
+  return (
+    <div className="house-wrap">
+      <div className="house" role="group" aria-label="The house. Each ghost is a record rated high. Press a ghost to see its record.">
+        <Drawing vm={vm} />
+        {vm.ghosts.map((g) => {
+          const pos = ghostPosition(g);
+          return (
+            <button
+              key={g.key}
+              type="button"
+              className={`ghost ${g.motion}`}
+              style={{ left: `${pos.left}%`, top: `${pos.top}%` }}
+              aria-label={`${g.name}. ${g.item.line}`}
+              onClick={() => onOpen(g.key)}
+            >
+              <GhostForm motion={g.motion} />
+            </button>
+          );
+        })}
+      </div>
+      <ul className="rooms" aria-label="Rooms of the house">
+        {ROOMS.map((r) => {
+          const { ghosts, quiet } = vm.byRoom[r];
+          if (ghosts.length === 0 && quiet.length === 0) return null;
+          return (
+            <li key={r} className={ghosts.length ? 'room-card haunted' : 'room-card quiet'}>
+              <h3>{ROOM_LABELS[r]}</h3>
+              {ghosts.length ? (
+                <ul className="chips">
+                  {ghosts.map((g) => (
+                    <li key={g.key}>
+                      <button type="button" className="chip chip-ghost" onClick={() => onOpen(g.key)}>
+                        {g.name}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {quiet.length ? (
+                <ul className="chips">
+                  {quiet.map((q) => (
+                    <li key={q.key}>
+                      <QuietLamp q={q} onOpen={onOpen} />
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+function QuietLamp({ q, onOpen }: { q: QuietView; onOpen: (key: string) => void }): React.JSX.Element {
+  const rating = typeof q.item.record.rating === 'string' && q.item.kind === 'hazard' ? `: ${q.item.record.rating}` : ': quiet';
+  return (
+    <button type="button" className="chip chip-quiet" onClick={() => onOpen(q.key)}>
+      <span className="lamp" aria-hidden="true" />
+      {q.name}
+      {rating}
+    </button>
+  );
+}

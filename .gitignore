@@ -14,3 +14,4 @@ amplify_outputs.json
 .DS_Store
 Thumbs.db
 .kiro/EVIDENCE.md.lock
+next-env.d.ts

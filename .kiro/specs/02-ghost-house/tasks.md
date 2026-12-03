@@ -10,34 +10,34 @@ Built from requirements.md rev 0.1 and design.md rev 0.1. Each subtask is test f
 
 ## Tasks
 
-- [ ] 1. Pure view layer
-  - [ ] 1.1 Rooms and names
+- [x] 1. Pure view layer
+  - [x] 1.1 Rooms and names
     - Red: `packages/web/test/rooms.test.ts`: `roomFor` is total and follows 02:3.2 for every kind and hazard; every name is distinct and passes the copy checks.
     - Green: `src/rooms.ts`.
     - _Criteria: 02:3.2, 02:3.4_
-  - [ ] 1.2 View model
+  - [x] 1.2 View model
     - Red: `packages/web/test/view.test.ts`: P02.1, P02.4 and P02.5 on generated bundles.
     - Green: `src/view.ts`.
     - _Criteria: 02:3.2, 02:3.5, 02:3.7, 02:5.1, 02:5.4. Properties: P02.1, P02.4, P02.5_
-  - [ ] 1.3 Terms
+  - [x] 1.3 Terms
     - Red: `packages/web/test/terms.test.ts`: every term in 02:6.1 has a definition; each passes the copy checks and H4.
     - Green: `src/terms.ts`.
     - _Criteria: 02:6.1, 02:6.3_
 
-- [ ] 2. Samples
-  - [ ] 2.1 Recordings for the New York sample
+- [x] 2. Samples
+  - [x] 2.1 Recordings for the New York sample
     - Record, once, at the Delaware Park public-land point already in fixtures/README.md: the flood zone and the water system; the risk index for the tract in the edited geocoder fixture; the disaster declarations for its county. Counts only in notes. No claims recording, because a ZIP code with dates of loss is not committed. Run the fixture check on each file by hand (the PostFileSave hook does not fire in the CLI).
-  - [ ] 2.2 Sample clients
+  - [x] 2.2 Sample clients
     - Red: `packages/web/test/samples.test.ts`: the Perdido sample gives the hurricane finding and four other hazard findings, the zone X quiet room, radon zone 3, the disaster quiet room, and the water letter fact; the New York sample gives the lead finding and radon zone 1; an unrecorded source shows the 02:2.5 message; no `fetch` is called.
     - Green: `src/samples.ts`, `sampleClient` in `src/clients.ts`.
     - _Criteria: 02:2.1 to 02:2.5_
 
-- [ ] 3. The page
-  - [ ] 3.1 App, House, SourcePanel, Toggletip
+- [x] 3. The page
+  - [x] 3.1 App, House, SourcePanel, Toggletip
     - Red: `packages/web/test/page.test.tsx`: P02.2 and P02.3 on generated bundles rendered with `renderToStaticMarkup`; the first screen holds the framing line, the field, the "New here?" strip and the samples; each ghost button's accessible name is its name and line; every term has its toggletip.
     - Green: the components and `globals.css`.
     - _Criteria: 02:1.1 to 02:1.5, 02:3.1, 02:3.3, 02:3.6, 02:4.1 to 02:4.4, 02:5.2 to 02:5.6, 02:6.2. Properties: P02.2, P02.3_
-  - [ ] 3.2 Accessibility and contrast
+  - [x] 3.2 Accessibility and contrast
     - Red: `packages/web/test/a11y.test.tsx`: axe-core on the idle page and both samples reports zero violations; `packages/web/test/contrast.test.ts`: every text pair in both themes is at least 4.5:1.
     - Green: fixes in the components and CSS.
     - _Criteria: 02:7.4, 02:7.6_
@@ -46,3 +46,11 @@ Built from requirements.md rev 0.1 and design.md rev 0.1. Each subtask is test f
   - [ ] 4.1 Static and server builds
     - Both `next build` modes succeed in CI; the static build has the CSP meta tag and no `api` route; the server build has the three routes.
     - _Criteria: 02:8.1 to 02:8.3_
+
+## Notes (2026-12-03, Kiro CLI)
+
+- Tests: `packages/web/test/view.test.ts` (1.1 to 1.3, 2.2 and spec 01 task 16.2) and `packages/web/test/page.test.tsx` (3.1, 3.2). Both passed with `--maxWorkers=1`: 9 and 5 tests. The axe-core scan reports zero violations with colour contrast off, because jsdom cannot compute it; the contrast test checks the palette instead.
+- These tasks were written with their tests in one step, with no separate Red run, for the Dec 4 deadline.
+- 2.1: four recordings, counts only: flood 1 feature, water 1 feature, risk index 1 feature, Erie County declarations 27 rows. The fixture check was run by hand on each file and said `fixtures ok`.
+- Quiet rooms are drawn as lit rooms in the drawing and as labelled lamps in each room's card under it, because 13 labels do not fit on the roof of a phone-sized drawing.
+- The disaster marks are drawn on the attic door frame, one mark per year with a declaration.

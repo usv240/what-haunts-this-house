@@ -1,0 +1,234 @@
+{
+  "metadata": {
+    "skip": 0,
+    "select": "disasterNumber, declarationType, incidentType, declarationTitle, declarationDate, incidentBeginDate",
+    "rundate": "2026-12-03T07:27:28.178Z",
+    "top": 1000,
+    "filter": "fipsStateCode eq '36' and fipsCountyCode eq '029'",
+    "format": "json",
+    "metadata": true,
+    "orderby": "declarationDate DESC",
+    "entityname": "DisasterDeclarationsSummaries",
+    "version": "v2",
+    "url": "/api/open/v2/DisasterDeclarationsSummaries?%24filter=fipsStateCode+eq+%2736%27+and+fipsCountyCode+eq+%27029%27&%24select=disasterNumber%2CdeclarationType%2CincidentType%2CdeclarationTitle%2CdeclarationDate%2CincidentBeginDate&%24orderby=declarationDate+desc&%24count=true&%24top=1000&%24skip=0",
+    "count": 27
+  },
+  "DisasterDeclarationsSummaries": [
+    {
+      "disasterNumber": 4694,
+      "declarationType": "DR",
+      "incidentType": "Snowstorm",
+      "declarationTitle": "SEVERE WINTER STORM AND SNOWSTORM",
+      "declarationDate": "2023-03-15T00:00:00.000Z",
+      "incidentBeginDate": "2022-12-23T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 3590,
+      "declarationType": "EM",
+      "incidentType": "Winter Storm",
+      "declarationTitle": "SEVERE WINTER STORM",
+      "declarationDate": "2022-12-26T00:00:00.000Z",
+      "incidentBeginDate": "2022-12-23T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 3589,
+      "declarationType": "EM",
+      "incidentType": "Winter Storm",
+      "declarationTitle": "SEVERE WINTER STORM AND SNOWSTORM",
+      "declarationDate": "2022-11-20T00:00:00.000Z",
+      "incidentBeginDate": "2022-11-18T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 4480,
+      "declarationType": "DR",
+      "incidentType": "Biological",
+      "declarationTitle": "COVID-19 PANDEMIC",
+      "declarationDate": "2020-03-20T00:00:00.000Z",
+      "incidentBeginDate": "2020-01-20T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 3434,
+      "declarationType": "EM",
+      "incidentType": "Biological",
+      "declarationTitle": "COVID-19",
+      "declarationDate": "2020-03-13T00:00:00.000Z",
+      "incidentBeginDate": "2020-01-20T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 4472,
+      "declarationType": "DR",
+      "incidentType": "Severe Storm",
+      "declarationTitle": "SEVERE STORMS, STRAIGHT-LINE WINDS, AND FLOODING",
+      "declarationDate": "2019-12-19T00:00:00.000Z",
+      "incidentBeginDate": "2019-10-31T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 4204,
+      "declarationType": "DR",
+      "incidentType": "Snowstorm",
+      "declarationTitle": "SEVERE WINTER STORM, SNOWSTORM, AND FLOODING",
+      "declarationDate": "2014-12-22T00:00:00.000Z",
+      "incidentBeginDate": "2014-11-17T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 3351,
+      "declarationType": "EM",
+      "incidentType": "Hurricane",
+      "declarationTitle": "HURRICANE SANDY",
+      "declarationDate": "2012-10-28T00:00:00.000Z",
+      "incidentBeginDate": "2012-10-27T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 1857,
+      "declarationType": "DR",
+      "incidentType": "Severe Storm",
+      "declarationTitle": "SEVERE STORMS AND FLOODING",
+      "declarationDate": "2009-09-01T00:00:00.000Z",
+      "incidentBeginDate": "2009-08-08T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 1665,
+      "declarationType": "DR",
+      "incidentType": "Severe Storm",
+      "declarationTitle": "SEVERE STORMS AND FLOODING",
+      "declarationDate": "2006-10-24T00:00:00.000Z",
+      "incidentBeginDate": "2006-10-12T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 3268,
+      "declarationType": "EM",
+      "incidentType": "Snowstorm",
+      "declarationTitle": "LAKE EFFECT SNOWSTORM",
+      "declarationDate": "2006-10-15T00:00:00.000Z",
+      "incidentBeginDate": "2006-10-12T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 3262,
+      "declarationType": "EM",
+      "incidentType": "Hurricane",
+      "declarationTitle": "HURRICANE KATRINA EVACUATION",
+      "declarationDate": "2005-09-30T00:00:00.000Z",
+      "incidentBeginDate": "2005-08-29T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 1534,
+      "declarationType": "DR",
+      "incidentType": "Severe Storm",
+      "declarationTitle": "SEVERE STORMS AND FLOODING",
+      "declarationDate": "2004-08-03T00:00:00.000Z",
+      "incidentBeginDate": "2004-05-13T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 3186,
+      "declarationType": "EM",
+      "incidentType": "Other",
+      "declarationTitle": "POWER OUTAGE",
+      "declarationDate": "2003-08-23T00:00:00.000Z",
+      "incidentBeginDate": "2003-08-14T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 1404,
+      "declarationType": "DR",
+      "incidentType": "Snowstorm",
+      "declarationTitle": "SEVERE WINTER STORM",
+      "declarationDate": "2002-03-01T00:00:00.000Z",
+      "incidentBeginDate": "2001-12-24T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 3170,
+      "declarationType": "EM",
+      "incidentType": "Snowstorm",
+      "declarationTitle": "SNOW",
+      "declarationDate": "2001-12-31T00:00:00.000Z",
+      "incidentBeginDate": "2001-12-24T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 1391,
+      "declarationType": "DR",
+      "incidentType": "Fire",
+      "declarationTitle": "FIRES AND EXPLOSIONS",
+      "declarationDate": "2001-09-11T00:00:00.000Z",
+      "incidentBeginDate": "2001-09-11T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 3157,
+      "declarationType": "EM",
+      "incidentType": "Snowstorm",
+      "declarationTitle": "SNOW",
+      "declarationDate": "2000-12-04T00:00:00.000Z",
+      "incidentBeginDate": "2000-11-19T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 3155,
+      "declarationType": "EM",
+      "incidentType": "Other",
+      "declarationTitle": "WEST NILE VIRUS",
+      "declarationDate": "2000-10-11T00:00:00.000Z",
+      "incidentBeginDate": "2000-05-22T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 1335,
+      "declarationType": "DR",
+      "incidentType": "Severe Storm",
+      "declarationTitle": "SEVERE STORMS AND FLOODING",
+      "declarationDate": "2000-07-21T00:00:00.000Z",
+      "incidentBeginDate": "2000-05-03T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 3136,
+      "declarationType": "EM",
+      "incidentType": "Snowstorm",
+      "declarationTitle": "SNOW",
+      "declarationDate": "1999-01-15T00:00:00.000Z",
+      "incidentBeginDate": "1999-01-01T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 1233,
+      "declarationType": "DR",
+      "incidentType": "Severe Storm",
+      "declarationTitle": "SEVERE STORMS AND FLOODING",
+      "declarationDate": "1998-07-07T00:00:00.000Z",
+      "incidentBeginDate": "1998-06-25T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 3107,
+      "declarationType": "EM",
+      "incidentType": "Snowstorm",
+      "declarationTitle": "SEVERE BLIZZARD",
+      "declarationDate": "1993-03-17T00:00:00.000Z",
+      "incidentBeginDate": "1993-03-13T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 734,
+      "declarationType": "DR",
+      "incidentType": "Snowstorm",
+      "declarationTitle": "SNOW MELT & ICE JAMS",
+      "declarationDate": "1985-03-22T00:00:00.000Z",
+      "incidentBeginDate": "1985-03-22T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 527,
+      "declarationType": "DR",
+      "incidentType": "Snowstorm",
+      "declarationTitle": "SNOWSTORMS",
+      "declarationDate": "1977-02-05T00:00:00.000Z",
+      "incidentBeginDate": "1977-02-05T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 3027,
+      "declarationType": "EM",
+      "incidentType": "Snowstorm",
+      "declarationTitle": "SNOWSTORMS",
+      "declarationDate": "1977-01-29T00:00:00.000Z",
+      "incidentBeginDate": "1977-01-29T00:00:00.000Z"
+    },
+    {
+      "disasterNumber": 494,
+      "declarationType": "DR",
+      "incidentType": "Severe Ice Storm",
+      "declarationTitle": "ICE STORM,SEVERE STORMS & FLOODING",
+      "declarationDate": "1976-03-19T00:00:00.000Z",
+      "incidentBeginDate": "1976-03-19T00:00:00.000Z"
+    }
+  ]
+}

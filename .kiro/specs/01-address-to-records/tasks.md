@@ -302,7 +302,7 @@ Rules for all tasks:
     - Red: `test/sha256.test.ts`: `01:12.3 sha256Hex matches node:crypto` on the empty string, "abc", a 1,000-byte input and a property over random bytes. Fails because `src/sha256.ts` is missing.
     - Green: `src/sha256.ts`; `cache.ts` and `limiter.ts` use it.
     - _Criteria: 01:12.3, 01:18.1_
-  - [ ] 16.2 JSONP geocoder client and the browser HTTP client
+  - [x] 16.2 JSONP geocoder client and the browser HTTP client
     - Red: `packages/web/test/jsonp.test.ts` on a fake document: P01.28; the URL holds `format=jsonp` and the callback name; a reply that is not an object fails; an abort removes the tag; `browserHttpClient` sends geocoder URLs to `jsonpGet` and others to `fetch` with `credentials: 'omit'`.
     - Green: `packages/web/src/direct/jsonp.ts` and `packages/web/src/direct/http.ts`.
     - _Criteria: 01:18.2, 01:18.3. Properties: P01.28_

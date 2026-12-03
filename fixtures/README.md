@@ -20,3 +20,15 @@ Each point is open water or public land, never a building. Coordinates are longi
 - -72.6808, 41.7652: public land, lawn in Bushnell Park, Hartford, CT. Chosen to read the radon layer's Connecticut county code without a leading zero (`CountyFIPS` "9003", zone 3), and to supply the second recorded feature (CT0640011) in `water/synthetic-overlap.json`. Used by `radon/leading-zero-public-land-bushnell-park-hartford.json`.
 
 Two points were tried for the flood hazard case and not kept, because neither gave `SFHA_TF` "T": -90.435, 30.03 in the Bonnet Carre Spillway, Louisiana (no feature), and -90.08, 30.045 in open water on Lake Pontchartrain (`SFHA_TF` "F"). No recorded fixture uses them.
+
+## Added on Dec 3, 2026
+
+Recorded for the built-in New York sample on the page (spec 02, task 2.1), at the Delaware Park point above or for the public places the edited geocoder fixture already names. No address, ZIP code or coordinate is in these files.
+
+- `nfhl/delaware-park-buffalo.json`: the flood zone at the Delaware Park point (zone X, `SFHA_TF` "F").
+- `water/delaware-park-buffalo.json`: the water system boundary at the Delaware Park point (NY1400422).
+- `nri/buffalo-city-hall-tract.json`: the National Risk Index for the census tract of Buffalo City Hall, a public building, as in the edited geocoder fixture.
+- `disasters/erie-page-1.json`: the disaster declarations for Erie County, NY (27 rows).
+- `nylsl/grouped-categories.json`: the inventory's row count per `sl_category` (27 groups), from `scripts/headline.ts`. Counts only.
+
+No NFIP claims recording was made for the New York sample, because a ZIP code with years of loss is not committed for a New York place. The sample says so.
