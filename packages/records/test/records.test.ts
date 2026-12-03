@@ -19,11 +19,12 @@ import { ADDRESS_HELP, MESSAGES, messageFor, NYLSL_OUTSIDE_NY, OTHERS_BELOW } fr
 import { readLiteral } from '../src/soql.ts';
 import { FLOOD_FIELDS, floodUrl, nriUrl, parseFlood, parseNri, parseRadon, parseWater } from '../src/sources/arcgis.ts';
 import { buildUrl as geocoderUrl, parse as parseGeocoder } from '../src/sources/geocoder.ts';
-import { nylslUrl, nylslWhere, parseNylsl, parseNylslMetadata, streetCore } from '../src/sources/nylsl.ts';
+import { SEVERITY } from '../src/normalize/category.ts';
+import { type MatchedRow, nylslUrl, nylslWhere, parseNylsl, parseNylslMetadata, streetCore } from '../src/sources/nylsl.ts';
 import { claimsUrl, parseClaimsPage, parseDisasterPage, type Declaration } from '../src/sources/openfema.ts';
 import { createRecordsService } from '../src/service.ts';
 import type { Finding, QuietRoom, RecordBundle } from '../src/types.ts';
-import { arbAnyText, arbHousePart } from './arbitraries.ts';
+import { arbAnyText, arbHousePart, TABLE_SPELLINGS } from './arbitraries.ts';
 import { CaptureLogger } from './capture-logger.ts';
 import { FakeClock } from './fake-clock.ts';
 import { FakeHttp, type Step } from './fake-http.ts';
@@ -206,6 +207,38 @@ describe('classification', () => {
     const out = classifyServiceLine(rows, { ...ctx(), currentYear: 2026, linkFor: () => 'https://example.org/r' });
     expect(out.finding?.line).toBe(
       'The New York inventory lists the service line at this address as lead. Customer side: Lead including lead-lined. Public side: Copper. Public side installed: 1950-01-01. Customer side installed: no date recorded.',
+    );
+  });
+  it('P01.7: street rows are used only without address rows, and the most serious category wins in any row order', () => {
+    const arbRow = fc.record({
+      spelling: fc.constantFrom(...TABLE_SPELLINGS, ['', 'unknown'] as const, ['Err:508', 'unknown'] as const),
+      street: fc.boolean(),
+    });
+    const lc = { ...ctx(), currentYear: 2026, linkFor: () => 'https://example.org/r' as const };
+    fc.assert(
+      fc.property(fc.array(arbRow, { minLength: 1, maxLength: 8 }), fc.infiniteStream(fc.nat()), (spec, seeds) => {
+        const rows: MatchedRow[] = spec.map(({ spelling: [sl], street }) => ({
+          row: { locality: 'BUFFALO', street_address: street ? 'EXAMPLE AVE' : '16 EXAMPLE AVE', zip_code: '14202', current_public_side_sl: 'Lead', customer_sl_material: 'Unknown', public_sl_installation_or: '0', customer_sl_installation: '0', sl_category: sl, building_type: null, note: null },
+          match: street ? 'street' : 'address',
+        }));
+        const hasAddress = spec.some((r) => !r.street);
+        const used = spec.filter((r) => r.street === !hasAddress);
+        const expected = SEVERITY.find((c) => used.some((r) => r.spelling[1] === c));
+        const shuffled = [...rows];
+        const it = seeds[Symbol.iterator]();
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = it.next().value % (i + 1);
+          [shuffled[i], shuffled[j]] = [shuffled[j]!, shuffled[i]!];
+        }
+        for (const list of [rows, shuffled]) {
+          const out = classifyServiceLine(list, lc);
+          const item = (out.finding ?? out.quiet)!;
+          expect(item.record.category).toBe(expected);
+          expect(item.record.match).toBe(hasAddress ? 'address-level' : 'street-level');
+          expect(item.record.rows).toBe(used.length);
+          expect(item.scope).toBe(hasAddress ? 'address' : 'street');
+        }
+      }),
     );
   });
   it('P01.19: unknown lines say not yet identified; street lines say this street and hold no digits', () => {

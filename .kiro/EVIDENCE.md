@@ -622,3 +622,12 @@ Append-only and hash-chained. Only scripts/evidence.ts writes this file, called 
 - detail: P01.14: claim years are sorted, distinct and sum to the rows; incomplete reads give no years (packages/records/test/records.test.ts)
 - prev: 5e4ab62842d38090d0bd834ee4d1d520fe48f1e56457022367233b92cdc429a1
 - hash: 43bea80557b0b5f0441f4eec41823e285d852b684b60bd0e02df60a4f388fbe8
+
+## 70
+
+- at: 2026-12-03T07:58:12.967Z
+- via: reporter
+- event: property test failed
+- detail: P01.7: street rows are used only without address rows, and the most serious category wins in any row order (packages/records/test/records.test.ts)
+- prev: 43bea80557b0b5f0441f4eec41823e285d852b684b60bd0e02df60a4f388fbe8
+- hash: 686302a80bc9e5d0c6b1edef7851680c549882fbdf6e6927e79d925403014438

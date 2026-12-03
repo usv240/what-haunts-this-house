@@ -682,3 +682,8 @@ Each task adds its Red run here before any code: the task id, the command, the s
 - 16.2: `packages/web/test/view.test.ts`. 16.3: `packages/web/test/server.test.ts` (no `node:` import in the browser modules) and the samples tests, which run the same service with a fixture client.
 - No separate Red run for these tasks.
 - 15.1: CI run 47060327476 on commit 3fe4c6c was green: typecheck, the full test suite, the fixture check, the evidence check and both web builds. A scan of every tracked file, except the lock file, the evidence log and the recorded JSON, found no em or en dash.
+
+### Freeze check: P01.7 (2026-12-03, Kiro CLI)
+
+- A check of every property id in design.md against the test names found no test for P01.7, although task 9.4 is ticked. The property test is now in `test/records.test.ts`: `P01.7: street rows are used only without address rows, and the most serious category wins in any row order`. It passes against the code from task 9.4.
+- The code existed, so there was no true Red run. To show the test fails for the right reason, `classifyServiceLine` was changed in the working tree to take the first row's category. The test failed with `expected 'no service' to be 'lead'`, and the Vitest reporter logged it as evidence entry 70. The change was then undone; it was never committed.
