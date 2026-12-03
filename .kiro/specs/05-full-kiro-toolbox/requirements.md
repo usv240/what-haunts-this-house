@@ -60,8 +60,9 @@ Words used below:
 3. THE largest words request a real house sends SHALL fit within `MAX_WORDS_BYTES`.
 4. THE worst-case hour SHALL be computed in a test from the named limits, the template's reserved concurrency and memory, and the prices, and SHALL be under 0.50 US dollars. The prices and where each came from SHALL be written next to the constants.
 5. THE function's platform log lines (start, end and report) SHALL be dropped with a system log level of WARN, and the log retention SHALL stay 1 day.
-6. THE new function SHALL be deployed to the existing stack and checked with the test address only. The README and the write-up SHALL show the new figures.
-7. THE page SHALL be unchanged: when the words route refuses, the page keeps its template lines, as 04:8.2 says.
+6. THE model parameters of the template SHALL have an allowed pattern that no wildcard fits, so a deploy value cannot widen the role. Found by the AWS Core power's CloudFormation review on Dec 3, 2026.
+7. THE new function SHALL be deployed to the existing stack and checked with the test address only. The README and the write-up SHALL show the new figures.
+8. THE page SHALL be unchanged: when the words route refuses, the page keeps its template lines, as 04:8.2 says.
 
 ### Requirement 4: Custom agents with agent hooks
 

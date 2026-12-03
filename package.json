@@ -13,12 +13,15 @@
   },
   "scripts": {
     "test": "vitest --run",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p packages/web",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p packages/web && tsc --noEmit -p packages/mcp",
     "evidence:verify": "node scripts/evidence.ts verify",
     "check:fixtures": "node scripts/check-fixture.ts --all",
     "build:pages": "npm run build:pages --workspace @what-haunts/web",
     "build:server": "npm run build --workspace @what-haunts/web",
-    "build:lambda": "node packages/lambda/build.ts"
+    "build:lambda": "node packages/lambda/build.ts",
+    "build:mcp": "node packages/mcp/build.ts",
+    "check:mcp": "node packages/mcp/build.ts --check",
+    "privacy:sweep": "node scripts/privacy-sweep.ts"
   },
   "devDependencies": {
     "@types/jsdom": "^30.0.0",

@@ -1,0 +1,5 @@
+{
+  "extends": "../web/tsconfig.json",
+  "compilerOptions": { "plugins": [] },
+  "include": ["src/**/*.ts", "test/**/*.ts", "build.ts"]
+}

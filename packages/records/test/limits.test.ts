@@ -7,6 +7,7 @@ const expected: ReadonlyArray<[string, string, number]> = [
   ['01:17 named limits', 'CLAIMS_PER_CLIENT', 10],
   ['01:17 named limits', 'RECORDS_PER_INSTANCE', 120],
   ['01:17 named limits', 'WINDOW_SECONDS', 60],
+  ['05:3.2', 'WORDS_PER_INSTANCE', 1],
   ['01:11.2', 'GEOCODER_BUDGET_MS', 5_000],
   ['01:11.3', 'SOURCE_BUDGET_MS', 5_000],
   ['01:11.3', 'LOOKUP_BUDGET_MS', 9_000],

@@ -52,6 +52,16 @@ describe('infra/template.json', () => {
     expect(fn[0]!.Properties.LoggingConfig).toEqual({ LogGroup: { Ref: 'LogGroup' }, LogFormat: 'JSON', SystemLogLevel: 'WARN', ApplicationLogLevel: 'INFO' });
   });
 
+  it('05:3.6 the model parameters cannot widen the role: no wildcard fits their pattern', () => {
+    for (const name of ['ModelProfileId', 'FoundationModelId']) {
+      const p = t.Parameters[name] as { Default?: string; AllowedPattern?: string };
+      expect(p.AllowedPattern).toBe('^[a-z0-9][a-z0-9.:-]*$');
+      const re = new RegExp(p.AllowedPattern!);
+      expect(re.test(String(p.Default))).toBe(true);
+      for (const bad of ['*', 'us.anthropic.*', 'anthropic.claude-haiku-5-5/*', '']) expect(re.test(bad)).toBe(false);
+    }
+  });
+
   it('04:7.1 and 04:7.2 reserved concurrency 2 and a 15 second timeout', () => {
     expect(fn[0]!.Properties.ReservedConcurrentExecutions).toBe(2);
     expect(fn[0]!.Properties.Timeout).toBe(15);

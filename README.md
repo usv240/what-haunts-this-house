@@ -85,7 +85,7 @@ Worst-case hour, if someone floods the function (`packages/lambda/src/cost.ts`, 
 
 ### Redeploy it
 
-Needs an AWS account with access to Claude Haiku 5.5 in Amazon Bedrock, and Node.js 22.18 or later.
+Needs an AWS account with access to Claude Haiku 5.5 in Amazon Bedrock, and Node.js 22.18 or later. The template reserves 2 concurrent executions, and Lambda keeps 10 unreserved, so the account's concurrency quota must be at least 12. A new account at the default quota of 10 fails at create time.
 
 ```
 npm ci

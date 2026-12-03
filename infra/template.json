@@ -6,11 +6,13 @@
     "ModelProfileId": {
       "Type": "String",
       "Default": "us.anthropic.claude-haiku-5-5",
+      "AllowedPattern": "^[a-z0-9][a-z0-9.:-]*$",
       "Description": "The Bedrock inference profile the words route calls (spec 03, 03:4.2)."
     },
     "FoundationModelId": {
       "Type": "String",
       "Default": "anthropic.claude-haiku-5-5",
+      "AllowedPattern": "^[a-z0-9][a-z0-9.:-]*$",
       "Description": "The foundation model behind that profile."
     },
     "AlertEmail": {

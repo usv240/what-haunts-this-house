@@ -676,3 +676,21 @@ Append-only and hash-chained. Only scripts/evidence.ts writes this file, called 
 - detail: P05.5: for any requests at any times, model calls stay within WORDS_PER_INSTANCE per fixed window and never follow an oversize body (packages/records/test/words-caps.test.ts)
 - prev: 328e654cc982aa346da0a4f00eddc2413341db802a32823d76a45fb84aed2188
 - hash: 93615ba8f760dd765fb287b2088ce694ea24dddf065abe2c34fc6d4b531e9aea
+
+## 76
+
+- at: 2026-12-03T16:40:10.667Z
+- via: reporter
+- event: property test failed
+- detail: P05.4: for any arguments with a key outside the schema, or a value naming a quasi-identifier field, the server refuses and calls no source (packages/mcp/test/tools.test.ts)
+- prev: 93615ba8f760dd765fb287b2088ce694ea24dddf065abe2c34fc6d4b531e9aea
+- hash: 9cd738551c9a46662fd0b43df2fe2975ce969717586217dab533fe9982b26988
+
+## 77
+
+- at: 2026-12-03T16:40:10.968Z
+- via: reporter
+- event: property test failed
+- detail: P05.2: the guard refuses any text holding a quasi-identifier, and passes text of ghost names, scope words and counts unchanged (packages/mcp/test/quasi.test.ts)
+- prev: 9cd738551c9a46662fd0b43df2fe2975ce969717586217dab533fe9982b26988
+- hash: 19606c3461336d2347326e3f0e0820f340e365aea42b2da5b12b5113d9d342d9

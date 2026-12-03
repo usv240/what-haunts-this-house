@@ -1,0 +1,24 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "haunted-records",
+  "version": "0.1.0",
+  "description": "Read the public records about a US home (flood zone, FEMA National Risk Index, disaster declarations, EPA radon zone, EPA water system boundaries, NFIP claims, New York lead service lines) without exposing the home: count-only tools, the quasi-identifier rules and the ghost-line style from What Haunts This House.",
+  "author": { "name": "What Haunts This House", "url": "https://github.com/usv240/what-haunts-this-house" },
+  "keywords": [
+    "flood zone",
+    "radon",
+    "lead service line",
+    "National Risk Index",
+    "FEMA",
+    "EPA",
+    "NFIP",
+    "census tract",
+    "quasi-identifier",
+    "home buyer",
+    "public records",
+    "ghost"
+  ],
+  "homepage": "https://usv240.github.io/what-haunts-this-house/",
+  "repository": "https://github.com/usv240/what-haunts-this-house",
+  "license": "Apache-2.0"
+}

@@ -23,6 +23,7 @@ jobs:
       - run: npm test
       - run: npm run check:fixtures
       - run: npm run evidence:verify
+      - run: npm run check:mcp
       - run: npm run build:pages
         env:
           NEXT_TELEMETRY_DISABLED: '1'

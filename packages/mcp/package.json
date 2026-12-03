@@ -1,0 +1,11 @@
+{
+  "name": "@what-haunts/mcp",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The haunted-records MCP server: read-only, count-only tools over the app's own records service (spec 05 requirement 2).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "dependencies": {
+    "@what-haunts/records": "*"
+  }
+}

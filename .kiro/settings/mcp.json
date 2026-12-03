@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "haunted-records": {
+      "command": "node",
+      "args": ["powers/haunted-records/server/haunted-records-mcp.mjs"],
+      "env": {},
+      "timeout": 30000,
+      "autoApprove": ["records_for_address", "claims_count", "explain_ghost"]
+    }
+  }
+}

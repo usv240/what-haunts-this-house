@@ -56,6 +56,11 @@ export function findAddresses(text: string): string[] {
   return found;
 }
 
+/** Every street address in the text, allowed ones included, with where it is. */
+export function findAllAddresses(text: string): Array<{ index: number; text: string }> {
+  return [...text.matchAll(addressPattern())].map((m) => ({ index: m.index ?? 0, text: m[0] }));
+}
+
 export function redactAddresses(text: string): string {
   return text.replace(addressPattern(), (m) => (isAllowedAddress(m) ? m : '[address removed]'));
 }
