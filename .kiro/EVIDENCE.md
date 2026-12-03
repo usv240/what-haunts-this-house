@@ -640,3 +640,21 @@ Append-only and hash-chained. Only scripts/evidence.ts writes this file, called 
 - detail: P02.6: for any ghosts per room and any width from 360 to 1440 px, no marker touches a ghost or another marker (packages/web/test/layout.test.tsx)
 - prev: 686302a80bc9e5d0c6b1edef7851680c549882fbdf6e6927e79d925403014438
 - hash: f25ce1215e01f30cd033f30dddf7021a5f9e57bb8a09c0b52f1824a55fcb5054
+
+## 72
+
+- at: 2026-12-03T12:52:19.865Z
+- via: reporter
+- event: property test failed
+- detail: P02.7: every ghost names its source and the value that made it a ghost, in its card, the list and its panel (packages/web/test/explain.test.tsx)
+- prev: f25ce1215e01f30cd033f30dddf7021a5f9e57bb8a09c0b52f1824a55fcb5054
+- hash: bbce3be23f72ed35cea73679d971cd30c785aca85cce063cabb02c43f986296f
+
+## 73
+
+- at: 2026-12-03T12:52:19.871Z
+- via: reporter
+- event: property test failed
+- detail: P02.8: every risk index panel gives the rule with both values, and a hazard is a ghost iff its own rating is high (packages/web/test/explain.test.tsx)
+- prev: bbce3be23f72ed35cea73679d971cd30c785aca85cce063cabb02c43f986296f
+- hash: dfb5064eaefe0a5474d151fbdd4f83e1ae56f22737113fbecab0dd9d3213295d

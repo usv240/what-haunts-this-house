@@ -10,13 +10,14 @@ import {
 } from '@what-haunts/records';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { liveClient, MODE } from './clients.ts';
+import { LCRR_LABEL, LCRR_LINE, LCRR_LINK, NY_ONLY_FIRST_SCREEN } from './explain.ts';
 import { HEADLINE } from './headline.ts';
-import { House } from './House.tsx';
+import { FloodNoteText, House } from './House.tsx';
 import { Letter } from './Letter.tsx';
 import { runSample, SAMPLES, type Sample } from './samples.ts';
 import { type PanelItem, SourcePanel } from './SourcePanel.tsx';
 import { T } from './Toggletip.tsx';
-import { viewModel, withClaims } from './view.ts';
+import { panelFor, viewModel, withClaims } from './view.ts';
 
 export type Phase =
   | { kind: 'idle' }
@@ -120,13 +121,7 @@ export function App({ initial = { kind: 'idle' }, mode = MODE }: { initial?: Pha
   const bundle = phase.kind === 'shown' ? phase.bundle : null;
   const vm = bundle ? viewModel(bundle) : null;
   const lineOf = (f: Finding): string => chooseText(words[f.id], f.line, f.record, f.scope, f.source);
-  let panel: PanelItem | null = null;
-  if (vm && panelKey && phase.kind === 'shown') {
-    const g = vm.ghosts.find((x) => x.key === panelKey);
-    const q = vm.quiet.find((x) => x.key === panelKey);
-    if (g) panel = { title: g.name, item: g.item, line: lineOf(g.item), sampleNote: phase.sampleNote };
-    else if (q) panel = { title: `${q.name}: quiet room`, item: q.item, line: q.item.line, sampleNote: phase.sampleNote };
-  }
+  const panel: PanelItem | null = vm && panelKey && phase.kind === 'shown' ? panelFor(vm, panelKey, lineOf, phase.sampleNote) : null;
 
   return (
     <>
@@ -166,6 +161,13 @@ export function App({ initial = { kind: 'idle' }, mode = MODE }: { initial?: Pha
               </button>
             ))}
           </div>
+          <p className="note ny-only">
+            {NY_ONLY_FIRST_SCREEN} {LCRR_LINE} Source:{' '}
+            <a href={LCRR_LINK} target="_blank" rel="noopener noreferrer">
+              {LCRR_LABEL}
+            </a>
+            .
+          </p>
           {mode === 'direct' ? <p className="note">{PRIVACY_NOTE}</p> : null}
         </section>
 
@@ -210,6 +212,7 @@ export function App({ initial = { kind: 'idle' }, mode = MODE }: { initial?: Pha
                     {g.name}
                   </button>
                   <p>{lineOf(g.item)}</p>
+                  <p className="raised">{g.raisedBy}</p>
                   {g.item.kind === 'service-line' ? (
                     <p className="small">
                       <T term="service line" /> <T term="galvanized requiring replacement" />
@@ -232,6 +235,7 @@ export function App({ initial = { kind: 'idle' }, mode = MODE }: { initial?: Pha
                     {q.name}
                   </button>
                   <p>{q.item.line}</p>
+                  {q.note ? <FloodNoteText note={q.note} /> : null}
                   {q.item.kind === 'disaster-history' ? (
                     <p className="small">
                       <T term="disaster declaration" />

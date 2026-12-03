@@ -8,7 +8,9 @@ import {
   type QuietRoom,
   type RecordBundle,
 } from '@what-haunts/records';
+import { type FloodNote, floodQuietNote, raisedBy, ratingRule, type RoomNote, serviceLineNote } from './explain.ts';
 import { ghostName, motionFor, quietName, type Room, roomFor, ROOMS } from './rooms.ts';
+import type { PanelItem } from './SourcePanel.tsx';
 
 export interface GhostView {
   key: string;
@@ -16,6 +18,8 @@ export interface GhostView {
   name: string;
   room: Room;
   motion: string;
+  /** Which record raised the ghost (02:3.9). */
+  raisedBy: string;
   /** Position among the ghosts of its room, and how many share it. */
   slot: number;
   of: number;
@@ -25,11 +29,14 @@ export interface QuietView {
   item: QuietRoom;
   name: string;
   room: Room;
+  /** Why a quiet flood zone room is quiet while other flood records are on file (02:3.10). */
+  note: FloodNote | null;
 }
+export type RoomItems = { ghosts: GhostView[]; quiet: QuietView[]; notes: RoomNote[] };
 export interface ViewModel {
   ghosts: GhostView[];
   quiet: QuietView[];
-  byRoom: Readonly<Record<Room, { ghosts: GhostView[]; quiet: QuietView[] }>>;
+  byRoom: Readonly<Record<Room, RoomItems>>;
   checked: Checked[];
   messages: string[];
   floodInsurance: string | null;
@@ -38,9 +45,11 @@ export interface ViewModel {
 }
 
 export function viewModel(b: RecordBundle): ViewModel {
-  const ghosts: GhostView[] = b.findings.map((f, i) => ({ key: `g${i}:${f.id}`, item: f, name: ghostName(f), room: roomFor(f), motion: motionFor(f), slot: 0, of: 1 }));
-  const quiet: QuietView[] = b.quietRooms.map((q, i) => ({ key: `q${i}:${q.id}`, item: q, name: quietName(q), room: roomFor(q) }));
-  const byRoom = Object.fromEntries(ROOMS.map((r) => [r, { ghosts: [] as GhostView[], quiet: [] as QuietView[] }])) as Record<Room, { ghosts: GhostView[]; quiet: QuietView[] }>;
+  const ghosts: GhostView[] = b.findings.map((f, i) => ({ key: `g${i}:${f.id}`, item: f, name: ghostName(f), room: roomFor(f), motion: motionFor(f), raisedBy: raisedBy(f, b.place.scopeWord), slot: 0, of: 1 }));
+  const quiet: QuietView[] = b.quietRooms.map((q, i) => ({ key: `q${i}:${q.id}`, item: q, name: quietName(q), room: roomFor(q), note: floodQuietNote(b, q) }));
+  const byRoom = Object.fromEntries(ROOMS.map((r): [Room, RoomItems] => [r, { ghosts: [], quiet: [], notes: [] }])) as Record<Room, RoomItems>;
+  const sl = serviceLineNote(b);
+  if (sl) byRoom.basement.notes.push(sl);
   for (const g of ghosts) byRoom[g.room].ghosts.push(g);
   for (const q of quiet) byRoom[q.room].quiet.push(q);
   for (const r of ROOMS) byRoom[r].ghosts.forEach((g, i, all) => Object.assign(g, { slot: i, of: all.length }));
@@ -59,6 +68,16 @@ export function viewModel(b: RecordBundle): ViewModel {
     quietHouse: b.quietHouseLine,
     disasterYears,
   };
+}
+
+/** The source panel for a ghost or quiet room key (02:4.2, 02:3.9, 02:3.10, 02:4.5). */
+export function panelFor(vm: ViewModel, key: string, lineOf: (f: Finding) => string, sampleNote: string | null): PanelItem | null {
+  const g = vm.ghosts.find((x) => x.key === key);
+  if (g) return { title: g.name, item: g.item, line: lineOf(g.item), notes: [g.raisedBy, ratingRule(g.item)].filter((s): s is string => s !== null), sampleNote };
+  const q = vm.quiet.find((x) => x.key === key);
+  if (!q) return null;
+  const notes = [...(q.note ? [q.note.why, ...q.note.others] : []), ratingRule(q.item)].filter((s): s is string => s !== null);
+  return { title: `${q.name}: quiet room`, item: q.item, line: q.item.line, notes, sampleNote };
 }
 
 /** Puts the claims facts in the bundle once they arrive (02:5.5). */

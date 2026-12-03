@@ -403,3 +403,13 @@ Findings:
 - Every other source answers a browser directly.
 - A browser cannot set `User-Agent`. Calls from the static site go without the descriptive one in data.md. Calls from the server version keep it.
 - So the static site on GitHub Pages can read all eight sources. Only the model step on Amazon Bedrock needs the server, because it needs AWS credentials.
+
+## Part 7. Facts cited on the page (Dec 3, 2026)
+
+These are not record sources. The page cites them as plain lines with a link, and reads nothing from them at lookup time.
+
+### EPA: service line inventories (Lead and Copper Rule Revisions)
+
+- Page: `https://www.epa.gov/ground-water-and-drinking-water/revised-lead-and-copper-rule`, read on Dec 3, 2026 with no key.
+- It says EPA's guidance helps water systems "comply with the Lead and Copper Rule Revisions requirement to prepare and maintain an inventory of service line materials by October 16, 2024."
+- The page line: "EPA rules required water systems to prepare and maintain an inventory of service line materials by October 16, 2024." It sits on the first screen and in the basement card for an address outside New York State (spec 02 criteria 1.6 and 3.11).

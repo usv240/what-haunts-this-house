@@ -1,6 +1,8 @@
 // Visual check (spec 02 task 5.2). Opens the static build in headless Chrome or Edge at 390, 768 and
-// 1440 px wide, with reduced motion set, on the first screen and after each sample. It fails when any
-// piece of text, ghost button or room number overlaps another, or when the page scrolls sideways.
+// 1440 px wide, in the day and night themes, with reduced motion set, on the first screen, after each sample and with a
+// source panel open. It fails when any piece of text, ghost button or room number overlaps another, when the page
+// scrolls sideways, when axe-core (colour contrast on) finds a violation, when a ghost is hidden, outside the drawing or
+// under 3:1 against it, or when anything animates with reduced motion set (02:7.5, 02:7.7).
 //   node scripts/visual-check.ts                      serve packages/web/out (npm run build:pages first)
 //   node scripts/visual-check.ts --url <https url>    check a deployed copy instead
 //   node scripts/visual-check.ts --shots <dir>        also save one full-page PNG per width and state
@@ -198,6 +200,59 @@ async function until(cdp: Cdp, expression: string, ms: number): Promise<boolean>
   return false;
 }
 
+/**
+ * Runs in the page (02:7.7). Every ghost sits inside the drawing at full opacity, and its body or its
+ * outline is at least 3:1 against the drawing behind its centre (WCAG 2.2 1.4.11). With reduced motion
+ * set, nothing is animating.
+ */
+const GHOSTS = String.raw`(() => {
+  const rgb = (s) => { const m = /rgba?\(([^)]+)\)/.exec(s || ''); return m ? m[1].split(/[\s,\/]+/).filter(Boolean).slice(0, 3).map(Number) : null; };
+  const lum = (c) => { const v = c.map((x) => x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const problems = [];
+  const house = document.querySelector('.house');
+  const ghosts = [...document.querySelectorAll('button.ghost')];
+  let lowest = Infinity;
+  if (house) {
+    for (const g of ghosts) {
+      const name = (g.getAttribute('aria-label') || '').split('.')[0];
+      // elementsFromPoint sees only the viewport, so bring the ghost into view first.
+      g.scrollIntoView({ block: 'center', inline: 'center' });
+      const b = g.getBoundingClientRect();
+      const hb = house.getBoundingClientRect();
+      if (b.width < 44 || b.height < 44) problems.push('ghost "' + name + '" is smaller than 44 px');
+      if (b.left < hb.left - 4 || b.right > hb.right + 4 || b.top < hb.top - 4 || b.bottom > hb.bottom + 4) problems.push('ghost "' + name + '" sits outside the drawing');
+      for (let e = g.querySelector('.ghost-svg'); e && e !== document.body; e = e.parentElement) {
+        const s = getComputedStyle(e);
+        if (s.visibility !== 'visible' || s.display === 'none' || Number(s.opacity) < 1) { problems.push('ghost "' + name + '" is not fully shown'); break; }
+      }
+      const cx = (b.left + b.right) / 2, cy = (b.top + b.bottom) / 2;
+      const under = document.elementsFromPoint(cx, cy).find((e) => e.closest('.house-svg') && !e.closest('.marker') && e.tagName.toLowerCase() !== 'svg' && getComputedStyle(e).fill !== 'none');
+      if (!under) { problems.push('nothing drawn behind ghost "' + name + '"'); continue; }
+      const f = getComputedStyle(under).fill;
+      const backs = f.startsWith('url') ? [...document.querySelectorAll('.house-svg stop')].map((s) => rgb(getComputedStyle(s).stopColor)) : [rgb(f)];
+      const body = rgb(getComputedStyle(g.querySelector('.ghost-body')).fill);
+      const line = rgb(getComputedStyle(g.querySelector('.ghost-body')).stroke);
+      for (const back of backs) {
+        if (!back || !body || !line) { problems.push('could not read the colours of ghost "' + name + '"'); continue; }
+        const best = Math.max(ratio(body, back), ratio(line, back));
+        lowest = Math.min(lowest, best);
+        if (best < 3) problems.push('ghost "' + name + '" is ' + best.toFixed(2) + ':1 against the drawing');
+      }
+    }
+  }
+  window.scrollTo(0, 0);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const running = document.getAnimations().filter((a) => a.playState === 'running').length;
+  if (reduce && running > 0) problems.push(running + ' animations run with reduced motion set');
+  return JSON.stringify({ problems, ghosts: ghosts.length, lowest: Number.isFinite(lowest) ? lowest : null, running });
+})()`;
+
+const AXE_RUN = `axe.run(document, { resultTypes: ['violations'] }).then((r) => JSON.stringify(r.violations.map((v) => v.id + ' on ' + v.nodes.length + ': ' + v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(', '))))`;
+
+type Theme = 'day' | 'night';
+export const THEMES: readonly Theme[] = ['day', 'night'];
+
 async function main(): Promise<number> {
   const shots = arg('--shots');
   if (shots) mkdirSync(shots, { recursive: true });
@@ -208,44 +263,85 @@ async function main(): Promise<number> {
     if (!existsSync(join(dir, 'index.html'))) throw new Error(`No static build in ${dir}. Run npm run build:pages first.`);
     ({ server, url } = await serve(dir));
   }
+  const axeSource = readFileSync(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
   const profile = mkdtempSync(join(tmpdir(), 'whth-visual-'));
   const { cdp, stop } = await launch(findBrowser(), profile);
   let failed = 0;
+  const report = (head: string, problems: string[]): void => {
+    if (problems.length === 0) {
+      console.log(`ok   ${head}`);
+      return;
+    }
+    failed++;
+    console.log(`FAIL ${head}`);
+    for (const p of problems.slice(0, 20)) console.log(`     ${p}`);
+    if (problems.length > 20) console.log(`     and ${problems.length - 20} more`);
+  };
+  const motion = (value: 'reduce' | 'no-preference') => cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value }] });
+  /** A fresh load, then the theme and the sample. Clicks before React hydrates do nothing, so each click repeats until it shows. */
+  const open = async (theme: Theme, s: number): Promise<string[]> => {
+    await cdp.send('Page.navigate', { url });
+    if (!(await until(cdp, `document.readyState === 'complete' && document.querySelectorAll('.samples button').length > 0`, 20_000))) throw new Error('The page did not load.');
+    if (theme === 'night') {
+      const night = `(() => { if (document.documentElement.classList.contains('night')) return true; document.querySelector('.night-btn').click(); return false; })()`;
+      if (!(await until(cdp, night, 20_000))) throw new Error('The Night button did not switch the theme.');
+    }
+    const samples = (await evaluate(cdp, `[...document.querySelectorAll('.samples button')].map((b) => b.textContent)`)) as string[];
+    if (s >= 0 && s < samples.length) {
+      const click = `(() => { if (document.querySelector('.room-card')) return true; document.querySelectorAll('.samples button')[${s}].click(); return false; })()`;
+      if (!(await until(cdp, click, 20_000))) throw new Error(`${samples[s]} did not open.`);
+      await sleep(400);
+    }
+    return samples;
+  };
+  const axe = async (): Promise<string[]> => {
+    if ((await evaluate(cdp, `typeof axe`)) !== 'object') await evaluate(cdp, axeSource);
+    return JSON.parse(String(await evaluate(cdp, AXE_RUN))) as string[];
+  };
   try {
     await cdp.send('Runtime.enable');
     await cdp.send('Page.enable');
-    await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-    for (const width of WIDTHS) {
-      await cdp.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 600 });
-      let samples: string[] = [];
-      for (let s = -1; ; s++) {
-        // A fresh load for each state, so one sample's results never mix with the next.
-        await cdp.send('Page.navigate', { url });
-        if (!(await until(cdp, `document.readyState === 'complete' && document.querySelectorAll('.samples button').length > 0`, 20_000))) throw new Error('The page did not load.');
-        if (s < 0) samples = (await evaluate(cdp, `[...document.querySelectorAll('.samples button')].map((b) => b.textContent)`)) as string[];
-        if (s >= samples.length) break;
-        const state = s < 0 ? 'first screen' : String(samples[s]);
-        if (s >= 0) {
-          // A click before React hydrates does nothing, so click until the room cards show.
-          const open = `(() => { if (document.querySelector('.room-card')) return true; document.querySelectorAll('.samples button')[${s}].click(); return false; })()`;
-          if (!(await until(cdp, open, 20_000))) throw new Error(`${state} did not open.`);
-          await sleep(400);
-        }
-        const r = JSON.parse(String(await evaluate(cdp, CHECK))) as { problems: string[]; texts: number; ghosts: number; markers: number };
-        const head = `${width} px, ${state}: ${r.texts} text pieces, ${r.ghosts} ghosts, ${r.markers} room numbers`;
-        if (r.problems.length === 0) console.log(`ok   ${head}`);
-        else {
-          failed++;
-          console.log(`FAIL ${head}`);
-          for (const p of r.problems.slice(0, 20)) console.log(`     ${p}`);
-          if (r.problems.length > 20) console.log(`     and ${r.problems.length - 20} more`);
-        }
-        if (shots) {
-          const m = (await cdp.send('Page.getLayoutMetrics')) as { cssContentSize: { height: number } };
-          const shot = (await cdp.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width, height: Math.ceil(m.cssContentSize.height), scale: 1 } })) as { data: string };
-          writeFileSync(join(shots, `${width}-${s < 0 ? 'first' : `sample-${s + 1}`}.png`), Buffer.from(shot.data, 'base64'));
+    // The static build's CSP allows scripts only from the site and census.gov; axe-core is added by the check.
+    await cdp.send('Page.setBypassCSP', { enabled: true });
+    await motion('reduce');
+    for (const theme of THEMES) {
+      for (const width of WIDTHS) {
+        await cdp.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 600 });
+        let samples: string[] = [];
+        for (let s = -1; s < 0 || s < samples.length; s++) {
+          const listed = await open(theme, s);
+          if (s < 0) samples = listed;
+          const state = s < 0 ? 'first screen' : String(samples[s]);
+          if (theme === 'night' && (await evaluate(cdp, `document.documentElement.classList.contains('night')`)) !== true) throw new Error('The night theme was lost.');
+          const r = JSON.parse(String(await evaluate(cdp, CHECK))) as { problems: string[]; texts: number; ghosts: number; markers: number };
+          const g = JSON.parse(String(await evaluate(cdp, GHOSTS))) as { problems: string[]; ghosts: number; lowest: number | null; running: number };
+          const a = await axe();
+          const low = g.lowest === null ? '' : `, lowest ghost contrast ${g.lowest.toFixed(1)}:1`;
+          report(`${theme}, ${width} px, ${state}: ${r.texts} text pieces, ${r.ghosts} ghosts, ${r.markers} room numbers${low}, axe ${a.length}`, [...r.problems, ...g.problems, ...a.map((x) => `axe: ${x}`)]);
+          if (shots) {
+            const m = (await cdp.send('Page.getLayoutMetrics')) as { cssContentSize: { height: number } };
+            const shot = (await cdp.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width, height: Math.ceil(m.cssContentSize.height), scale: 1 } })) as { data: string };
+            writeFileSync(join(shots, `${theme}-${width}-${s < 0 ? 'first' : `sample-${s + 1}`}.png`), Buffer.from(shot.data, 'base64'));
+          }
+          if (s >= 0 && g.ghosts > 0) {
+            // The same state with the first ghost's source panel open.
+            const panel = `(() => { if (document.querySelector('dialog[open]')) return true; document.querySelector('button.ghost').click(); return false; })()`;
+            if (!(await until(cdp, panel, 10_000))) throw new Error(`${state}: the source panel did not open.`);
+            await sleep(200);
+            const p = (await evaluate(cdp, `(() => { const d = document.querySelector('dialog[open]').getBoundingClientRect(); const out = []; if (d.left < 0 || d.right > innerWidth + 1) out.push('the source panel is wider than the page'); const side = document.documentElement.scrollWidth - innerWidth; if (side > 1) out.push('the page scrolls sideways by ' + side + ' px'); return out; })()`)) as string[];
+            const pa = await axe();
+            report(`${theme}, ${width} px, ${state}, source panel open: axe ${pa.length}`, [...p, ...pa.map((x) => `axe: ${x}`)]);
+          }
         }
       }
+    }
+    // Reduced motion must be what stops the ghosts: with no preference, they move.
+    await motion('no-preference');
+    for (const theme of THEMES) {
+      await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+      await open(theme, 0);
+      const g = JSON.parse(String(await evaluate(cdp, GHOSTS))) as { ghosts: number; running: number };
+      report(`${theme}, 1440 px, first sample, motion allowed: ${g.running} animations running`, g.ghosts > 0 && g.running === 0 ? ['no ghost moves with motion allowed'] : []);
     }
   } finally {
     stop();
@@ -256,7 +352,6 @@ async function main(): Promise<number> {
   console.log(failed === 0 ? 'visual check ok' : `visual check failed in ${failed} views`);
   return failed === 0 ? 0 : 1;
 }
-
 process.exitCode = await main().catch((e: Error) => {
   console.error(e.message);
   return 2;

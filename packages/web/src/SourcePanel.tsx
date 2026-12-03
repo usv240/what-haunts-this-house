@@ -7,6 +7,8 @@ export interface PanelItem {
   title: string;
   item: Finding | QuietRoom | LetterFact;
   line: string;
+  /** Plain lines that explain the item: which record raised it, why it is quiet, how its rating is chosen. */
+  notes: string[];
   sampleNote: string | null;
 }
 
@@ -35,6 +37,11 @@ export function SourcePanel({ panel, onClose }: { panel: PanelItem | null; onClo
         <div>
           <h2 id="panel-title">{panel.title}</h2>
           <p className="panel-line">{panel.line}</p>
+          {panel.notes.map((n, i) => (
+            <p key={i} className="panel-note">
+              {n}
+            </p>
+          ))}
           <h3>The record</h3>
           <table className="record">
             <caption className="sr-only">Fields of the record, as the source sent them</caption>

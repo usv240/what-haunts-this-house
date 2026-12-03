@@ -32,9 +32,10 @@ The log holds task entries for spec 01 tasks 2.1 to 2.4, 3.1 to 3.5 and 4.1 to 4
 | 01 address to records | 5.1 to 16.3 | Kiro CLI, Dec 3 | f1b4926, 3fe4c6c, 7a1e106, c8c73e6 |
 | 02 ghost house | 1.1 to 4.1 | Kiro CLI, Dec 3 | 840184d, 7a1e106 |
 | 02 ghost house | 5.1, 5.2 | Kiro CLI, Dec 3, second run | the commit that adds this file |
+| 02 ghost house | 6.1, 6.2 | Kiro CLI, Dec 3, third run | the commit that adds task 6 |
 | 03 the letter | 1.1 to 4.1 | Kiro CLI, Dec 3 | f1b4926, 840184d |
 | 04 headline and deploy | 1.1, 2.1, 3.1, 4.1, 5.1 | Kiro CLI, Dec 3 | 86c2a79, 840184d, d83e54d |
 
-Failed property tests in those tasks were still logged by the reporter (entries 66 to 70 on Dec 3 and entry 71, for P02.6, in the second run). Each spec's tasks.md holds the notes for its CLI tasks.
+Failed property tests in those tasks were still logged by the reporter (entries 66 to 70 on Dec 3, entry 71, for P02.6, in the second run, and the P02.7 and P02.8 entries in the third run). Each spec's tasks.md holds the notes for its CLI tasks.
 
 To log a task the sanctioned way, finish it from the task runner in the Kiro IDE.

@@ -8,6 +8,7 @@ Built from requirements.md rev 0.1 and design.md rev 0.1. Each subtask is test f
 |---|---|---|---|
 | 0.1 | 2026-12-03 | Kiro | First task list. |
 | 0.2 | 2026-12-03 | Kiro | Task 5: the phone layout, against requirements rev 0.2. |
+| 0.3 | 2026-12-03 | Kiro | Task 6: fixes from a judge reading the live page, against requirements rev 0.3. |
 
 ## Tasks
 
@@ -56,6 +57,22 @@ Built from requirements.md rev 0.1 and design.md rev 0.1. Each subtask is test f
   - [x] 5.2 Visual check
     - `scripts/visual-check.ts`, run in CI after the static build. Done when a CI run on main is green.
     - _Criteria: 02:7.5_
+
+- [x] 6. Fixes from a judge reading the live page
+  - [x] 6.1 Explaining lines
+    - Red: `packages/web/test/explain.test.tsx`: P02.7, P02.8, 02:1.6, 02:3.10, 02:3.11 and 02:4.5.
+    - Green: `src/explain.ts`; `raisedBy`, `note` and room `notes` in `src/view.ts`; `panelFor`; the cards, list and panel.
+    - _Criteria: 02:1.6, 02:3.8 to 02:3.11, 02:4.5. Properties: P02.7, P02.8_
+  - [x] 6.2 Night theme in the browser
+    - `scripts/visual-check.ts`: both themes, the source panel state, axe-core with contrast, ghost visibility and contrast, reduced motion. Done when a CI run on main is green.
+    - _Criteria: 02:7.7_
+
+## Notes (2026-12-03, Kiro CLI, third run)
+
+- 6.1: Red run first with stubs in `src/explain.ts` and `panelFor`, so the suite loaded: 7 of 8 tests failed for the missing lines; the reporter logged the P02.7 and P02.8 failures. Green: 8 passed, and `npm test` passed 389 tests in 30 files.
+- 6.1: the first green run found one wrong test assumption. The Orleans Parish recording has no declaration with incident type Flood (26 Hurricane, 4 Coastal Storm and others), so the Perdido flood note lists the inland flooding ghost and the NFIP claims line only. The test sets a Flood count by hand to cover that line.
+- 6.2: the local run against the static build passed in all 32 views: 2 themes by 3 widths by the first screen, 2 samples and 2 open panels, plus 2 motion-allowed views with 5 animations running. axe-core found 0 violations with colour contrast on. The lowest ghost contrast against the drawing was 6.2:1 in the day theme and 8.3:1 at night.
+- The EPA Lead and Copper Rule Revisions page was read on Dec 3, 2026 before the line that cites it was written (docs/sources/verified.md Part 7).
 
 ## Notes (2026-12-03, Kiro CLI, second run)
 

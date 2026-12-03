@@ -6,6 +6,7 @@
 |---|---|---|---|
 | 0.1 | 2026-12-03 | Kiro | First draft, against requirements rev 0.1. |
 | 0.2 | 2026-12-03 | Kiro | Room markers (section 5) and the visual check (section 8), against requirements rev 0.2. |
+| 0.3 | 2026-12-03 | Kiro | Section 9, the explaining lines, and the night theme in the visual check (section 8), against requirements rev 0.3. |
 
 ## 1. Overview
 
@@ -114,3 +115,18 @@ Quiet rooms are named by the record: "Flood zone", "Lead service line", "Radon z
 | 02:7.4 | contrast ratios from the CSS variables |
 | P02.6, 02:3.8 | `packages/web/test/layout.test.tsx`: marker boxes against generated ghost counts and widths; marker and card numbers match on both samples |
 | 02:7.5 | `scripts/visual-check.ts` in CI: headless Chrome on the static build at 390, 768 and 1440 px with reduced motion, on the first screen and both samples. It fails on any overlap of text, ghost buttons and markers, or on sideways scroll. The screenshots are a CI artifact. |
+| 02:7.7 | The same script, in both themes, also with the first ghost's source panel open. It runs axe-core from `node_modules` in the page with colour contrast on (the check bypasses the page's CSP for that one script). For each ghost it scrolls it into view, checks it is at least 44 px, inside the drawing and not faded, and compares its body fill and its outline with the fill of the first drawn shape behind its centre (both sky stops for the sky). It counts running animations with `document.getAnimations()`: zero with reduced motion, and more than zero with no preference. |
+| P02.7, P02.8, 02:1.6, 02:3.10, 02:3.11, 02:4.5 | `packages/web/test/explain.test.tsx` |
+
+## 9. Explaining lines (`explain.ts`, requirements rev 0.3)
+
+All pure, built only from the bundle. No new source and no new field.
+
+| Function | Shown in | Built from |
+|---|---|---|
+| `raisedBy(finding, scopeWord)` | the room card under the ghost chip, the list of ghosts, the source panel | the hazard `name` and `rating`; `FLD_ZONE`; zone 1 and the scope word; the service line `match` ("this street" for a street-level match, H3) |
+| `ratingRule(item)` | the source panel of every risk index item | `name`, `rating` and `RISK_RATNG` from the item's record |
+| `floodChip(quiet)`, `floodQuietNote(bundle, quiet)` | the flood zone chip ("zone X, outside the high-risk area"); the ground floor card, the list of quiet rooms and the source panel | `FLD_ZONE` and `SFHA_TF`; the inland and coastal flooding ghosts' own lines; the NFIP claims fact's own line; the disaster record's `type: Flood` count with the scope word |
+| `serviceLineNote(bundle)` | a note in the basement card, which numbers the room even when it holds nothing else | the `nylsl` checked row (skipped with `NYLSL_OUTSIDE_NY`); the water system letter fact (H9 wording) or the `water` checked row; EPA's Lead and Copper Rule Revisions page (docs/sources/verified.md Part 7) |
+
+`NY_ONLY_FIRST_SCREEN` and `LCRR_LINE` sit in the hero, with the link to the EPA page.

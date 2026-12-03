@@ -603,6 +603,32 @@ path.room {
   border: 1px solid var(--ghost-line);
   flex: none;
 }
+.ghost-chips {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+.raised,
+.room-note,
+.panel-note {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.raised {
+  margin: 4px 0 0;
+}
+.room-note {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.room-note p {
+  margin: 4px 0;
+}
+.room-note ul {
+  margin: 4px 0;
+  padding-left: 20px;
+}
 
 .flood-statement,
 .quiet-house {

@@ -1,6 +1,7 @@
 'use client';
 // The drawn house, its ghosts and its quiet rooms (spec 02 requirement 3, design section 5).
 import React from 'react';
+import { floodChip } from './explain.ts';
 import { GhostForm } from './Ghost.tsx';
 import { HAZARD_ROOM, ROOM_LABELS, type Room, ROOMS } from './rooms.ts';
 import type { GhostView, QuietView, ViewModel } from './view.ts';
@@ -29,11 +30,11 @@ export const MARKER_AT: Readonly<Record<Room, { x: number; y: number }>> = {
 };
 export const MARKER_R = 12;
 
-/** The number of each room that holds a ghost or a quiet room, in ROOMS order from 1. */
+/** The number of each room that holds a ghost, a quiet room or a note, in ROOMS order from 1. */
 export function roomNumbers(vm: Pick<ViewModel, 'byRoom'>): Partial<Record<Room, number>> {
   const out: Partial<Record<Room, number>> = {};
   let n = 0;
-  for (const r of ROOMS) if (vm.byRoom[r].ghosts.length + vm.byRoom[r].quiet.length > 0) out[r] = ++n;
+  for (const r of ROOMS) if (vm.byRoom[r].ghosts.length + vm.byRoom[r].quiet.length + vm.byRoom[r].notes.length > 0) out[r] = ++n;
   return out;
 }
 
@@ -56,7 +57,7 @@ export function ghostPosition(g: Pick<GhostView, 'room' | 'slot' | 'of'>): { lef
 }
 
 function Drawing({ vm }: { vm: ViewModel }): React.JSX.Element {
-  const lit = (r: Room): string => (vm.byRoom[r].quiet.length > 0 && vm.byRoom[r].ghosts.length === 0 ? 'room lit' : 'room');
+  const lit = (r: Room): string => (vm.byRoom[r].quiet.length + vm.byRoom[r].notes.length > 0 && vm.byRoom[r].ghosts.length === 0 ? 'room lit' : 'room');
   const years = vm.disasterYears;
   const nums = roomNumbers(vm);
   return (
@@ -143,8 +144,8 @@ export function House({ vm, onOpen }: { vm: ViewModel; onOpen: (key: string) => 
       </div>
       <ul className="rooms" aria-label="Rooms of the house">
         {ROOMS.map((r) => {
-          const { ghosts, quiet } = vm.byRoom[r];
-          if (ghosts.length === 0 && quiet.length === 0) return null;
+          const { ghosts, quiet, notes } = vm.byRoom[r];
+          if (ghosts.length === 0 && quiet.length === 0 && notes.length === 0) return null;
           return (
             <li key={r} className={ghosts.length ? 'room-card haunted' : 'room-card quiet'}>
               <h3>
@@ -154,12 +155,13 @@ export function House({ vm, onOpen }: { vm: ViewModel; onOpen: (key: string) => 
                 {ROOM_LABELS[r]}
               </h3>
               {ghosts.length ? (
-                <ul className="chips">
+                <ul className="chips ghost-chips">
                   {ghosts.map((g) => (
                     <li key={g.key}>
                       <button type="button" className="chip chip-ghost" onClick={() => onOpen(g.key)}>
                         {g.name}
                       </button>
+                      <p className="raised">{g.raisedBy}</p>
                     </li>
                   ))}
                 </ul>
@@ -173,6 +175,26 @@ export function House({ vm, onOpen }: { vm: ViewModel; onOpen: (key: string) => 
                   ))}
                 </ul>
               ) : null}
+              {quiet.map((q) => (q.note ? <FloodNoteText key={`n${q.key}`} note={q.note} /> : null))}
+              {notes.map((n) => (
+                <div key={n.key} className="room-note">
+                  {n.lines.map((l, i) => (
+                    <p key={i}>{l}</p>
+                  ))}
+                  <p>
+                    Sources:{' '}
+                    {n.links.map((k, i) => (
+                      <React.Fragment key={k.href}>
+                        {i > 0 ? ', ' : null}
+                        <a href={k.href} target="_blank" rel="noopener noreferrer">
+                          {k.label}
+                        </a>
+                      </React.Fragment>
+                    ))}
+                    .
+                  </p>
+                </div>
+              ))}
             </li>
           );
         })}
@@ -181,8 +203,23 @@ export function House({ vm, onOpen }: { vm: ViewModel; onOpen: (key: string) => 
   );
 }
 
+/** Why a quiet flood zone room is quiet, with the other flood records in their own words (02:3.10). */
+export function FloodNoteText({ note }: { note: NonNullable<QuietView['note']> }): React.JSX.Element {
+  return (
+    <div className="room-note">
+      <p>{note.why}</p>
+      <ul>
+        {note.others.map((o, i) => (
+          <li key={i}>{o}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function QuietLamp({ q, onOpen }: { q: QuietView; onOpen: (key: string) => void }): React.JSX.Element {
-  const rating = typeof q.item.record.rating === 'string' && q.item.kind === 'hazard' ? `: ${q.item.record.rating}` : ': quiet';
+  const zone = floodChip(q.item);
+  const rating = typeof q.item.record.rating === 'string' && q.item.kind === 'hazard' ? `: ${q.item.record.rating}` : zone ? `: ${zone}` : ': quiet';
   return (
     <button type="button" className="chip chip-quiet" onClick={() => onOpen(q.key)}>
       <span className="lamp" aria-hidden="true" />

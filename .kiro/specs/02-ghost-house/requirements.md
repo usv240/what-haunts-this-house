@@ -8,6 +8,7 @@ Spec 02: The ghost house.
 |---|---|---|---|
 | 0.1 | 2026-12-03 | Kiro | First draft, for the Dec 4 shipping scope that the user approved on Dec 3, 2026, on the condition that every ghost links to its public source record and nothing is invented. Built from docs/brief.md, .kiro/steering (product, design, copy, honesty) and spec 01 rev 0.8. |
 | 0.2 | 2026-12-03 | Kiro | Criterion 3.8 and property P02.6: numbered room markers on the drawing and numbered room cards, because the quiet room labels do not fit a phone-sized drawing. Criterion 7.5 names the three widths the visual check opens. |
+| 0.3 | 2026-12-03 | Kiro | Fixes from a judge reading the live page, approved in advance by the user on the condition that nothing is invented. Criteria 1.6, 3.9, 3.10, 3.11, 4.5 and 7.7, and properties P02.7 and P02.8: each ghost names the record that raised it; a quiet flood zone room says why it is quiet when other flood records are on file; the source panel of a hazard says how the ghost's rating is chosen; the page says the lead service line record covers New York State only and what an address elsewhere gets instead; the night theme gets the same browser check as the day theme. |
 
 ## Introduction
 
@@ -41,6 +42,7 @@ Out of scope: the letter (spec 03), the headline number and deployment (spec 04)
 3. THE page SHALL show a "New here?" strip with three numbered steps: type an address, open each ghost to see its record and source, read the questions to ask before you sign.
 4. IN the static build, THE page SHALL show the note required by 01:18.6 before the first lookup.
 5. THE page SHALL offer the built-in samples (requirement 2) as buttons next to the field.
+6. THE first screen SHALL say that the lead service line record covers New York State only, from the New York State Lead Service Line Inventory, and that an address in another state gets instead the water system that likely serves it, from EPA's service area map (source 6), with a link to EPA's rule that each water system keep an inventory of its service line materials.
 
 ### Requirement 2: Built-in samples
 
@@ -80,7 +82,10 @@ Out of scope: the letter (spec 03), the headline number and deployment (spec 04)
 5. EACH quiet room SHALL be drawn lit and empty, with a label naming the record that was checked and its result.
 6. THE page SHALL give a text equivalent of the house: the list of ghosts, then the list of quiet rooms, in the bundle's order, each with its line and a button that opens its source panel.
 7. WHEN the bundle has no finding, THE house SHALL be drawn empty and the page SHALL show "No high ratings on these records." followed by the checked list (H4).
-8. THE drawing SHALL carry one numbered marker for each room that holds a ghost or a quiet room, numbered from 1 in the order roof, attic, walls, ground floor, basement, yard. THE room cards under the drawing SHALL carry the same numbers and the labels. THE drawing SHALL hold no other text label for a room.
+8. THE drawing SHALL carry one numbered marker for each room that holds a ghost, a quiet room or a room note (3.11), numbered from 1 in the order roof, attic, walls, ground floor, basement, yard. THE room cards under the drawing SHALL carry the same numbers and the labels. THE drawing SHALL hold no other text label for a room.
+9. EACH ghost SHALL show, in its room card, in the list of ghosts and in its source panel, one line that names the record that raised it: the source, and the field value that made it a ghost (the hazard rating for the census tract, the flood zone at the address, radon zone 1, or the New York inventory record for the address or the street).
+10. WHEN the flood zone room is quiet because the point is outside the special flood hazard area, AND the bundle holds an inland or coastal flooding ghost, an NFIP claims count above zero, or a disaster declaration with incident type "Flood", THE flood zone room card, its entry in the list of quiet rooms and its source panel SHALL say that it is quiet because the flood map puts the address outside the special flood hazard area, and SHALL list those other flood records, each with its own line or count from its record. THE flood zone chip SHALL name the zone instead of "quiet".
+11. WHEN the New York inventory was skipped because the address is outside New York State, THE basement room card SHALL say that the lead service line record covers New York State only, and SHALL name the water system or systems that likely serve the address from EPA's map (H9), or say that EPA's map shows none, with a link to the source.
 
 ### Requirement 4: Source panels (H6)
 
@@ -92,6 +97,7 @@ Out of scope: the letter (spec 03), the headline number and deployment (spec 04)
 2. THE source panel SHALL show the name, the line, every field of the item's record as recorded, the version where the item has one, the time it was read, and a link to the source record whose address starts with "https://".
 3. THE source panel SHALL be a dialog that takes focus when it opens, closes with Escape and with a close button, and returns focus to the control that opened it.
 4. THE page SHALL NOT render a ghost or quiet room without a non-empty https source link.
+5. FOR a National Risk Index item, THE source panel SHALL show one line that says how the ghost's rating is chosen: a hazard is a ghost only when its own rating for the census tract is Very High or Relatively High, and RISK_RATNG, the tract's overall rating for all hazards together, does not choose the ghosts. THE line SHALL give both values from the record.
 
 ### Requirement 5: Facts on the page
 
@@ -128,6 +134,7 @@ Out of scope: the letter (spec 03), the headline number and deployment (spec 04)
 4. BOTH themes SHALL meet WCAG 2.2 AA contrast: 4.5:1 for body text and 3:1 for large text and for the outlines of controls.
 5. THE page SHALL work from 390 px to 1440 px wide with no horizontal scrolling. Touch targets SHALL be at least 44 px. AT 390, 768 and 1440 px, on the first screen and after each sample, no piece of text, ghost button or room marker SHALL overlap another (scripts/visual-check.ts).
 6. AN axe-core scan of the page, before a lookup and after each sample, SHALL report zero violations.
+7. IN both themes, AT 390, 768 and 1440 px, on the first screen, after each sample and with a source panel open, a headless browser check (scripts/visual-check.ts) SHALL find: zero axe-core violations with colour contrast on; every ghost button at least 44 px, inside the drawing and not faded, with its body or its outline at least 3:1 against the drawing behind its centre (WCAG 2.2 1.4.11); and, with reduced motion set, no running animation or transition on the page. WITH no motion preference, THE same check SHALL find the ghosts moving, so that it is reduced motion that stops them.
 
 ### Requirement 8: Privacy in the page (H8)
 
@@ -149,3 +156,5 @@ Out of scope: the letter (spec 03), the headline number and deployment (spec 04)
 | P02.4 | For any bundle, the flood insurance sentence appears if and only if `floodInsuranceStatement` is true. | 02:5.1, H7 |
 | P02.5 | For any bundle with no finding, the page shows the quiet house line and a checked row for every record source. | 02:3.7, H4 |
 | P02.6 | For any number of ghosts in each room, up to the most that room can hold, and any page width from 360 px to 1440 px, no room marker touches a ghost button or another marker. | 02:3.8, 02:7.5 |
+| P02.7 | For any bundle, every ghost's raised-by line names its source and the value from its record that made it a ghost, and it appears in the room card, the list of ghosts and the source panel. | 02:3.9, H1, H3 |
+| P02.8 | For any National Risk Index item with any hazard rating and any RISK_RATNG, the source panel shows the rating rule line with both values, and the item is a ghost if and only if its own rating is Very High or Relatively High. | 02:4.5 |
