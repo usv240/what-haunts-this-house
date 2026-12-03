@@ -34,6 +34,13 @@ describe('address detector', () => {
     expect(findAddresses('{"houseNumber":"1300","streetName":"MAIN","suffixType":"ST"}')).toEqual([]);
   });
 
+  it('takes the whole address when the street name is itself a suffix word', () => {
+    expect(findAddresses('lives at 1 Aly St, NY')).toEqual(['1 Aly St']);
+    expect(findAddresses('lives at 12 Court Way, NY')).toEqual(['12 Court Way']);
+    expect(redactAddresses('lives at 1 Aly St, NY')).toBe('lives at [address removed], NY');
+    expect(findAddresses('{"street_address":"16 EXAMPLE AVE","zip_code":"14202"}')).toEqual([]);
+  });
+
   it('normalizes suffixes and case', () => {
     expect(normalizeAddress('1300  Perdido  Street')).toBe('1300 PERDIDO ST');
   });

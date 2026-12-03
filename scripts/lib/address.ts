@@ -23,10 +23,11 @@ export const PLACEHOLDER_STREET = 'EXAMPLE';
 
 function addressPattern(): RegExp {
   // Number such as 1300, 12B or 37-10, then 0 to 4 words separated by spaces, then a suffix.
+  // Suffix words that follow at once are taken too, so a street named with a suffix word,
+  // such as "1 Aly St" or "12 Court Way", is matched whole.
+  const suffix = String.raw`(?:` + SUFFIXES.join('|') + String.raw`)\b\.?`;
   return new RegExp(
-    String.raw`\b\d{1,6}[A-Za-z]?(?:-\d{1,5})?(?:\s+[A-Za-z0-9.'#&]+){0,4}?\s+(?:` +
-      SUFFIXES.join('|') +
-      String.raw`)\b\.?`,
+    String.raw`\b\d{1,6}[A-Za-z]?(?:-\d{1,5})?(?:\s+[A-Za-z0-9.'#&]+){0,4}?\s+` + suffix + String.raw`(?:\s+` + suffix + `)*`,
     'gi',
   );
 }
