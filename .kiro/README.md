@@ -21,6 +21,10 @@ The Kiro CLI has no task runner, so the PostTaskExec hook never fires there. The
 
 So no entries were added, the guard is unchanged, and the log was not edited. `npm run evidence:verify` reported 71 entries, with the chain intact, on Dec 3, 2026, after this run.
 
+## Update, Dec 3, 2026, spec 05
+
+The Kiro CLI 3.8.1 v3 engine has a spec task runner (`kiro-cli chat --mode spec`). Run that way, spec 05 task 7.1 fired the PostTaskExec hook, which wrote evidence entry 78 `via: hook`. The earlier CLI runs used the v2 engine, which has none. See docs/agent-runs/hook-runs-2026-12-03.md. The guard is unchanged.
+
 ## Tasks finished without a task entry
 
 The log holds task entries for spec 01 tasks 2.1 to 2.4, 3.1 to 3.5 and 4.1 to 4.3, all from the IDE (entries 1 to 6, 15, 18, 20, 22, 24 and 26 to 29). The tasks below were finished without one. The commits and the CI runs are the record for them.

@@ -24,16 +24,16 @@ Built from requirements.md rev 0.1 and design.md rev 0.1. Run in the CLI as spec
   - [x] 4.1 `powers/haunted-records/` in the Agent Plugins format. Done when `kiro-cli powers install` accepts it.
   - [x] 4.2 Use it once from chat to explain the records for 1300 Perdido St, and save the transcript in `docs/agent-runs/`.
   - [x] 4.3 Try one published power from the catalog, and record what it did or the exact message.
-- [-] 5. Custom agents (requirement 4)
+- [ ] 5. Custom agents (requirement 4)
   - [x] 5.1 Red: `scripts/privacy-sweep.test.ts` for the sweep and its masking. Green: `scripts/privacy-sweep.ts`.
   - [x] 5.2 `.kiro/agents/privacy-warden.json` with its SessionStart and Stop hooks. Run it; save the report; fix or record each finding.
   - [x] 5.3 `scripts/house-shots.ts` and `.kiro/agents/house-critic.json`. Run it; save the report; fix or record each finding inside the approval conditions.
-- [ ] 6. A second Kiro surface (requirement 5)
-  - [ ] 6.1 Try `kiro-cli chat --cloud --repo usv240/what-haunts-this-house --no-interactive` with the judge walkthrough. Save the report or the exact message.
+- [x] 6. A second Kiro surface (requirement 5)
+  - [x] 6.1 Try `kiro-cli chat --cloud --repo usv240/what-haunts-this-house --no-interactive` with the judge walkthrough. Save the report or the exact message.
 - [ ] 7. Hooks, steering and properties (requirement 6)
-  - [ ] 7.1 Hook run summary from the trace, and the PostFileSave and PostTaskExec probes from the CLI V3 engine.
-  - [ ] 7.2 Steering modes: new aws-cost, mcp-tools, fixtures and judge-run files, as design section 8 says.
-  - [ ] 7.3 A check that every P id in every design.md is named in a test. Red first with a missing id, then green.
+  - [x] 7.1 Hook run summary from the trace, and the PostFileSave and PostTaskExec probes from the CLI V3 engine. Write `docs/agent-runs/hook-runs-2026-12-03.md`: a table of each hook in `.kiro/hooks/` and `.kiro/agents/*.json` with its trigger and its run count from `.cache/kiro-hooks/trace.log` (count lines by the `hook=` field; never copy a line), and one sentence each on the PostFileSave probe (fixture-check fired at 17:18:34 UTC on a probe file under fixtures/, from a CLI v3 run) and on this task's own PostTaskExec run.
+  - [x] 7.2 Steering modes: new aws-cost, mcp-tools, fixtures and judge-run files, as design section 8 says.
+  - [x] 7.3 A check that every P id in every design.md is named in a test. Red first with a missing id, then green.
 - [ ] 8. The write-up (requirement 7)
   - [ ] 8.1 README "How Kiro built this", and the submission write-up outside the repository.
 
@@ -68,3 +68,9 @@ Built from requirements.md rev 0.1 and design.md rev 0.1. Run in the CLI as spec
 - 5.1: `scripts/privacy-sweep.ts` reuses the MCP server's detector (`packages/mcp/src/quasi.ts`), with an allow list and a rule per expected kind. Its first run reported 473 findings, nearly all from the fixture check's address matcher reading prose such as "01 row" as an address; addresses now count only when every street word is capitalized and the street is not one of the synthetic ones. The sweep's tests were written with the code; the four `05:4.5` tests for the warden's findings were Red first (6 failed, then green).
 - 5.2: `kiro-cli agent validate` accepted `.kiro/agents/privacy-warden.json`, and `kiro-cli agent list` showed it as "Workspace (v3 format)". Its SessionStart hook put the sweep counts in its context, and its Stop hook ran the fixture check and the evidence check (trace lines at 17:02:58 and 17:04:34 UTC). The workspace guard hook also blocked one of its read-only commands that named the evidence log. Report and fixes: `docs/agent-runs/privacy-warden-2026-12-03.md`. After the fixes the sweep reports 0 findings over the repository, the built site and 11,528 log events.
 - 5.3: `scripts/house-shots.ts` runs the visual check against the live page and keeps five screenshots; the house-critic SessionStart hook runs it. Scores: haunting 5, polished 6, spooky design that serves the function 8. Fixes 2 and 4 done (CSS and one SVG gradient); 1, 3 and 5 recorded with the reason, as each needs a spec 02 revision. Report: `docs/agent-runs/house-critic-2026-12-03.md`.
+### Tasks 6 and 7 (2026-12-03, Kiro CLI 3.8.1, engine v3)
+
+- 6.1: `kiro-cli chat --cloud --repo usv240/what-haunts-this-house --no-interactive` stopped with `Attaching a repository (--repo) requires a connected source provider. Connect one at https://app.kiro.dev/settings/general, then re-run.` A cloud session without `--repo` started (Node.js v22.23.4), but its `git clone` of the public repository failed through the Kiro GitHub gateway with `remote: No user principal found for this instance`. The walkthrough did not run, so it found nothing to fix. Kiro Crew was not installed and is not claimed. Record: `docs/agent-runs/cloud-session-2026-12-03.md`.
+- 7.1: run by the CLI's own spec task runner (`kiro-cli chat --mode spec --no-interactive`). Its PostTaskExec hook wrote evidence entry 78 `via: hook`, the first task entry from the CLI; the log check reported 78 entries. A PostFileSave probe from a v3 run fired fixture-check. `.kiro/README.md` says the v2 note no longer holds for v3. Record: `docs/agent-runs/hook-runs-2026-12-03.md`.
+- 7.2: four new steering files: `aws-cost.md` and `mcp-tools.md` (fileMatch), `fixtures.md` (auto, by description) and `judge-run.md` (manual, also the `/judge-run` command). In a v3 run that read `infra/template.json`, the context held the five always files and `fixtures.md` as a progressively loaded file, and the agent named `aws-cost` among its steering after the read.
+- 7.3: `scripts/property-ids.test.ts`. Red: with a probe row `P05.99` added to the design, it failed (`expected 38 to be greater than or equal to 47`): its first parser read only table rows, and specs 01 to 03 name some properties in prose and test-plan rows. The parser then reads every mention, and test names that start with a run of ids (`P02.1: P02.4: ...`). Green: all 47 ids, P01.1 to P05.5, are named in tests.

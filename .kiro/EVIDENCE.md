@@ -694,3 +694,12 @@ Append-only and hash-chained. Only scripts/evidence.ts writes this file, called 
 - detail: P05.2: the guard refuses any text holding a quasi-identifier, and passes text of ghost names, scope words and counts unchanged (packages/mcp/test/quasi.test.ts)
 - prev: 9cd738551c9a46662fd0b43df2fe2975ce969717586217dab533fe9982b26988
 - hash: 19606c3461336d2347326e3f0e0820f340e365aea42b2da5b12b5113d9d342d9
+
+## 78
+
+- at: 2026-12-03T17:21:01.428Z
+- via: hook
+- event: spec task completed
+- detail: spec=.kiro/specs/05-full-kiro-toolbox/tasks.md task=7.1 Hook run summary from the trace, and the PostFileSave and PostTaskExec probes from the CLI V3 engine. Write `docs/agent-runs/hook-runs-2026-12-03.md`: a table of each hook in `.kiro/hooks/` and `.kiro/agents/*.json` with its trigger and its ...
+- prev: 19606c3461336d2347326e3f0e0820f340e365aea42b2da5b12b5113d9d342d9
+- hash: 581768cb4a624f787e736b61569f82a46e60556af1858d0e3a3005fe9e110fcd
