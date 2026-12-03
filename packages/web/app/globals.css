@@ -617,6 +617,11 @@ path.room {
 .raised {
   margin: 4px 0 0;
 }
+/* 04:8.5: the mark next to a line a model wrote. */
+.model-mark {
+  color: var(--muted);
+  font-style: italic;
+}
 .room-note {
   margin-top: 8px;
   padding-top: 6px;

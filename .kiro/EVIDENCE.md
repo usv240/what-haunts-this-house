@@ -658,3 +658,12 @@ Append-only and hash-chained. Only scripts/evidence.ts writes this file, called 
 - detail: P02.8: every risk index panel gives the rule with both values, and a hazard is a ghost iff its own rating is high (packages/web/test/explain.test.tsx)
 - prev: bbce3be23f72ed35cea73679d971cd30c785aca85cce063cabb02c43f986296f
 - hash: dfb5064eaefe0a5474d151fbdd4f83e1ae56f22737113fbecab0dd9d3213295d
+
+## 74
+
+- at: 2026-12-03T15:47:18.454Z
+- via: reporter
+- event: property test failed
+- detail: P04.1: 04:8.4 H5 for any text the function sends, the shown line passes the model check or is the template line (packages/web/test/words-client.test.tsx)
+- prev: dfb5064eaefe0a5474d151fbdd4f83e1ae56f22737113fbecab0dd9d3213295d
+- hash: 328e654cc982aa346da0a4f00eddc2413341db802a32823d76a45fb84aed2188

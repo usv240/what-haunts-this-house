@@ -14,7 +14,8 @@ const nextConfig = {
   // TypeScript 5's compiler API, which is installed here only so Next can read tsconfig.json (design 0.6).
   typescript: { ignoreBuildErrors: true },
   eslint: { ignoreDuringBuilds: true },
-  env: { NEXT_PUBLIC_WHTH_MODE: direct ? 'direct' : 'server' },
+  // WHTH_SERVER_URL (static build only): the function URL that answers /api/words (spec 04 requirement 8).
+  env: { NEXT_PUBLIC_WHTH_MODE: direct ? 'direct' : 'server', NEXT_PUBLIC_WHTH_SERVER_URL: direct ? (process.env.WHTH_SERVER_URL ?? '') : '' },
   ...(direct
     ? { output: 'export', basePath, assetPrefix: basePath, trailingSlash: true, images: { unoptimized: true }, pageExtensions: ['tsx', 'ts'] }
     : { pageExtensions: ['server.ts', 'tsx', 'ts'] }),

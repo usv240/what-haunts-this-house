@@ -1,21 +1,28 @@
 import type { Metadata, Viewport } from 'next';
 import React from 'react';
+import { httpsOrigin, SERVER_URL } from '../src/words-client.ts';
 import './globals.css';
 
 const direct = process.env.NEXT_PUBLIC_WHTH_MODE === 'direct';
 
-// Static build only (02:8.3): scripts from this site and the Census geocoder reply; calls to the source hosts.
-export const CSP = [
-  "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://geocoding.geo.census.gov",
-  "connect-src 'self' https://hazards.fema.gov https://services.arcgis.com https://www.fema.gov https://health.data.ny.gov https://geodata.epa.gov",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data:",
-  "font-src 'self'",
-  "base-uri 'none'",
-  "form-action 'self'",
-  "object-src 'none'",
-].join('; ');
+// Static build only (02:8.3): scripts from this site and the Census geocoder reply; calls to the source hosts,
+// and to the function URL's origin when the build was given one (04:8.7).
+export function cspFor(serverUrl: string): string {
+  const fn = httpsOrigin(serverUrl);
+  return [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' https://geocoding.geo.census.gov",
+    "connect-src 'self' https://hazards.fema.gov https://services.arcgis.com https://www.fema.gov https://health.data.ny.gov https://geodata.epa.gov" + (fn ? ` ${fn}` : ''),
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data:",
+    "font-src 'self'",
+    "base-uri 'none'",
+    "form-action 'self'",
+    "object-src 'none'",
+  ].join('; ');
+}
+
+export const CSP = cspFor(SERVER_URL);
 
 export const metadata: Metadata = {
   title: 'What Haunts This House',

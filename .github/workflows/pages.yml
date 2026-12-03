@@ -28,6 +28,8 @@ jobs:
       - run: npm run build:pages
         env:
           NEXT_TELEMETRY_DISABLED: '1'
+          # The function URL from infra/template.json. The page asks it for model text and falls back to templates.
+          WHTH_SERVER_URL: https://lplzbyfhi47ami4wxwnw63hshe0taiwc.lambda-url.us-east-1.on.aws
       - run: touch packages/web/out/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

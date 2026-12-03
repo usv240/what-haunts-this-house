@@ -1,7 +1,6 @@
 'use client';
 // The page (spec 02 requirements 1 to 8, spec 03 requirement 4).
 import {
-  chooseText,
   type Finding,
   loadClaimsForLetter,
   realClock,
@@ -18,6 +17,7 @@ import { runSample, SAMPLES, type Sample } from './samples.ts';
 import { type PanelItem, SourcePanel } from './SourcePanel.tsx';
 import { T } from './Toggletip.tsx';
 import { panelFor, viewModel, withClaims } from './view.ts';
+import { fetchWords, markPanel, MODEL_MARK, modelWrote, SERVER_URL, shownLine, wordsUrl } from './words-client.ts';
 
 export type Phase =
   | { kind: 'idle' }
@@ -29,39 +29,30 @@ export const LEAD_LINE =
   'Imagine you are about to sign for your first home. The listing shows the kitchen and the light. It does not show the flood zone, the hazard ratings for the census tract, the radon zone, or what the water pipe is made of. Public records do.';
 export const PRIVACY_NOTE =
   'In this version your browser asks each public source directly. Each source sees what it is asked, such as the address or the point, and your network address. This page keeps nothing: no cookies, no storage, no logs.';
+export const PRIVACY_NOTE_SERVER =
+  'When our server on AWS answers, the page also sends it the records behind each ghost, without the address, so a model on Amazon Bedrock can reword the ghost lines. The server sees your network address. Its log keeps no address, ZIP code or network address.';
 export const TEMPLATE_NOTE_DIRECT = 'The ghost lines are written from templates. The model step runs only on the server version.';
 export const TEMPLATE_NOTE = 'The ghost lines are written from templates.';
-export const MODEL_NOTE = 'Some ghost lines were written by a model on Amazon Bedrock. Each one passed a check that every number and date in it is in the record.';
+export const MODEL_NOTE = `Some ghost lines were written by a model on Amazon Bedrock. Those lines are marked "${MODEL_MARK.replace(/\.$/, '')}". Each one passed a check that every number and date in it is in the record.`;
 
-async function fetchWords(findings: Finding[]): Promise<Record<string, string>> {
-  if (findings.length === 0) return {};
-  const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(), 8_000);
-  try {
-    const res = await fetch('/api/words', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'omit',
-      signal: ctl.signal,
-      body: JSON.stringify({ items: findings.map((f) => ({ id: f.id, source: f.source, scope: f.scope, line: f.line, record: f.record })) }),
-    });
-    if (!res.ok) return {};
-    const json = (await res.json()) as { words?: Record<string, string> };
-    return json.words ?? {};
-  } catch {
-    return {};
-  } finally {
-    clearTimeout(t);
-  }
-}
-
-export function App({ initial = { kind: 'idle' }, mode = MODE }: { initial?: Phase; mode?: 'direct' | 'server' }): React.JSX.Element {
+export function App({
+  initial = { kind: 'idle' },
+  mode = MODE,
+  serverUrl = SERVER_URL,
+  initialWords = {},
+}: {
+  initial?: Phase;
+  mode?: 'direct' | 'server';
+  serverUrl?: string;
+  initialWords?: Record<string, string>;
+}): React.JSX.Element {
   const [phase, setPhase] = useState<Phase>(initial);
   const [night, setNight] = useState(false);
   const [address, setAddress] = useState('');
   const [panelKey, setPanelKey] = useState<string | null>(null);
-  const [words, setWords] = useState<Record<string, string>>({});
-  const [wordsTried, setWordsTried] = useState(false);
+  const [words, setWords] = useState<Record<string, string>>(initialWords);
+  const [wordsTried, setWordsTried] = useState(Object.keys(initialWords).length > 0);
+  const askAt = wordsUrl(mode, serverUrl);
   const run = useRef(0);
   const resultsRef = useRef<HTMLHeadingElement>(null);
 
@@ -88,15 +79,15 @@ export function App({ initial = { kind: 'idle' }, mode = MODE }: { initial?: Pha
           setPhase((p) => (p.kind === 'shown' ? { ...p, bundle: withClaims(p.bundle, claims) } : p));
         });
       }
-      if (live && mode === 'server') {
-        fetchWords(r.bundle.findings).then((w) => {
+      if (live && askAt !== null) {
+        fetchWords(askAt, r.bundle.findings).then((w) => {
           if (id !== run.current) return;
           setWords(w);
           setWordsTried(true);
         });
       }
     },
-    [mode],
+    [askAt],
   );
 
   const lookUp = (e: React.FormEvent): void => {
@@ -120,8 +111,10 @@ export function App({ initial = { kind: 'idle' }, mode = MODE }: { initial?: Pha
 
   const bundle = phase.kind === 'shown' ? phase.bundle : null;
   const vm = bundle ? viewModel(bundle) : null;
-  const lineOf = (f: Finding): string => chooseText(words[f.id], f.line, f.record, f.scope, f.source);
-  const panel: PanelItem | null = vm && panelKey && phase.kind === 'shown' ? panelFor(vm, panelKey, lineOf, phase.sampleNote) : null;
+  const lineOf = (f: Finding): string => shownLine(words, f);
+  const byModel = (f: Finding): boolean => modelWrote(words, f);
+  const found = vm && panelKey && phase.kind === 'shown' ? panelFor(vm, panelKey, lineOf, phase.sampleNote) : null;
+  const panel: PanelItem | null = markPanel(found, bundle?.findings ?? [], words);
 
   return (
     <>
@@ -169,6 +162,7 @@ export function App({ initial = { kind: 'idle' }, mode = MODE }: { initial?: Pha
             .
           </p>
           {mode === 'direct' ? <p className="note">{PRIVACY_NOTE}</p> : null}
+          {mode === 'direct' && askAt !== null ? <p className="note">{PRIVACY_NOTE_SERVER}</p> : null}
         </section>
 
         <section className="newhere" aria-labelledby="newhere-h">
@@ -212,6 +206,7 @@ export function App({ initial = { kind: 'idle' }, mode = MODE }: { initial?: Pha
                     {g.name}
                   </button>
                   <p>{lineOf(g.item)}</p>
+                  {byModel(g.item) ? <p className="small model-mark">{MODEL_MARK}</p> : null}
                   <p className="raised">{g.raisedBy}</p>
                   {g.item.kind === 'service-line' ? (
                     <p className="small">
@@ -275,7 +270,7 @@ export function App({ initial = { kind: 'idle' }, mode = MODE }: { initial?: Pha
                 ))}
               </ul>
             ) : null}
-            <p className="note">{mode === 'direct' ? TEMPLATE_NOTE_DIRECT : Object.keys(words).length > 0 ? MODEL_NOTE : wordsTried || phase.sampleNote ? TEMPLATE_NOTE : ''}</p>
+            <p className="note">{askAt === null ? TEMPLATE_NOTE_DIRECT : bundle.findings.some(byModel) ? MODEL_NOTE : wordsTried || phase.sampleNote ? TEMPLATE_NOTE : ''}</p>
             <Letter bundle={bundle} words={words} />
           </section>
         ) : null}
