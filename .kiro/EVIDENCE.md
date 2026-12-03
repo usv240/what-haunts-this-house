@@ -586,3 +586,39 @@ Append-only and hash-chained. Only scripts/evidence.ts writes this file, called 
 - detail: P01.27: cleanValue removes left-to-right isolate U+2066 (packages/records/test/honesty.test.ts)
 - prev: bbcad8a3bdc5b3329366b74dcce5c7e219890859c986c375e05fa4ae8bbc95c9
 - hash: ba9fb2b651ef84eac9513a929165ae3a9f247518f33b6736eba5745cc2679424
+
+## 66
+
+- at: 2026-12-03T07:17:09.760Z
+- via: reporter
+- event: property test failed
+- detail: P01.16: for any latencies and outcomes there are at most two attempts and nothing ends past the budget (packages/records/test/budget-cache.test.ts)
+- prev: ba9fb2b651ef84eac9513a929165ae3a9f247518f33b6736eba5745cc2679424
+- hash: 66ff849278f3fd66afd43e154e00d56c8bf79a3c493cc7595f32edb5bee761a1
+
+## 67
+
+- at: 2026-12-03T07:17:09.769Z
+- via: reporter
+- event: property test failed
+- detail: P01.17: entries are served if and only if younger than 24 h, size stays at most 500, and the oldest goes first (packages/records/test/budget-cache.test.ts)
+- prev: 66ff849278f3fd66afd43e154e00d56c8bf79a3c493cc7595f32edb5bee761a1
+- hash: 19084f85848083d239263f29cbc343c9bcee2d9637c07e48196a62a755dca689
+
+## 68
+
+- at: 2026-12-03T07:17:09.776Z
+- via: reporter
+- event: property test failed
+- detail: P01.24: getOrStart joins a running call, restarts a dead one, and caches only answered results (packages/records/test/budget-cache.test.ts)
+- prev: 19084f85848083d239263f29cbc343c9bcee2d9637c07e48196a62a755dca689
+- hash: 5e4ab62842d38090d0bd834ee4d1d520fe48f1e56457022367233b92cdc429a1
+
+## 69
+
+- at: 2026-12-03T07:23:58.767Z
+- via: reporter
+- event: property test failed
+- detail: P01.14: claim years are sorted, distinct and sum to the rows; incomplete reads give no years (packages/records/test/records.test.ts)
+- prev: 5e4ab62842d38090d0bd834ee4d1d520fe48f1e56457022367233b92cdc429a1
+- hash: 43bea80557b0b5f0441f4eec41823e285d852b684b60bd0e02df60a4f388fbe8

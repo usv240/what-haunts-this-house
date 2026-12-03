@@ -106,6 +106,16 @@ export interface YearCount {
 
 export interface DisasterHistoryFact extends Item {
   kind: 'disaster-history';
+  /** The distinct declarations, newest first (01:5.5). */
+  declarations: DeclarationSummary[];
+}
+
+export interface DeclarationSummary {
+  disasterNumber: number;
+  incidentType: string;
+  title: string;
+  /** YYYY-MM-DD, or "" when not recorded. */
+  date: string;
 }
 export interface WaterSystemFact extends Item {
   kind: 'water-system';

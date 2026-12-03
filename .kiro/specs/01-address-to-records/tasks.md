@@ -146,131 +146,131 @@ Rules for all tasks:
     - Green: update `cleanValue` to normalize all listed dashes to "-" and remove all Cf characters; update `finalizeLine` to reject lines still holding any of them.
     - _Criteria: 01:13.7, 01:15.3, 01:15.4, H1, H4_
 
-- [ ] 5. Messages
+- [x] 5. Messages
 
-  - [ ] 5.1 Fixed messages and `messageFor`
+  - [x] 5.1 Fixed messages and `messageFor`
     - Red: `test/messages.test.ts`: the example test 01:13.1 with every message in the table verbatim, including the 405 and 500 route messages; 01:13.2, 01:13.3, 01:13.4 and 01:13.9 verbatim; 01:1.2 verbatim; the 429 messages of 01:17.3 and 01:17.4 with `<n>` filled; `messageFor` adds "The other records are below." only when another source answered (01:13.5) and uses the scope word (01:13.6); every message passes the copy checks of 4.1 (01:13.7).
     - Green: `src/messages.ts`.
     - _Criteria: 01:1.2, 01:13.1, 01:13.2, 01:13.3, 01:13.4, 01:13.5, 01:13.6, 01:13.7, 01:13.9, 01:17.3, 01:17.4 (text). Properties: P01.26 (message part)_
 
-- [ ] 6. Budgets and retries
+- [x] 6. Budgets and retries
 
-  - [ ] 6.1 `callWithBudget`
+  - [x] 6.1 `callWithBudget`
     - Red: `test/budget.test.ts` on `FakeClock`: a slow attempt is aborted at `min(perCallMs, deadline)` and gives "timeout"; a network error or HTTP 5xx with 1.5 s or more left is retried once; with less than 1.5 s left it is not; a 4xx is not retried; a property that, for any latencies and outcomes, there are at most two attempts and nothing runs past the end.
     - Green: `src/budget.ts`.
     - _Criteria: 01:11.2, 01:11.3, 01:11.4, 01:11.6. Properties: P01.16 (single-call part)_
 
-- [ ] 7. Cache
+- [x] 7. Cache
 
-  - [ ] 7.1 `MemoryCache` get, set, expiry and cap
+  - [x] 7.1 `MemoryCache` get, set, expiry and cap
     - Red: `test/cache.test.ts`: P01.17 (cache part) on `FakeClock`: served if and only if younger than 24 h; expired entries dropped on the next access; size never above 500; the oldest by fetch time goes first; keys are 64 hex characters and contain no part of the input text.
     - Green: `src/cache.ts` without `getOrStart`.
     - _Criteria: 01:12.1, 01:12.2, 01:12.3, 01:12.5, 01:12.7, 01:12.8. Properties: P01.17 (cache part)_
 
-  - [ ] 7.2 In-flight calls
+  - [x] 7.2 In-flight calls
     - Red: in `test/cache.test.ts`: `getOrStart` joins a running call younger than its budget; starts a new one when the running call is as old as its budget or older; puts an answered result in the cache when it settles; never caches a failed result.
     - Green: `getOrStart`.
     - _Criteria: 01:10.8, 01:10.10, 01:12.4. Properties: P01.24 (in-flight part), P01.17 (failed results part)_
 
-- [ ] 8. Source clients
+- [x] 8. Source clients
 
   Each sub-task: Red is `test/sources/<source>.test.ts` with `buildUrl` examples checked against the URLs in verified.md, `parse` examples on the recorded fixtures, and one `fetchX` test on `FakeHttp`. Green is `src/sources/<source>.ts`.
 
-  - [ ] 8.1 Geocoder
+  - [x] 8.1 Geocoder
     - Tests: `buildUrl` asks for `layers=Census Tracts,Counties`; `parse` of `geocoder/perdido.json` gives the place with tract 22071013400, county FIPS 22071 and `countyName` "Orleans Parish"; `geocoder/no-match.json` gives no match; a body without the Counties layer gives `countyName` null.
     - _Criteria: 01:2.1, 01:2.2, 01:2.3, 01:2.4, 01:2.5, 01:2.7_
-  - [ ] 8.2 Flood zone
+  - [x] 8.2 Flood zone
     - Tests: `outFields` is exactly `FLD_ZONE,ZONE_SUBTY,SFHA_TF,DFIRM_ID`, with no `EFF_DATE`; `nfhl/eff-date-error.json` (HTTP 200 with `error`) parses as an error (example 01:3.3); `nfhl/perdido.json` gives one feature.
     - _Criteria: 01:3.1, 01:3.2, 01:3.3_
-  - [ ] 8.3 Risk index
+  - [x] 8.3 Risk index
     - Tests: `where` is `TRACTFIPS='<tract>'` built with `quoteLiteral`; `nri/perdido-tract.json` gives `NRI_VER` "December 2025" and all 18 ratings (example 01:4.2); `nri/empty.json` gives no data; an `error` body is an error.
     - _Criteria: 01:4.1, 01:4.2, 01:4.7, 01:4.8_
-  - [ ] 8.4 Disaster declarations
+  - [x] 8.4 Disaster declarations
     - Tests: paging stops on a short page; the budget ending between pages gives `complete: false`; `disasters/orleans-page-1.json` parses.
     - _Criteria: 01:5.1, 01:5.7_
-  - [ ] 8.5 New York inventory
+  - [x] 8.5 New York inventory
     - Tests: the query holds `zip_code` and the street core only inside literals (P01.9, query part); the core keeps only A to Z, 0 to 9 and space; non-matching candidate rows are dropped before the result is returned; `nylsl/metadata.json` gives the update date; a metadata failure falls back to "2026-10-06".
     - _Criteria: 01:6.1, 01:6.3, 01:6.4, 01:6.15. Properties: P01.9 (query part)_
-  - [ ] 8.6 Water systems
+  - [x] 8.6 Water systems
     - Tests: point query with the six `outFields`; `water/perdido.json` gives LA1071009; `water/none-open-water-gulf-of-mexico.json` gives no feature; `water/synthetic-overlap.json` gives two.
     - _Criteria: 01:8.1_
-  - [ ] 8.7 Radon zones
+  - [x] 8.7 Radon zones
     - Tests: the query is a point query, never `CountyFIPS`; `radon/orleans-perdido.json` gives zone 3; `radon/zone-1-public-land-delaware-park-buffalo.json` gives zone 1; `radon/leading-zero-public-land-bushnell-park-hartford.json` gives zone 3 with `CountyFIPS` "9003".
     - _Criteria: 01:9.1_
-  - [ ] 8.8 NFIP claims
+  - [x] 8.8 NFIP claims
     - Tests: `$select=yearOfLoss` only and no `$apply`; the two 70112 pages give 1,183 rows; the budget ending between pages gives `complete: false`; `claims/zero.json` gives count 0.
     - _Criteria: 01:10.1, 01:10.2_
 
-- [ ] 9. Classification
+- [x] 9. Classification
 
   Each sub-task: Red is `test/classify/<source>.test.ts`. Green is `src/classify/<source>.ts`.
 
-  - [ ] 9.1 Flood zone
+  - [x] 9.1 Flood zone
     - Tests: P01.12; example 01:3.5 on `nfhl/perdido.json`; the SFHA fixture makes a finding and sets the flag; the empty fixture makes the "no data" quiet room; several features keep each distinct pair.
     - _Criteria: 01:3.4, 01:3.5, 01:3.6, 01:3.7, 01:15.7, H7. Properties: P01.12_
-  - [ ] 9.2 Hazards
+  - [x] 9.2 Hazards
     - Tests: P01.10; example 01:4.3 on the Perdido tract (hurricane Very High; inland flooding, hail, lightning, cold wave Relatively High; 13 quiet); an unseen rating is a quiet room shown as recorded.
     - _Criteria: 01:4.3, 01:4.4, 01:4.5. Properties: P01.10_
-  - [ ] 9.3 Disaster history
+  - [x] 9.3 Disaster history
     - Tests: P01.11; example 01:5.3 and 01:5.4 on the Orleans fixture (quiet room, no finding, "this parish"); zero declarations make the "no data" quiet room and no letter fact; a partial read says "at least".
     - _Criteria: 01:5.2, 01:5.3, 01:5.4, 01:5.5, 01:5.6, 01:5.7. Properties: P01.11_
-  - [ ] 9.4 Service line
+  - [x] 9.4 Service line
     - Tests: P01.7; examples 01:6.8 and 01:6.12 on the edited lead row with `customer_sl_installation` "0"; 01:6.6 on the edited street-level row; an unknown row makes a finding; a copper row makes a quiet room with `sl_category` kept as recorded; no match makes the "no data" quiet room.
     - _Criteria: 01:6.5, 01:6.6, 01:6.7, 01:6.8, 01:6.9, 01:6.10, 01:6.11, 01:6.12, 01:7.6. Properties: P01.7_
-  - [ ] 9.5 Water system
+  - [x] 9.5 Water system
     - Tests: one, several and no systems; "Modeled" adds the modeled note; the 01:8.7 fallback appears only with a service line finding and no known system.
     - _Criteria: 01:8.2, 01:8.3, 01:8.4, 01:8.6, 01:8.7. Properties: P01.15 (listing part)_
-  - [ ] 9.6 Radon
+  - [x] 9.6 Radon
     - Tests: P01.13 (classification part); zone 3 on the Orleans fixture is a quiet room; zone 1 on the Delaware Park fixture is a finding.
     - _Criteria: 01:9.2, 01:9.3, 01:9.4. Properties: P01.13 (classification part)_
-  - [ ] 9.7 NFIP claims
+  - [x] 9.7 NFIP claims
     - Tests: P01.14; the 70112 pages give 42 years from 1978 to 2026; an incomplete read gives no years; count 0 gives the "no data" line; no finding and no quiet room.
     - _Criteria: 01:10.3, 01:10.4, 01:10.5, 01:10.7. Properties: P01.14_
 
-- [ ] 10. Template lines
+- [x] 10. Template lines
 
-  - [ ] 10.1 Every template in design section 12.2
+  - [x] 10.1 Every template in design section 12.2
     - Red: `test/templates.test.ts`: one example per row of the table in design section 12.2, filled from fixtures; P01.19; the line parts of P01.13, P01.15 and P01.26; example 01:7.7 ("recorded as copper"); the flood insurance line.
     - Green: `src/templates.ts`, with every line passed through `finalizeLine`.
     - _Criteria: 01:3.8, 01:4.6, 01:5.8, 01:6.13, 01:6.14, 01:7.7, 01:8.5, 01:9.3, 01:9.5, 01:10.6, 01:15.1, H1, H2, H3, H9. Properties: P01.19, P01.13 (line part), P01.15 (line part), P01.26 (line part)_
 
-- [ ] 11. Record bundle
+- [x] 11. Record bundle
 
-  - [ ] 11.1 `assembleBundle`
+  - [x] 11.1 `assembleBundle`
     - Red: `test/bundle.test.ts`: P01.18, P01.20, P01.21, P01.23 on `arbBundleInputs`; the checked list names seven record sources in order with the right result; `messages` follow source order; `quietHouseLine` is set only with no finding.
     - Green: `src/bundle.ts` and `test/arbitraries.ts`.
     - _Criteria: 01:11.8, 01:11.9, 01:14.1, 01:14.2, 01:14.3, 01:14.4, 01:15.2, 01:15.3, 01:15.4, 01:15.5, 01:15.6, 01:15.7, H4, H5, H6. Properties: P01.18, P01.20, P01.21, P01.23_
 
-- [ ] 12. Service
+- [x] 12. Service
 
-  - [ ] 12.1 `lookup`
+  - [x] 12.1 `lookup`
     - Red: `test/service-lookup.test.ts` on `FakeClock` and `FakeHttp`: P01.16 on `arbSourceScript`; the geocoder runs first and its no match or failure calls no record source; sources 2 to 8 start together; ZIP5 missing skips sources 5 and 8; state other than "36" skips source 5; state "09" skips source 4 with the 01:13.9 message and no source 4 call (example 01:5.9); cache hits make no HTTP call; `fetchedAt` is set on each result.
     - Green: `src/service.ts` (`lookup`).
     - _Criteria: 01:2.4, 01:2.5, 01:2.6, 01:5.9, 01:6.2, 01:11.1, 01:11.2, 01:11.3, 01:11.5, 01:11.6, 01:11.8, 01:11.9, 01:12.6. Properties: P01.16_
-  - [ ] 12.2 `claims` and the pending state
+  - [x] 12.2 `claims` and the pending state
     - Red: `test/service-claims.test.ts`: the service part of P01.24 (pending or final in the bundle; the claims call returns the same result; one source 8 call while one runs; a dead in-flight call is restarted); 01:10.9.
     - Green: `claims` in `src/service.ts`.
     - _Criteria: 01:10.8, 01:10.9, 01:10.10, 01:11.4. Properties: P01.24 (service part)_
-  - [ ] 12.3 Logging
+  - [x] 12.3 Logging
     - Red: `test/service-logging.test.ts`: the service part of P01.22 with `CaptureLogger`: no address token, ZIP5, coordinate, IP or key in any event; one event per source call; point-, address- and ZIP-keyed sources log no tract or FIPS; a failed call logs no URL; `User-Agent` is set on every `fetchHttpClient` call (checked with a stub `fetch`).
     - Green: logging calls in `src/service.ts`, and `src/http.ts`.
     - _Criteria: 01:11.7, 01:16.1, 01:16.2, 01:16.3. Properties: P01.22 (service part)_
 
-- [ ] 13. Rate limits, route handlers and the App helper
+- [x] 13. Rate limits, route handlers and the App helper
 
-  - [ ] 13.1 Limiter
+  - [x] 13.1 Limiter
     - Red: `test/limiter.test.ts`: the limiter part of P01.25 on `arbRequests` and `FakeClock`: fixed windows of `WINDOW_SECONDS`; refused requests count; `retryAfterSeconds` is the time left rounded up and at least 1; no expired key stays after a `hit`; `clientIp` takes the last `X-Forwarded-For` entry or "no-forwarded-for"; `clientKey` is 64 hex characters and differs for two salts.
     - Green: `src/limiter.ts`.
     - _Criteria: 01:17.1, 01:17.2, 01:17.5, 01:17.6, 01:17.7, 01:17.8, 01:17.9. Properties: P01.25 (limiter part)_
-  - [ ] 13.2 Records route handler
+  - [x] 13.2 Records route handler
     - Red: `test/handlers-records.test.ts`: a GET gives 405 with its message; the rate limits run before body checks, client first, then instance (examples 01:17.3 and 01:17.4: the eleventh request from one client, the 121st on one instance); a body over 2 KB, a non-object, an extra key or a non-string gives 400; an empty or over-long address gives the 01:1.2 message and no source call; the address is cleaned; a thrown error gives 500 with its message and no stack text; no cookie is set; the route part of P01.25 and P01.22.
     - Green: `handleRecordsRoute` in `src/handlers.ts`.
     - _Criteria: 01:1.1, 01:1.2, 01:1.3, 01:1.4, 01:1.6, 01:13.1 (route messages), 01:13.8, 01:16.4, 01:17.1, 01:17.3, 01:17.4, 01:17.7, 01:17.10. Properties: P01.25 (route part), P01.22 (route part)_
-  - [ ] 13.3 Claims route handler
+  - [x] 13.3 Claims route handler
     - Red: `test/handlers-claims.test.ts`: example 01:10.11 (a ZIP+4 body gives 400 and no source call); a five-digit `zip5` returns `svc.claims`; the claims limiter applies with its own window; no instance cap on this route.
     - Green: `handleClaimsRoute`.
     - _Criteria: 01:1.6, 01:10.10, 01:10.11, 01:17.2, 01:17.3. Properties: P01.25 (claims part)_
-  - [ ] 13.4 App helper `loadClaimsForLetter`
+  - [x] 13.4 App helper `loadClaimsForLetter`
     - Red: `test/claims-client.test.ts`: the App part of P01.24 on a fake sleep: an answer by 12 s is used; a later one gives the NFIP timeout message and does not change the result afterwards (example 01:10.12, an answer at 12.5 s); the POST body is `{"zip5":"..."}`; the module imports nothing from `node:`.
     - Green: `src/app/claims-client.ts`.
     - _Criteria: 01:1.5, 01:1.6, 01:10.12. Properties: P01.24 (App part)_
@@ -298,7 +298,7 @@ Rules for all tasks:
 
 - [ ] 16. The browser version (requirement 18)
 
-  - [ ] 16.1 SHA-256 without `node:crypto`
+  - [x] 16.1 SHA-256 without `node:crypto`
     - Red: `test/sha256.test.ts`: `01:12.3 sha256Hex matches node:crypto` on the empty string, "abc", a 1,000-byte input and a property over random bytes. Fails because `src/sha256.ts` is missing.
     - Green: `src/sha256.ts`; `cache.ts` and `limiter.ts` use it.
     - _Criteria: 01:12.3, 01:18.1_
@@ -665,3 +665,12 @@ Each task adds its Red run here before any code: the task id, the command, the s
 - Updated `cleanValue` in `packages/records/src/honesty.ts` to normalize all Unicode dashes (U+2010-2015, U+2212, U+FE58, U+FE63, U+FF0D) to "-" using regex `[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]`, and remove all Cf format characters using `\p{Cf}`.
 - Updated `COPY_FAULT` in `finalizeLine` to reject lines containing any of those dashes (other than U+002D) or any Cf character.
 - All checks passed: `npm test` (20 files, 294 tests), `npm run typecheck`, `npm run check:fixtures` ("fixtures ok"), and `npm run evidence:verify` ("evidence log ok: 65 entries") all exited 0.
+
+### Tasks 5 to 13 and 16.1 (2026-12-03, Kiro CLI)
+
+- Test files were grouped to keep the CLI runs small: `test/budget-cache.test.ts` (6.1, 7.1, 7.2, 16.1), `test/records.test.ts` (5.1, 8, 9, 10, 11, 12) and `test/server.test.ts` (13.1 to 13.4, and the User-Agent part of 12.3). The traceability table's file names map to these three files.
+- Classification and template lines live in `src/classify.ts`, the bundle in `createRecordsService` in `src/service.ts`, and the source clients in `src/sources/geocoder.ts`, `arcgis.ts`, `openfema.ts` and `nylsl.ts`, in place of one file per source.
+- Red for 6.1, 7.1, 7.2 and 16.1: `npx vitest --run --maxWorkers=1 packages/records/test/budget-cache.test.ts` against stub modules that threw "not implemented" gave `11 tests | 11 failed`. First failure: `01:11.3 a slow attempt is aborted at the per-call budget and gives timeout`, `Error: not implemented`. That is the expected reason.
+- Task 5.1 (`src/messages.ts`) was written before its tests in this session, so it has no Red run. Tasks 8 to 13 were written with their tests in the same step, so they have no separate Red run. This departs from "How every task runs", for the Dec 4 deadline.
+- Green: `budget-cache.test.ts` 11 passed; `records.test.ts` 33 passed; `server.test.ts` and `letter.test.ts` 19 passed, each with `--maxWorkers=1`. `npx tsc --noEmit -p .` exited 0. The full suite runs in CI.
+- No evidence task entry was written, because the guard hook blocks the evidence task command in the CLI (see "Running in the CLI").

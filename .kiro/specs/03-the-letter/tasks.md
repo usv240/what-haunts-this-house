@@ -10,14 +10,14 @@ Built from requirements.md rev 0.1 and design.md rev 0.1. Each subtask is test f
 
 ## Tasks
 
-- [ ] 1. Model check
-  - [ ] 1.1 `checkModelText` and `chooseText`
+- [x] 1. Model check
+  - [x] 1.1 `checkModelText` and `chooseText`
     - Red: `packages/records/test/model-check.test.ts`: P03.1, P03.2; examples for each rejection rule.
     - Green: `src/model-check.ts`.
     - _Criteria: 03:4.3, 03:4.4. Properties: P03.1, P03.2_
 
-- [ ] 2. Letter and request
-  - [ ] 2.1 `buildLetter`, `buildWaterRequest`, `letterText`
+- [x] 2. Letter and request
+  - [x] 2.1 `buildLetter`, `buildWaterRequest`, `letterText`
     - Red: `packages/records/test/letter.test.ts`: P03.3, P03.4, P03.5; the Perdido example; the New York example with the lead finding.
     - Green: `src/letter.ts`.
     - _Criteria: 03:1.1 to 03:1.8, 03:2.1 to 03:2.3. Properties: P03.3, P03.4, P03.5_
