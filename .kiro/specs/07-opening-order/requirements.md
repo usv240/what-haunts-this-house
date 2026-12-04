@@ -24,3 +24,8 @@ Approved in advance by the owner's round 3 instruction of Dec 4, 2026 (the openi
 
 1. WHILE the EPA water system map has not answered THEN the basement card for an address outside New York State SHALL say "The EPA water system map is still answering." and SHALL NOT say it was not read.
 2. WHEN the map failed THEN the card SHALL keep its line "The EPA water system map was not read, so no water system is named here."
+
+## Requirement 4: surface fixes
+
+1. Cards and notes SHALL use a 1 px border all round, not a thick coloured left border (design-taste rule on side stripes).
+2. Reading paragraphs in the headline section and the footer SHALL be at most 70ch wide.
