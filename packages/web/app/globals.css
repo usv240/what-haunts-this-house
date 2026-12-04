@@ -886,7 +886,7 @@ path.room {
 }
 .room-card.quiet {
   /* At least 3:1 against the panel in both themes (house-critic fix 4). */
-  border-left: 6px solid var(--lit-edge);
+  border-color: var(--lit-edge);
 }
 .chips {
   list-style: none;
@@ -1020,7 +1020,8 @@ path.room {
 .pipe-result {
   margin-top: 8px;
   padding: 8px 10px;
-  border-left: 4px solid var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
   background: var(--panel);
 }
 .pipe-nav {
@@ -1213,7 +1214,7 @@ body:has(dialog[open]) .ghost-svg {
 }
 .status-row {
   padding: 4px 10px;
-  border-left: 6px solid var(--line);
+  border: 1px solid var(--line);
   background: var(--panel);
   border-radius: 8px;
   font-size: 1rem;
@@ -1223,11 +1224,11 @@ body:has(dialog[open]) .ghost-svg {
   flex-basis: 100%;
 }
 .status-row.answered {
-  border-left-color: var(--lit-edge);
+  border-color: var(--lit-edge);
 }
 .status-row.failed,
 .status-row.timed-out {
-  border-left-color: var(--accent);
+  border-color: var(--accent);
 }
 .row-name {
   font-weight: 600;
