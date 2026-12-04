@@ -21,7 +21,8 @@
     "build:lambda": "node packages/lambda/build.ts",
     "build:mcp": "node packages/mcp/build.ts",
     "check:mcp": "node packages/mcp/build.ts --check",
-    "privacy:sweep": "node scripts/privacy-sweep.ts"
+    "privacy:sweep": "node scripts/privacy-sweep.ts",
+    "field-study": "node scripts/field-study.ts"
   },
   "devDependencies": {
     "@types/jsdom": "^30.0.0",
