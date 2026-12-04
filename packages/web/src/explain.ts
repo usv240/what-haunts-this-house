@@ -135,6 +135,9 @@ export function serviceLineNote(b: RecordBundle): RoomNote | null {
   } else if (b.checked.find((c) => c.source === 'water')?.result === 'no data') {
     lines.push("EPA's service area map shows no community water system at this point.");
     links.push({ href: EPA_WATER_MAP_LINK, label: "EPA's water system service area map" });
+  } else if ((b.checked.find((c) => c.source === 'water')?.result ?? 'pending') === 'pending') {
+    // Spec 07 task 3: the map has not answered yet while the records arrive.
+    lines.push('The EPA water system map is still answering.');
   } else {
     lines.push('The EPA water system map was not read, so no water system is named here.');
   }

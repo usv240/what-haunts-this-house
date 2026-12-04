@@ -8,6 +8,8 @@
   - [x] 1.1 Tests 07:1.1 to 07:1.3 in `packages/web/test/first-screen.test.tsx`, 06:3.1 and 06:3.4 revised; the code in opening.ts, App.tsx and globals.css.
 - [-] 2. The README, the field study and the friction log (requirement 2)
   - [x] 2.1 README top block and sections; field study scope; docs/kiro-feedback.md.
+- [-] 3. The basement card while the records arrive (judge round 3, gap 10)
+  - [x] 3.1 Red: `packages/web/test/basement-loading.test.ts` 07:3.1 failed (`expected 'Lead service line: not read. The lead...' to contain 'The EPA water system map is still answering.'`). Green: `serviceLineNote` in explain.ts; 21 passed in the three touched web test files.
 
 ## Notes
 

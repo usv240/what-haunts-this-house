@@ -19,3 +19,8 @@ Approved in advance by the owner's round 3 instruction of Dec 4, 2026 (the openi
 2. The README SHALL have the sections "What runs live today, what is a labelled example, what comes next", "Safety, law and privacy" and "Use this in your own AWS project".
 3. The field study report SHALL call itself a held-out evaluation and name its scope under "Scope and what each measure teaches", with the rerun command.
 4. docs/kiro-feedback.md SHALL list each Kiro friction point hit in this project with steps, the exact message, the version, a severity and a suggested fix.
+
+## Requirement 3: the basement card while the records arrive
+
+1. WHILE the EPA water system map has not answered THEN the basement card for an address outside New York State SHALL say "The EPA water system map is still answering." and SHALL NOT say it was not read.
+2. WHEN the map failed THEN the card SHALL keep its line "The EPA water system map was not read, so no water system is named here."
