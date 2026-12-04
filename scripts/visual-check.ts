@@ -8,6 +8,8 @@
 //   node scripts/visual-check.ts                      serve packages/web/out (npm run build:pages first)
 //   node scripts/visual-check.ts --url <https url>    check a deployed copy instead
 //   node scripts/visual-check.ts --shots <dir>        also save one full-page PNG per width and state
+//   --readme <dir>                                    also save the README screenshots there (06:10, reduced motion)
+//   --og <file>                                       also save the 1200 by 630 Open Graph image, the night house with Perdido
 // The browser is WHTH_BROWSER, or the first Chrome, Chromium or Edge found. Samples call no network.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -332,12 +334,50 @@ const PIPE = String.raw`(async () => {
 
 const AXE_RUN = `axe.run(document, { resultTypes: ['violations'] }).then((r) => JSON.stringify(r.violations.map((v) => v.id + ' on ' + v.nodes.length + ': ' + v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(', '))))`;
 
+/** Runs in the page: the house and its room cards, in page coordinates, for the README screenshots and the Open Graph image. */
+const WRAP = String.raw`(() => {
+  window.scrollTo(0, 0);
+  const box = (el) => { const b = el.getBoundingClientRect(); return { x: b.left + scrollX, y: b.top + scrollY, width: b.width, height: b.height }; };
+  return JSON.stringify({ ...box(document.querySelector('.results .house-wrap')), house: box(document.querySelector('.results .house')) });
+})()`;
+
+/**
+ * Runs in the page with motion allowed (06:10.1, 06:10.5). The buttons transition named properties only; the first
+ * ghost opens its source panel, which runs panel-in.
+ */
+const PANEL_MOTION = String.raw`(async () => {
+  const out = [];
+  const t = getComputedStyle(document.querySelector('.btn')).transitionProperty;
+  if (/\ball\b/.test(t) || !t.includes('transform')) out.push('a button transitions "' + t + '"');
+  document.querySelector('button.ghost').click();
+  let d = null;
+  for (let i = 0; i < 60 && !d; i++) { await new Promise((r) => requestAnimationFrame(r)); d = document.querySelector('dialog[open]'); }
+  if (!d) return JSON.stringify(out.concat('the source panel did not open'));
+  const names = d.getAnimations().map((a) => a.animationName);
+  if (!names.includes('panel-in')) out.push('the source panel opened with no panel-in animation (' + names.join(', ') + ')');
+  return JSON.stringify(out);
+})()`;
+
+/** Runs in the page with the source panel open: every ghost loop is paused and none runs. */
+const PAUSED = String.raw`(() => {
+  const loops = [...document.querySelectorAll('.ghost-svg')].flatMap((e) => e.getAnimations());
+  const running = loops.filter((a) => a.playState === 'running').length;
+  const paused = loops.filter((a) => a.playState === 'paused').length;
+  const out = [];
+  if (running > 0) out.push(running + ' ghost loops still run with the source panel open');
+  if (paused === 0) out.push('no ghost loop was paused');
+  return JSON.stringify({ out, paused });
+})()`;
+
 type Theme = 'day' | 'night';
 export const THEMES: readonly Theme[] = ['day', 'night'];
 
 async function main(): Promise<number> {
   const shots = arg('--shots');
   if (shots) mkdirSync(shots, { recursive: true });
+  const readme = arg('--readme');
+  if (readme) mkdirSync(readme, { recursive: true });
+  const ogFile = arg('--og');
   let server: Server | undefined;
   let url = arg('--url');
   if (!url) {
@@ -453,6 +493,18 @@ async function main(): Promise<number> {
             const shot = (await cdp.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width, height: Math.ceil(m.cssContentSize.height), scale: 1 } })) as { data: string };
             writeFileSync(join(shots, `${theme}-${width}-${s < 0 ? 'first' : `sample-${s + 1}`}.png`), Buffer.from(shot.data, 'base64'));
           }
+          if (readme && theme === 'day' && s < 0 && width !== 768) {
+            // The first screen as a first visit sees it, light, without scrolling.
+            const shot = (await cdp.send('Page.captureScreenshot', { format: 'png' })) as { data: string };
+            writeFileSync(join(readme, `first-screen-${width}.png`), Buffer.from(shot.data, 'base64'));
+          }
+          if (readme && s === 0 && (width === 1440 || (width === 390 && theme === 'day'))) {
+            // The house and its room cards, from the top of the drawing.
+            const w = JSON.parse(String(await evaluate(cdp, WRAP))) as { x: number; y: number; width: number; height: number };
+            const clip = width === 390 ? { x: 0, y: w.y - 8, width: 390, height: 1150, scale: 1 } : { x: w.x - 16, y: w.y - 8, width: w.width + 32, height: 1000, scale: 1 };
+            const shot = (await cdp.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip })) as { data: string };
+            writeFileSync(join(readme, `${theme === 'night' ? 'night-' : ''}perdido-${width}.png`), Buffer.from(shot.data, 'base64'));
+          }
           if (s >= 0) {
             const tally = JSON.parse(String(await evaluate(cdp, TALLY))) as { out: string[]; n: number; min: number | null };
             report(`${theme}, ${width} px, ${state}, attic tally: ${tally.n} marks, upright marks ${tally.min ?? 'n/a'} px apart`, tally.out);
@@ -465,6 +517,10 @@ async function main(): Promise<number> {
             const p = (await evaluate(cdp, `(() => { const d = document.querySelector('dialog[open]').getBoundingClientRect(); const out = []; if (d.left < 0 || d.right > innerWidth + 1) out.push('the source panel is wider than the page'); const side = document.documentElement.scrollWidth - innerWidth; if (side > 1) out.push('the page scrolls sideways by ' + side + ' px'); return out; })()`)) as string[];
             const pa = await axe();
             report(`${theme}, ${width} px, ${state}, source panel open: axe ${pa.length}`, [...p, ...pa.map((x) => `axe: ${x}`)]);
+            if (shots) {
+              const shot = (await cdp.send('Page.captureScreenshot', { format: 'png' })) as { data: string };
+              writeFileSync(join(shots, `${theme}-${width}-sample-${s + 1}-panel.png`), Buffer.from(shot.data, 'base64'));
+            }
             await evaluate(cdp, `document.querySelector('dialog[open] .btn')?.click()`);
             await sleep(150);
           }
@@ -483,6 +539,18 @@ async function main(): Promise<number> {
         }
       }
     }
+    if (ogFile) {
+      // 06:10: the Open Graph image, 1200 by 630. A 1500 by 787.5 px region round the house, at a scale of 0.8.
+      await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 900, deviceScaleFactor: 1, mobile: false });
+      await open('night', 0);
+      const w = JSON.parse(String(await evaluate(cdp, WRAP))) as { x: number; y: number; width: number; height: number; house: { x: number; y: number; width: number; height: number } };
+      const clip = { x: Math.max(0, w.x + w.width / 2 - 750), y: Math.max(0, w.house.y - 4), width: 1500, height: 787.5, scale: 0.8 };
+      const shot = (await cdp.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip })) as { data: string };
+      const png = Buffer.from(shot.data, 'base64');
+      writeFileSync(ogFile, png);
+      const size = [png.readUInt32BE(16), png.readUInt32BE(20)];
+      report(`night, Open Graph image ${size.join(' by ')} px`, size[0] === 1200 && size[1] === 630 ? [] : ['the Open Graph image is not 1200 by 630 px']);
+    }
     // Reduced motion must be what stops the ghosts: with no preference, they move.
     await motion('no-preference');
     for (const theme of THEMES) {
@@ -492,6 +560,14 @@ async function main(): Promise<number> {
       report(`${theme}, 1440 px, first sample, motion allowed: the ghosts entered with ${rv?.running ?? 0} animations at most during the reveal`, rv && rv.running > 0 ? [] : ['no animation ran during the reveal with motion allowed']);
       const g = JSON.parse(String(await evaluate(cdp, GHOSTS))) as { ghosts: number; running: number };
       report(`${theme}, 1440 px, first sample, motion allowed: ${g.running} animations running`, g.ghosts > 0 && g.running === 0 ? ['no ghost moves with motion allowed'] : []);
+      // 06:10.1: the buttons name their transitions; 06:10.5: the source panel fades and scales in, and the
+      // ghosts' loops pause while it is open.
+      const pn = JSON.parse(String(await evaluate(cdp, PANEL_MOTION))) as string[];
+      await sleep(300);
+      const paused = JSON.parse(String(await evaluate(cdp, PAUSED))) as { out: string[]; paused: number };
+      await evaluate(cdp, `document.querySelector('dialog[open] .btn')?.click()`);
+      await sleep(150);
+      report(`${theme}, 1440 px, source panel with motion allowed: it enters with panel-in, ${paused.paused} ghost loops paused`, [...pn, ...paused.out]);
     }
   } finally {
     stop();

@@ -102,7 +102,8 @@ describe('accessibility', () => {
       for (const [fg, bg] of [['text', 'bg'], ['text', 'panel'], ['muted', 'bg'], ['muted', 'panel'], ['accent', 'bg'], ['accent', 'panel'], ['accent-text', 'accent']] as const) {
         expect(ratio(theme[fg]!, theme[bg]!), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
       }
-      expect(ratio(theme.line!, theme.bg!)).toBeGreaterThanOrEqual(3);
+      // 06:10.3: card borders are soft now; fields and buttons keep a 3:1 edge with --control.
+      expect(ratio(theme.control!, theme.bg!)).toBeGreaterThanOrEqual(3);
     }
   });
 });
