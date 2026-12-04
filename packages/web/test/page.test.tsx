@@ -50,7 +50,17 @@ describe('first screen', () => {
 });
 
 describe('shown house', () => {
-  it('P02.2: P02.3: every ghost has its name and line as its label; no banned word, dash or exclamation mark', async () => {
+  it('02:3.6 (design sprint) the ghosts and quiet rooms list, the text equivalent of the house, sits in one closed section after the room cards', async () => {
+    const doc = dom(render(await sampleBundle('perdido'))).window.document;
+    const lists = doc.querySelectorAll('details.record-list');
+    expect(lists).toHaveLength(1);
+    const d = lists[0]!;
+    expect(d.hasAttribute('open')).toBe(false);
+    expect(d.querySelector('summary')?.textContent).toBe('Every ghost and quiet room, as a list');
+    expect([...d.querySelectorAll('h2')].map((h) => h.textContent)).toEqual(expect.arrayContaining(['Ghosts', 'Quiet rooms']));
+    expect(doc.querySelector('.rooms')!.compareDocumentPosition(d) & 4).toBe(4);
+    expect(d.querySelector('table.checked')).toBeNull();
+  });  it('P02.2: P02.3: every ghost has its name and line as its label; no banned word, dash or exclamation mark', async () => {
     for (const id of ['perdido', 'example-ny'] as const) {
       const b = await sampleBundle(id);
       const doc = dom(render(b)).window.document;

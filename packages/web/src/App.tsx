@@ -436,6 +436,9 @@ export function App({
               <>
             {vm.quietHouse ? <p className="quiet-house">{vm.quietHouse}</p> : null}
 
+            {/* Design sprint: the room cards show each record; the same records as a plain list sit in one closed section, the house's text equivalent. */}
+            <details className="record-list">
+            <summary>Every ghost and quiet room, as a list</summary>
             <h2>Ghosts</h2>
             {vm.ghosts.length === 0 ? <p>No ghosts on these records.</p> : null}
             <ol className="list">
@@ -491,6 +494,7 @@ export function App({
                 </ol>
               </>
             ) : null}
+            </details>
 
             <h2>What was checked</h2>
             <table className="checked">
