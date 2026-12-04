@@ -21,7 +21,7 @@ Built from requirements.md rev 0.1 and design.md rev 0.1. Working rules for ever
 
 - [x] 1. Spec and research
   - [x] 1.1 `docs/research/judge-2.md`, `docs/research/lsl-sources.md`, `docs/sources/epa-protect-your-tap-2026-12-03.json`, `docs/agent-runs/cloud-judge-what-haunts-this-house-2026-12-03.md`, and this spec. Done when committed and pushed.
-- [-] 2. Lead service line counts near the address (requirement 2)
+- [x] 2. Lead service line counts near the address (requirement 2)
   - [x] 2.1 verified.md Part 7 with the seven layers, the calls and the results; data.md source 9; honesty.md H10; design.md steering on the theme.
   - [x] 2.2 Red: P06.2 and 06:2.1 to 2.7 tests over statistics fixtures. Green: `lsl-nearby.ts`, the service step, the basement card, the letter fact, the link to the system's lookup page.
   - [x] 2.3 The population served by the covered systems, read from EPA's boundaries layer, in `docs/headline.md` and on the page.
@@ -62,3 +62,4 @@ Subtasks 2.2 and 2.3, test first.
 - Run by hand: `npm run typecheck`; `npm run build:mcp` and `npm run check:mcp` (the bundle matches); `node scripts/privacy-sweep.ts` (4 findings, all in files this task did not touch: `.kiro/agents/privacy-warden.md`, `.kiro/steering/fixtures.md`, `docs/agent-runs/privacy-warden-2026-12-03.md`); `npm run build:pages` after a commit charge check (59,114,216 KB used of 66,331,152 KB, 6.88 GB free), which compiled and exported, with the layer hosts in the built page's CSP. No fixture changed, so `node scripts/check-fixture.ts --all` was not needed.
 - Also run: `npx vitest --run --no-file-parallelism --maxWorkers=1 packages/lambda/test packages/mcp`, 6 files, 33 tests passed.
 - Not done here: the server version's Lambda function is not rebuilt or redeployed. Until it is, its records route answers without a `nearby` field, which the page and the letter read as not covered.
+- Pushed as 6fda84b. The ci run is pending: https://github.com/usv240/what-haunts-this-house/actions/runs/47292069243. It is expected to fail on 05:6.3 alone, as the run for 0f836b1 did (https://github.com/usv240/what-haunts-this-house/actions/runs/47230982815), until tasks 3 to 7 add P06.1 and P06.3 to P06.8. Its result goes here when it ends.
