@@ -33,7 +33,7 @@ describe('room markers', () => {
     for (const id of ['perdido', 'example-ny'] as const) {
       const vm = viewModel(await sampleBundle(id));
       const nums = roomNumbers(vm);
-      const used = ROOMS.filter((r) => vm.byRoom[r].ghosts.length + vm.byRoom[r].quiet.length > 0);
+      const used = ROOMS.filter((r) => vm.byRoom[r].ghosts.length + vm.byRoom[r].quiet.length + vm.byRoom[r].counted.length > 0);
       expect(used.map((r) => nums[r])).toEqual(used.map((_, i) => i + 1));
       const doc = new JSDOM(renderToStaticMarkup(<House vm={vm} onOpen={() => undefined} />)).window.document;
       const markers = [...doc.querySelectorAll('svg .marker text')].map((t) => t.textContent);

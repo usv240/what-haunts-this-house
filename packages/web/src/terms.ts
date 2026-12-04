@@ -36,3 +36,46 @@ export const TERMS: Readonly<Record<Term, string>> = {
   'NFIP claim':
     'A claim under the National Flood Insurance Program. FEMA publishes the claims with names and addresses removed. This page counts them by ZIP code and year of loss.',
 };
+
+/** 06:6.3: the words in a line that each term defines, so its "i" sits on the word itself. */
+export const TERM_WORDS: Readonly<Record<Term, RegExp>> = {
+  'flood zone': /flood zone/i,
+  'special flood hazard area': /special flood hazard area/i,
+  'census tract': /census tract/i,
+  'National Risk Index': /National Risk Index/i,
+  'disaster declaration': /disaster declarations?/i,
+  'service line': /service lines?/i,
+  'lead service line': /lead service lines?/i,
+  'galvanized requiring replacement': /galvanized requiring replacement/i,
+  'radon zone': /radon (?:zone|map)/i,
+  'community water system': /water systems?/i,
+  'NFIP claim': /flood insurance claims?/i,
+};
+
+export interface TermPiece {
+  text: string;
+  term: Term | null;
+}
+
+/** Splits a line into plain text and the first place each listed term's word appears. Pure. */
+export function termPieces(text: string, terms: readonly Term[]): TermPiece[] {
+  const hits: Array<{ at: number; end: number; term: Term }> = [];
+  for (const term of terms) {
+    const m = TERM_WORDS[term].exec(text);
+    if (!m) continue;
+    const at = m.index;
+    const end = at + m[0].length;
+    if (hits.some((h) => at < h.end && h.at < end)) continue;
+    hits.push({ at, end, term });
+  }
+  hits.sort((a, b) => a.at - b.at);
+  const out: TermPiece[] = [];
+  let i = 0;
+  for (const h of hits) {
+    if (h.at > i) out.push({ text: text.slice(i, h.at), term: null });
+    out.push({ text: text.slice(h.at, h.end), term: h.term });
+    i = h.end;
+  }
+  if (i < text.length) out.push({ text: text.slice(i), term: null });
+  return out;
+}

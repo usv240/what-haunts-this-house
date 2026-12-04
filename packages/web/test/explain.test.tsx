@@ -53,7 +53,8 @@ async function withStreetLine(): Promise<RecordBundle> {
 }
 
 describe('which record raised each ghost', () => {
-  it('P02.7: every ghost names its source and the value that made it a ghost, in its card, the list and its panel', async () => {
+  // 06:6.2 moved the sentence out of the room cards and the list: each ghost states its rating once there, and the panel names the record.
+  it('P02.7: every ghost names its source and the value that made it a ghost in its panel, and only there', async () => {
     const bundles = [await sampleBundle('perdido'), await sampleBundle('example-ny'), await withFloodGhost(), await withStreetLine()];
     await fc.assert(
       fc.asyncProperty(fc.constantFrom(...bundles), fc.nat(), async (b, pick) => {
@@ -88,8 +89,8 @@ describe('which record raised each ghost', () => {
         }
         expect(line).not.toMatch(BUILDING_PHRASES);
         plain(line);
-        expect(cards).toContain(line);
-        expect(list).toContain(line);
+        expect(cards).not.toContain(line);
+        expect(list).not.toContain(line);
         expect(panelText(b, g.key)).toContain(line);
       }),
       { numRuns: 40 },

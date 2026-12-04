@@ -268,7 +268,7 @@ export function formatReport(a: Aggregate): string {
     '- Time to the house: from the call to `lookup` until the bundle is returned, the moment the page can draw the house. ' +
       'The NFIP claims source has its own 10 second budget and does not hold back the house; the script waits for it afterwards to record its result.',
     '- Rooms: the six rooms of the drawn house (roof, attic, walls, ground floor, basement, yard), from the page\'s own view model ' +
-      '(`viewModel` in packages/web/src/view.ts). A room counts when it shows at least one ghost or quiet room, or, for the basement, ' +
+      '(`viewModel` in packages/web/src/view.ts). A room counts when it shows at least one ghost, quiet room or count, or, for the basement, ' +
       'an answered count of service lines within 250 meters.',
     '- Source kinds come from the service\'s own log events and the bundle\'s checked list: answered, answered with no record, ' +
       'failed (an error or a body with an error), timed out, skipped (the source does not apply), and not asked.',
@@ -355,7 +355,7 @@ export function formatReport(a: Aggregate): string {
 // ---------------------------------------------------------------------------------------------------------------
 // The run.
 
-type ViewFn = (b: RecordBundle) => { byRoom: Record<string, { ghosts: unknown[]; quiet: unknown[] }> };
+type ViewFn = (b: RecordBundle) => { byRoom: Record<string, { ghosts: unknown[]; quiet: unknown[]; counted?: unknown[] }> };
 
 /** The page's view model. Imported by a path the type checker does not follow, because its imports reach .tsx files. */
 async function loadViewModel(): Promise<ViewFn> {
@@ -516,7 +516,7 @@ async function main(): Promise<void> {
         const claims = b.claims.state === 'pending' && zip5 !== null ? await service.claims(zip5) : b.claims;
         const vm = viewModel(b);
         const nearbyShown = b.nearby?.kind === 'answered' || b.nearby?.kind === 'few';
-        const rooms = Object.entries(vm.byRoom).filter(([room, it]) => it.ghosts.length + it.quiet.length > 0 || (room === 'basement' && nearbyShown)).length;
+        const rooms = Object.entries(vm.byRoom).filter(([room, it]) => it.ghosts.length + it.quiet.length + (it.counted?.length ?? 0) > 0 || (room === 'basement' && nearbyShown)).length;
         result = { building: p.building, geocoder: 'matched', sources: sourceKinds(b, claims, logger.events), houseMs, rooms };
       }
       lookups.push(result);

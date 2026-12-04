@@ -53,7 +53,8 @@ import {
 import { runSample, sampleService, SAMPLES, type Sample, stagedMs } from './samples.ts';
 import { type PanelItem, SourcePanel } from './SourcePanel.tsx';
 import { browserStorage, nextTheme, readTheme, type Theme, themeLabel, writeTheme } from './theme.ts';
-import { T } from './Toggletip.tsx';
+import { T, TermText } from './Toggletip.tsx';
+import type { Term } from './terms.ts';
 import { panelFor, viewModel, withClaims } from './view.ts';
 import { fetchWords, markPanel, MODEL_MARK, modelWrote, SERVER_URL, shownLine, wordsUrl } from './words-client.ts';
 
@@ -71,6 +72,13 @@ export const PRIVACY_NOTE_SERVER =
 export const TEMPLATE_NOTE_DIRECT = 'The ghost lines are written from templates. The model step runs only on the server version.';
 export const TEMPLATE_NOTE = 'The ghost lines are written from templates.';
 export const MODEL_NOTE = `Some ghost lines were written by a model on Amazon Bedrock. Those lines are marked "${MODEL_MARK.replace(/\.$/, '')}". Each one passed a check that every number and date in it is in the record.`;
+
+/** 06:6.3: the terms whose "i" sits on their word in a line of this kind. */
+function termsFor(kind: string): Term[] {
+  if (kind === 'service-line') return ['service line', 'galvanized requiring replacement'];
+  if (kind === 'radon') return ['radon zone'];
+  return [];
+}
 
 export function App({
   initial = { kind: 'idle' },
@@ -374,7 +382,7 @@ export function App({
             )}
             {phase.sampleNote ? <p className="note sample-note">{phase.sampleNote}</p> : null}
             <p className="note">
-              Ghosts stand for records rated high. Lit rooms were checked and are quiet. Each number on the drawing matches a numbered room card. Hazard ratings describe the <T term="census tract" />, from the{' '}
+              Ghosts stand for records rated high. Lit rooms were checked and hold no ghost. The marks on the attic door frame count the federal disaster declarations, one mark each, in fives. Each number on the drawing matches a numbered room card. Hazard ratings describe the <T term="census tract" />, from the{' '}
               <T term="National Risk Index" />. The <T term="flood zone" /> is read at the address point.
             </p>
             <House vm={vm} onOpen={setPanelKey} onRetry={retry} retrying={retrying} />
@@ -395,19 +403,10 @@ export function App({
                   <button type="button" className="link-btn" onClick={() => setPanelKey(g.key)}>
                     {g.name}
                   </button>
-                  <p>{lineOf(g.item)}</p>
+                  <p>
+                    <TermText text={lineOf(g.item)} terms={termsFor(g.item.kind)} />
+                  </p>
                   {byModel(g.item) ? <p className="small model-mark">{MODEL_MARK}</p> : null}
-                  <p className="raised">{g.raisedBy}</p>
-                  {g.item.kind === 'service-line' ? (
-                    <p className="small">
-                      <T term="service line" /> <T term="galvanized requiring replacement" />
-                    </p>
-                  ) : null}
-                  {g.item.kind === 'radon' ? (
-                    <p className="small">
-                      <T term="radon zone" />
-                    </p>
-                  ) : null}
                 </li>
               ))}
             </ol>
@@ -419,16 +418,31 @@ export function App({
                   <button type="button" className="link-btn" onClick={() => setPanelKey(q.key)}>
                     {q.name}
                   </button>
-                  <p>{q.item.line}</p>
+                  <p>
+                    <TermText text={q.item.line} terms={termsFor(q.item.kind)} />
+                  </p>
                   {q.note ? <FloodNoteText note={q.note} /> : null}
-                  {q.item.kind === 'disaster-history' ? (
-                    <p className="small">
-                      <T term="disaster declaration" />
-                    </p>
-                  ) : null}
                 </li>
               ))}
             </ol>
+
+            {vm.counted.length ? (
+              <>
+                <h2>Counted in the attic</h2>
+                <ol className="list">
+                  {vm.counted.map((c) => (
+                    <li key={c.key}>
+                      <button type="button" className="link-btn" onClick={() => setPanelKey(c.key)}>
+                        {c.name}
+                      </button>
+                      <p>
+                        <TermText text={c.item.line} terms={['disaster declaration']} />
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            ) : null}
 
             <h2>What was checked</h2>
             <table className="checked">
@@ -445,14 +459,13 @@ export function App({
                   <tr key={c.source}>
                     <th scope="row">{c.label}</th>
                     <td>{c.result}</td>
-                    <td>{c.line}</td>
+                    <td>
+                      <TermText text={c.line} terms={c.source === 'water' ? ['community water system'] : c.source === 'claims' ? ['NFIP claim'] : []} />
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <p className="small">
-              Terms: <T term="community water system" /> <T term="NFIP claim" />
-            </p>
             {vm.messages.length ? (
               <ul className="messages">
                 {vm.messages.map((m, i) => (

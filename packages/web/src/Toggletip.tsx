@@ -1,7 +1,7 @@
 'use client';
 // The "i" toggletip (spec 02 requirement 6).
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { type Term, TERMS } from './terms.ts';
+import { type Term, termPieces, TERMS } from './terms.ts';
 
 export function Toggletip({ term }: { term: Term }): React.JSX.Element {
   const [open, setOpen] = useState(false);
@@ -41,5 +41,22 @@ export function T({ term, children }: { term: Term; children?: React.ReactNode }
       {children ?? term}
       <Toggletip term={term} />
     </span>
+  );
+}
+
+/** 06:6.3: a line with an "i" on each listed term's own word, and no space before the punctuation after it. */
+export function TermText({ text, terms }: { text: string; terms: readonly Term[] }): React.JSX.Element {
+  return (
+    <>
+      {termPieces(text, terms).map((p, i) =>
+        p.term ? (
+          <T key={i} term={p.term}>
+            {p.text}
+          </T>
+        ) : (
+          <React.Fragment key={i}>{p.text}</React.Fragment>
+        ),
+      )}
+    </>
   );
 }

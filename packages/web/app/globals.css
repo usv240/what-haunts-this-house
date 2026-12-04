@@ -502,9 +502,11 @@ path.room {
   stroke: var(--outline);
   stroke-width: 3;
 }
+/* 06:6.1: one tally mark per disaster declaration, in fives, drawn still. */
 .mark {
   stroke: var(--outline);
-  stroke-width: 2;
+  stroke-width: 1.8;
+  stroke-linecap: round;
 }
 .window {
   fill: var(--window);
@@ -794,6 +796,17 @@ path.room {
 }
 .room-card.haunted {
   border-left: 6px solid var(--accent);
+}
+.room-card.counted {
+  border-left: 6px solid var(--lit-edge);
+}
+.chip-count .tally-sign {
+  width: 22px;
+  height: 14px;
+  flex: none;
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.6;
 }
 .room-card.quiet {
   /* At least 3:1 against the panel in both themes (house-critic fix 4). */

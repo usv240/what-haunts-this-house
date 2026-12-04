@@ -5,8 +5,9 @@ import type { ProgressSource } from '@what-haunts/records';
 import { floodChip } from './explain.ts';
 import { GhostForm } from './Ghost.tsx';
 import { retryLabel } from './progress.ts';
+import { tallyFrame, tallyMarks } from './tally.ts';
 import { HAZARD_ROOM, ROOM_LABELS, type Room, ROOMS } from './rooms.ts';
-import type { GhostView, QuietView, ViewModel } from './view.ts';
+import type { CountedView, GhostView, QuietView, ViewModel } from './view.ts';
 
 const ROW_Y: Readonly<Record<Room, number>> = { roof: 19, attic: 27, walls: 42, ground: 62, basement: 84, yard: 70 };
 
@@ -24,7 +25,7 @@ export const ROOM_ROW_MAX: Readonly<Record<Room, number>> = Object.fromEntries(
  */
 export const MARKER_AT: Readonly<Record<Room, { x: number; y: number }>> = {
   roof: { x: 88, y: 160 },
-  attic: { x: 150, y: 160 },
+  attic: { x: 124, y: 160 },
   walls: { x: 200, y: 289 },
   ground: { x: 90, y: 401 },
   basement: { x: 200, y: 526 },
@@ -32,11 +33,13 @@ export const MARKER_AT: Readonly<Record<Room, { x: number; y: number }>> = {
 };
 export const MARKER_R = 12;
 
-/** The number of each room that holds a ghost, a quiet room or a note, in ROOMS order from 1. */
+const filled = (it: ViewModel['byRoom'][Room]): boolean => it.ghosts.length + it.quiet.length + it.counted.length + it.notes.length > 0;
+
+/** The number of each room that holds a ghost, a quiet room, a count or a note, in ROOMS order from 1. */
 export function roomNumbers(vm: Pick<ViewModel, 'byRoom'>): Partial<Record<Room, number>> {
   const out: Partial<Record<Room, number>> = {};
   let n = 0;
-  for (const r of ROOMS) if (vm.byRoom[r].ghosts.length + vm.byRoom[r].quiet.length + vm.byRoom[r].notes.length > 0) out[r] = ++n;
+  for (const r of ROOMS) if (filled(vm.byRoom[r])) out[r] = ++n;
   return out;
 }
 
@@ -60,8 +63,9 @@ export function ghostPosition(g: Pick<GhostView, 'room' | 'slot' | 'of'>): { lef
 
 /** ids: a prefix for the gradient ids, so two drawings on one page never share an id. */
 function Drawing({ vm, ids = '' }: { vm: ViewModel; ids?: string }): React.JSX.Element {
-  const lit = (r: Room): string => (vm.byRoom[r].quiet.length + vm.byRoom[r].notes.length > 0 && vm.byRoom[r].ghosts.length === 0 ? 'room lit' : 'room');
-  const years = vm.disasterYears;
+  const lit = (r: Room): string => (filled(vm.byRoom[r]) && vm.byRoom[r].ghosts.length === 0 ? 'room lit' : 'room');
+  const marks = tallyMarks(vm.declarations);
+  const frame = tallyFrame(marks);
   const nums = roomNumbers(vm);
   return (
     <svg className="house-svg" viewBox="0 0 400 560" aria-hidden="true" focusable="false">
@@ -82,13 +86,12 @@ function Drawing({ vm, ids = '' }: { vm: ViewModel; ids?: string }): React.JSX.E
       <rect className="wall" x="262" y="62" width="26" height="60" />
       <path className={lit('roof')} d="M44 172 L200 52 L356 172 Z" />
       <path className="eave" d="M36 176 L200 46 L364 176" />
-      {/* Attic: a door frame with one mark per year with a declaration, drawn still. */}
+      {/* Attic: the door frame, with one tally mark per distinct disaster declaration, in fives, drawn still (06:6.1). */}
       <path className={lit('attic')} d="M110 168 L200 98 L290 168 Z" />
-      <rect className="frame" x="186" y="122" width="28" height="44" />
-      {years.map((y, i) => {
-        const yy = 162 - (i * 38) / Math.max(1, years.length - 1);
-        return <line key={y} className="mark" x1="214" x2="222" y1={yy} y2={yy} />;
-      })}
+      <rect className="frame" x={frame.x} y={frame.y} width={frame.width} height={frame.height} />
+      {marks.map((m, i) => (
+        <line key={i} className={m.cross ? 'mark cross' : 'mark'} x1={m.x1} y1={m.y1} x2={m.x2} y2={m.y2} />
+      ))}
       {/* Upper floor with two shuttered windows. */}
       <rect className={lit('walls')} x="60" y="172" width="280" height="130" />
       <rect className="window" x="96" y="200" width="56" height="60" />
@@ -130,12 +133,14 @@ function Drawing({ vm, ids = '' }: { vm: ViewModel; ids?: string }): React.JSX.E
 const EMPTY: ViewModel = {
   ghosts: [],
   quiet: [],
-  byRoom: Object.fromEntries(ROOMS.map((r) => [r, { ghosts: [], quiet: [], notes: [] }])) as unknown as ViewModel['byRoom'],
+  counted: [],
+  byRoom: Object.fromEntries(ROOMS.map((r) => [r, { ghosts: [], quiet: [], counted: [], notes: [] }])) as unknown as ViewModel['byRoom'],
   checked: [],
   messages: [],
   floodInsurance: null,
   quietHouse: null,
   disasterYears: [],
+  declarations: 0,
 };
 
 /** 06:4.1: the empty, unlit house on the first screen, before any lookup. No ghosts, no room numbers, dark windows. */
@@ -187,10 +192,10 @@ export function House({
       </div>
       <ul className="rooms" aria-label="Rooms of the house">
         {ROOMS.map((r) => {
-          const { ghosts, quiet, notes } = vm.byRoom[r];
-          if (ghosts.length === 0 && quiet.length === 0 && notes.length === 0) return null;
+          const { ghosts, quiet, counted, notes } = vm.byRoom[r];
+          if (!filled(vm.byRoom[r])) return null;
           return (
-            <li key={r} className={ghosts.length ? 'room-card haunted' : 'room-card quiet'}>
+            <li key={r} className={ghosts.length ? 'room-card haunted' : quiet.length ? 'room-card quiet' : 'room-card counted'}>
               <h3>
                 <span className="room-num" aria-hidden="true">
                   {nums[r]}
@@ -204,7 +209,6 @@ export function House({
                       <button type="button" className="chip chip-ghost" onClick={() => onOpen(g.key)}>
                         {g.name}
                       </button>
-                      <p className="raised">{g.raisedBy}</p>
                     </li>
                   ))}
                 </ul>
@@ -214,6 +218,15 @@ export function House({
                   {quiet.map((q) => (
                     <li key={q.key}>
                       <QuietLamp q={q} onOpen={onOpen} />
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {counted.length ? (
+                <ul className="chips">
+                  {counted.map((c) => (
+                    <li key={c.key}>
+                      <CountChip c={c} onOpen={onOpen} />
                     </li>
                   ))}
                 </ul>
@@ -273,6 +286,18 @@ function QuietLamp({ q, onOpen }: { q: QuietView; onOpen: (key: string) => void 
       <span className="lamp" aria-hidden="true" />
       {q.name}
       {rating}
+    </button>
+  );
+}
+
+/** 06:6.1: the attic count. A tally sign, not a lamp: the declarations are counted, never called quiet. */
+function CountChip({ c, onOpen }: { c: CountedView; onOpen: (key: string) => void }): React.JSX.Element {
+  return (
+    <button type="button" className="chip chip-count" onClick={() => onOpen(c.key)}>
+      <svg className="tally-sign" viewBox="0 0 22 14" aria-hidden="true" focusable="false">
+        <path d="M3 2 V12 M7 2 V12 M11 2 V12 M15 2 V12 M1 11 L19 3" />
+      </svg>
+      {c.name}
     </button>
   );
 }

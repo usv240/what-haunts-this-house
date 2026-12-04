@@ -1,5 +1,5 @@
 // The staged reveal (spec 06 requirement 5, design section 4): status rows and the live region's steps. Pure.
-import { CHECKED_ORDER, type ProgressEvent, type ProgressSource, type ProgressState, type RecordBundle } from '@what-haunts/records';
+import { CHECKED_ORDER, formatCount, type ProgressEvent, type ProgressSource, type ProgressState, type RecordBundle } from '@what-haunts/records';
 
 export type RowState = 'waiting' | 'reading' | Exclude<ProgressState, 'asking'>;
 
@@ -90,9 +90,18 @@ export function applyEvent(rv: Reveal, e: ProgressEvent): Reveal {
 /** 06:5.5: the last step of a lookup. */
 export function completeLine(b: RecordBundle): string {
   const g = b.findings.length;
-  const q = b.quietRooms.length;
+  // 06:6.1: the disaster declarations are counted in the attic, never called quiet.
+  const q = b.quietRooms.filter((r) => r.kind !== 'disaster-history').length;
+  const attic = b.quietRooms.find((r) => r.kind === 'disaster-history');
   const failed = b.checked.filter((c) => c.result === 'failed').length;
-  const base = `The house is complete, with ${g} ${g === 1 ? 'ghost' : 'ghosts'} and ${q} quiet ${q === 1 ? 'room' : 'rooms'}.`;
+  const ghosts = `${g} ${g === 1 ? 'ghost' : 'ghosts'}`;
+  const quiet = `${q} quiet ${q === 1 ? 'room' : 'rooms'}`;
+  let base = `The house is complete, with ${ghosts} and ${quiet}.`;
+  if (attic) {
+    const n = typeof attic.record.count === 'number' ? attic.record.count : 0;
+    const count = `${attic.partial ? 'at least ' : ''}${formatCount(n)}`;
+    base = `The house is complete, with ${ghosts}, ${quiet} and ${n === 0 ? 'no' : count} ${n === 1 && !attic.partial ? 'disaster declaration' : 'disaster declarations'} counted in the attic.`;
+  }
   return failed === 0 ? base : `${base} ${failed} ${failed === 1 ? 'source' : 'sources'} did not answer.`;
 }
 

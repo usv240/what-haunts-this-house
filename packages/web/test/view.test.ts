@@ -63,7 +63,9 @@ describe('view model', () => {
         const bundle: RecordBundle = { ...b, floodInsuranceStatement: flag, findings: empty ? [] : b.findings, quietHouseLine: empty ? 'No high ratings on these records.' : null };
         const vm = viewModel(bundle);
         expect(vm.ghosts).toHaveLength(bundle.findings.length);
-        expect(vm.quiet).toHaveLength(bundle.quietRooms.length);
+        // 06:6.1: the disaster declarations are counted in the attic, not a quiet room.
+        expect(vm.quiet.length + vm.counted.length).toBe(bundle.quietRooms.length);
+        expect(vm.counted.every((c) => c.room === 'attic' && c.item.kind === 'disaster-history')).toBe(true);
         for (const g of vm.ghosts) expect(vm.byRoom[g.room].ghosts).toContain(g);
         expect(ROOMS.reduce((n, r) => n + vm.byRoom[r].ghosts.length, 0)).toBe(vm.ghosts.length);
         expect(vm.floodInsurance !== null).toBe(flag);

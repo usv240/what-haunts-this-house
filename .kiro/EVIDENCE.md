@@ -757,3 +757,39 @@ Append-only and hash-chained. Only scripts/evidence.ts writes this file, called 
 - detail: P06.5: at most two flood map calls, the 600 ms wait only with 2 s left, and the lookup ends inside the budget (packages/records/test/progress.test.ts)
 - prev: 1192c0d18e96d9f70917cb7c807a5e45ab8b8b3fb14bb948066b827c0b3fae6f
 - hash: b26f521f2f4da4e53aa300b9d11c36f2b8564d37a894245d45e7a71179de2e2b
+
+## 85
+
+- at: 2026-12-04T08:48:33.495Z
+- via: reporter
+- event: property test failed
+- detail: P06.6: for any disaster declarations record, the number of tally marks drawn equals the number of distinct declarations (packages/web/test/labels.test.tsx)
+- prev: b26f521f2f4da4e53aa300b9d11c36f2b8564d37a894245d45e7a71179de2e2b
+- hash: afda589a5c822cf28dc72ce0bb5a3160fcb219db9bd3cc141b4e684350c58d16
+
+## 86
+
+- at: 2026-12-04T08:50:53.483Z
+- via: reporter
+- event: property test failed
+- detail: P06.6: for any disaster declarations record, the number of tally marks drawn equals the number of distinct declarations (packages/web/test/labels.test.tsx)
+- prev: afda589a5c822cf28dc72ce0bb5a3160fcb219db9bd3cc141b4e684350c58d16
+- hash: 80e96ee03ed2bb7cbbd3c306afb339ff4665df68c893e980b7877d37b0f53119
+
+## 87
+
+- at: 2026-12-04T08:52:19.493Z
+- via: reporter
+- event: property test failed
+- detail: P02.7: every ghost names its source and the value that made it a ghost, in its card, the list and its panel (packages/web/test/explain.test.tsx)
+- prev: 80e96ee03ed2bb7cbbd3c306afb339ff4665df68c893e980b7877d37b0f53119
+- hash: b0dbfc70e8249bc49d5f283abe05b81e2dd02b599c5efada1a6a9654bde17373
+
+## 88
+
+- at: 2026-12-04T08:52:39.958Z
+- via: reporter
+- event: property test failed
+- detail: P02.1: P02.4: P02.5: every item drawn once in its room; flood sentence iff the flag; quiet house with every source (packages/web/test/view.test.ts)
+- prev: b0dbfc70e8249bc49d5f283abe05b81e2dd02b599c5efada1a6a9654bde17373
+- hash: 84ebae8da6a199cb40a2497d8616d833e3e6c4cc1ab2c8c399c30d314f55a59c
