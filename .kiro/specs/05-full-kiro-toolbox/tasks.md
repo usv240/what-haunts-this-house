@@ -24,13 +24,13 @@ Built from requirements.md rev 0.1 and design.md rev 0.1. Run in the CLI as spec
   - [x] 4.1 `powers/haunted-records/` in the Agent Plugins format. Done when `kiro-cli powers install` accepts it.
   - [x] 4.2 Use it once from chat to explain the records for 1300 Perdido St, and save the transcript in `docs/agent-runs/`.
   - [x] 4.3 Try one published power from the catalog, and record what it did or the exact message.
-- [ ] 5. Custom agents (requirement 4)
+- [x] 5. Custom agents (requirement 4)
   - [x] 5.1 Red: `scripts/privacy-sweep.test.ts` for the sweep and its masking. Green: `scripts/privacy-sweep.ts`.
   - [x] 5.2 `.kiro/agents/privacy-warden.json` with its SessionStart and Stop hooks. Run it; save the report; fix or record each finding.
   - [x] 5.3 `scripts/house-shots.ts` and `.kiro/agents/house-critic.json`. Run it; save the report; fix or record each finding inside the approval conditions.
 - [x] 6. A second Kiro surface (requirement 5)
   - [x] 6.1 Try `kiro-cli chat --cloud --repo usv240/what-haunts-this-house --no-interactive` with the judge walkthrough. Save the report or the exact message.
-- [ ] 7. Hooks, steering and properties (requirement 6)
+- [x] 7. Hooks, steering and properties (requirement 6)
   - [x] 7.1 Hook run summary from the trace, and the PostFileSave and PostTaskExec probes from the CLI V3 engine. Write `docs/agent-runs/hook-runs-2026-12-03.md`: a table of each hook in `.kiro/hooks/` and `.kiro/agents/*.json` with its trigger and its run count from `.cache/kiro-hooks/trace.log` (count lines by the `hook=` field; never copy a line), and one sentence each on the PostFileSave probe (fixture-check fired at 17:18:34 UTC on a probe file under fixtures/, from a CLI v3 run) and on this task's own PostTaskExec run.
   - [x] 7.2 Steering modes: new aws-cost, mcp-tools, fixtures and judge-run files, as design section 8 says.
   - [x] 7.3 A check that every P id in every design.md is named in a test. Red first with a missing id, then green.
