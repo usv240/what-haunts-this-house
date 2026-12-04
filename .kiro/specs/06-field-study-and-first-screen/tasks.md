@@ -221,11 +221,12 @@ Requirement 13. The two files outside the repository were updated, and a third w
 - The new notes file: the internal checks, the owner's open questions, the human-only fixes from the judge report, and every claim left out because it could not be verified.
 - Numbers used, each read on Dec 4, 2026:
   - `npm run evidence:verify`: "evidence log ok: 89 entries".
-  - `npx vitest --run --no-file-parallelism --maxWorkers=1`, after a commit charge check (54,505,812 KB used of 66,117,932 KB): 53 files, 549 tests passed. The log of ci run 47310130323 shows the same counts.
+  - `npx vitest --run --no-file-parallelism --maxWorkers=1`, after a commit charge check (54,505,812 KB used of 66,117,932 KB): 53 files, 549 tests passed. The log of the ci run linked below shows the same counts.
   - The latest green runs on main before this commit, on d45df00: ci https://github.com/usv240/what-haunts-this-house/actions/runs/47310130323 and pages https://github.com/usv240/what-haunts-this-house/actions/runs/47310130286.
   - Properties: 55 distinct ids, P01.1 to P06.8, across the six design.md files, counted with the regex of `scripts/property-ids.test.ts`.
   - The server version's records route answered the test address with HTTP 200 in 2,563 ms.
   - The field study figures, copied from `docs/field-study.md`: 48 of 50 houses drawn, median 2.0 s, 90th percentile 5.5 s, the flood map 42 of 50 answered and 6 timed out.
   - The opening figures, copied from `packages/web/src/opening.ts`: 4 million (EPA), the CDC line, 11.6 percent (Census), and 1,920 to 5,400 US dollars, median 3,273 (EPA).
-- Each file was searched for "381", "not deployed", "47065136864", "Imagine you", em and en dashes, other Unicode dashes and "!". The last search found no hit.
+- Each file was searched for "381", "not deployed", the old ci run id the earlier script cited, "Imagine you", em and en dashes, other Unicode dashes and "!". The last search found no hit.
+- `node scripts/privacy-sweep.ts` after the first commit of this note, 33c047f, read the old 11-digit run id in it as a tract id. The id is now named in words, and the sweep shows only the 4 findings earlier notes list, in files this task did not touch.
 - Only this file changed in the repository. No fixture changed.
