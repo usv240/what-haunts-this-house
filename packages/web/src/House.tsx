@@ -56,23 +56,24 @@ export function ghostPosition(g: Pick<GhostView, 'room' | 'slot' | 'of'>): { lef
   return { left, top: ROW_Y[g.room] };
 }
 
-function Drawing({ vm }: { vm: ViewModel }): React.JSX.Element {
+/** ids: a prefix for the gradient ids, so two drawings on one page never share an id. */
+function Drawing({ vm, ids = '' }: { vm: ViewModel; ids?: string }): React.JSX.Element {
   const lit = (r: Room): string => (vm.byRoom[r].quiet.length + vm.byRoom[r].notes.length > 0 && vm.byRoom[r].ghosts.length === 0 ? 'room lit' : 'room');
   const years = vm.disasterYears;
   const nums = roomNumbers(vm);
   return (
     <svg className="house-svg" viewBox="0 0 400 560" aria-hidden="true" focusable="false">
       <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`${ids}sky`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" className="sky-top" />
           <stop offset="1" className="sky-bottom" />
         </linearGradient>
-        <radialGradient id="lamp" cx="0.5" cy="0.45" r="0.7">
+        <radialGradient id={`${ids}lamp`} cx="0.5" cy="0.45" r="0.7">
           <stop offset="0" className="lamp-core" />
           <stop offset="1" className="lamp-edge" />
         </radialGradient>
       </defs>
-      <rect x="0" y="0" width="400" height="430" fill="url(#sky)" />
+      <rect x="0" y="0" width="400" height="430" fill={`url(#${ids}sky)`} />
       <circle className="moon" cx="340" cy="52" r="22" />
       <rect className="earth" x="0" y="430" width="400" height="130" />
       {/* Roof and chimney. */}
@@ -121,6 +122,29 @@ function Drawing({ vm }: { vm: ViewModel }): React.JSX.Element {
         ) : null,
       )}
     </svg>
+  );
+}
+
+const EMPTY: ViewModel = {
+  ghosts: [],
+  quiet: [],
+  byRoom: Object.fromEntries(ROOMS.map((r) => [r, { ghosts: [], quiet: [], notes: [] }])) as unknown as ViewModel['byRoom'],
+  checked: [],
+  messages: [],
+  floodInsurance: null,
+  quietHouse: null,
+  disasterYears: [],
+};
+
+/** 06:4.1: the empty, unlit house on the first screen, before any lookup. No ghosts, no room numbers, dark windows. */
+export function EmptyHouse({ line }: { line: string }): React.JSX.Element {
+  return (
+    <figure className="first-house">
+      <div className="first-house-drawing">
+        <Drawing vm={EMPTY} ids="empty-" />
+      </div>
+      <figcaption className="house-line">{line}</figcaption>
+    </figure>
   );
 }
 

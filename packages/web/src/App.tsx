@@ -11,10 +11,29 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { liveClient, MODE } from './clients.ts';
 import { LCRR_LABEL, LCRR_LINE, LCRR_LINK, NY_ONLY_FIRST_SCREEN, POPULATION_LINE, POPULATION_LINK, POPULATION_LINK_LABEL } from './explain.ts';
 import { HEADLINE } from './headline.ts';
-import { FloodNoteText, House } from './House.tsx';
+import { EmptyHouse, FloodNoteText, House } from './House.tsx';
 import { Letter } from './Letter.tsx';
+import {
+  CDC_CITE,
+  CDC_LINE,
+  CDC_LINK,
+  COST_CITE,
+  COST_LINE,
+  COST_LINK,
+  EPA_COUNT,
+  EPA_COUNT_CITE,
+  EPA_COUNT_LINE,
+  EPA_COUNT_LINK,
+  HOUSE_LINE,
+  MOVERS_CITE,
+  MOVERS_LINE,
+  MOVERS_LINK,
+  PAGE_LINE,
+  PERSONAL_LINE,
+} from './opening.ts';
 import { runSample, SAMPLES, type Sample } from './samples.ts';
 import { type PanelItem, SourcePanel } from './SourcePanel.tsx';
+import { browserStorage, nextTheme, readTheme, type Theme, themeLabel, writeTheme } from './theme.ts';
 import { T } from './Toggletip.tsx';
 import { panelFor, viewModel, withClaims } from './view.ts';
 import { fetchWords, markPanel, MODEL_MARK, modelWrote, SERVER_URL, shownLine, wordsUrl } from './words-client.ts';
@@ -25,10 +44,8 @@ export type Phase =
   | { kind: 'refused'; message: string }
   | { kind: 'shown'; bundle: RecordBundle; sampleNote: string | null };
 
-export const LEAD_LINE =
-  'Imagine you are about to sign for your first home. The listing shows the kitchen and the light. It does not show the flood zone, the hazard ratings for the census tract, the radon zone, or what the water pipe is made of. Public records do.';
 export const PRIVACY_NOTE =
-  'In this version your browser asks each public source directly. Each source sees what it is asked, such as the address or the point, and your network address. This page keeps nothing: no cookies, no storage, no logs.';
+  'In this version your browser asks each public source directly. Each source sees what it is asked, such as the address or the point, and your network address. This page keeps no cookies and no logs. It stores one thing in this browser: your choice of the day or night theme.';
 export const PRIVACY_NOTE_SERVER =
   'When our server on AWS answers, the page also sends it the records behind each ghost, without the address, so a model on Amazon Bedrock can reword the ghost lines. The server sees your network address. Its log keeps no address, ZIP code or network address.';
 export const TEMPLATE_NOTE_DIRECT = 'The ghost lines are written from templates. The model step runs only on the server version.';
@@ -47,7 +64,7 @@ export function App({
   initialWords?: Record<string, string>;
 }): React.JSX.Element {
   const [phase, setPhase] = useState<Phase>(initial);
-  const [night, setNight] = useState(false);
+  const [theme, setTheme] = useState<Theme | null>(null);
   const [address, setAddress] = useState('');
   const [panelKey, setPanelKey] = useState<string | null>(null);
   const [words, setWords] = useState<Record<string, string>>(initialWords);
@@ -56,9 +73,19 @@ export function App({
   const run = useRef(0);
   const resultsRef = useRef<HTMLHeadingElement>(null);
 
+  // 06:4.6: light on a first visit; the stored choice is read after the page loads, so the server markup stays light.
   useEffect(() => {
-    document.documentElement.classList.toggle('night', night);
-  }, [night]);
+    setTheme(readTheme(browserStorage()));
+  }, []);
+  useEffect(() => {
+    if (theme !== null) document.documentElement.classList.toggle('night', theme === 'night');
+  }, [theme]);
+  const shown: Theme = theme ?? 'light';
+  const toggleTheme = (): void => {
+    const t = nextTheme(shown);
+    setTheme(t);
+    writeTheme(browserStorage(), t);
+  };
 
   const show = useCallback(
     (r: RecordsResponse, sampleNote: string | null, id: number, live: boolean): void => {
@@ -119,66 +146,117 @@ export function App({
   return (
     <>
       <header className="top">
-        <p className="brand">What Haunts This House</p>
-        <button type="button" className="btn night-btn" aria-pressed={night} onClick={() => setNight((n) => !n)}>
-          Night
+        <h1 className="brand">What Haunts This House</h1>
+        <button type="button" className="btn night-btn" aria-pressed={shown === 'night'} onClick={toggleTheme}>
+          {themeLabel(shown)}
         </button>
       </header>
       <main id="main">
-        <section className="hero" aria-labelledby="title">
-          <h1 id="title">What haunts this house?</h1>
-          <p className="lead">{LEAD_LINE}</p>
-          <form className="lookup" onSubmit={lookUp} noValidate>
-            <label htmlFor="address">US street address</label>
-            <div className="row">
-              <input
-                id="address"
-                type="text"
-                inputMode="text"
-                autoComplete="street-address"
-                placeholder="1300 Perdido St, New Orleans, LA 70112"
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-                maxLength={200}
-              />
-              <button type="submit" className="btn primary">
-                Look up the records
-              </button>
-            </div>
-          </form>
-          <div className="samples">
-            <span className="samples-label">Or open a sample of recorded replies:</span>
-            {SAMPLES.map((s) => (
-              <button key={s.id} type="button" className="btn" onClick={() => sample(s)}>
-                {s.button}
-              </button>
-            ))}
+        <section className="hero opening" aria-labelledby="opening-n">
+          <div className="number-block">
+            <p id="opening-n" className="number">
+              <span className="big-number">{EPA_COUNT}</span>{' '}
+              <span className="number-line">
+                <T term="lead service line">lead service lines</T>
+                {EPA_COUNT_LINE.slice('lead service lines'.length)}
+              </span>
+            </p>
+            <p className="cite">
+              Source:{' '}
+              <a href={EPA_COUNT_LINK} target="_blank" rel="noopener noreferrer">
+                {EPA_COUNT_CITE}
+              </a>
+              .
+            </p>
           </div>
-          <p className="note ny-only">
-            {NY_ONLY_FIRST_SCREEN} {LCRR_LINE} Source:{' '}
-            <a href={LCRR_LINK} target="_blank" rel="noopener noreferrer">
-              {LCRR_LABEL}
-            </a>
-            .
-          </p>
-          <p className="note reach">
-            {POPULATION_LINE} Source:{' '}
-            <a href={POPULATION_LINK} target="_blank" rel="noopener noreferrer">
-              {POPULATION_LINK_LABEL}
-            </a>
-            .
-          </p>
-          {mode === 'direct' ? <p className="note">{PRIVACY_NOTE}</p> : null}
-          {mode === 'direct' && askAt !== null ? <p className="note">{PRIVACY_NOTE_SERVER}</p> : null}
-        </section>
-
-        <section className="newhere" aria-labelledby="newhere-h">
-          <h2 id="newhere-h">New here?</h2>
-          <ol>
-            <li>Type an address, or open a sample.</li>
-            <li>Open each ghost to see its record and the public source it came from.</li>
-            <li>Read the questions to ask before you sign, and copy or print them.</li>
-          </ol>
+          <div className="why">
+            <p className="harm">
+              {CDC_LINE} Source:{' '}
+              <a href={CDC_LINK} target="_blank" rel="noopener noreferrer">
+                {CDC_CITE}
+              </a>
+              . {PAGE_LINE}
+            </p>
+            <div className="reach">
+              <p>
+                {MOVERS_LINE} Source:{' '}
+                <a href={MOVERS_LINK} target="_blank" rel="noopener noreferrer">
+                  {MOVERS_CITE}
+                </a>
+                .
+              </p>
+              <p>
+                {COST_LINE} Source:{' '}
+                <a href={COST_LINK} target="_blank" rel="noopener noreferrer">
+                  {COST_CITE}
+                </a>
+                .
+              </p>
+            </div>
+          </div>
+          <div className="house-col">
+            <EmptyHouse line={HOUSE_LINE} />
+            <div className="doorstep">
+              <p className="personal">{PERSONAL_LINE}</p>
+              <form className="lookup" onSubmit={lookUp} noValidate>
+                <label htmlFor="address">US street address</label>
+                <div className="row">
+                  <input
+                    id="address"
+                    type="text"
+                    inputMode="text"
+                    autoComplete="street-address"
+                    placeholder="1300 Perdido St, New Orleans, LA 70112"
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    maxLength={200}
+                  />
+                  <button type="submit" className="btn primary">
+                    Look up the records
+                  </button>
+                </div>
+              </form>
+              <div className="samples">
+                <span className="samples-label">Or open a sample of recorded replies:</span>
+                {SAMPLES.map((s) => (
+                  <button key={s.id} type="button" className="btn" onClick={() => sample(s)}>
+                    {s.button}
+                  </button>
+                ))}
+              </div>
+              <p className="reads">
+                The page reads the <T term="flood zone" /> at the address point, the hazard ratings for the <T term="census tract" />, the <T term="radon zone" /> for the
+                county, and the service line records in New York State, with counts near the address for seven other water systems.
+              </p>
+              <details className="fine-print">
+                <summary>What this page reads and keeps</summary>
+                <p className="note ny-only">
+                  {NY_ONLY_FIRST_SCREEN} {LCRR_LINE} Source:{' '}
+                  <a href={LCRR_LINK} target="_blank" rel="noopener noreferrer">
+                    {LCRR_LABEL}
+                  </a>
+                  .
+                </p>
+                <p className="note reach-note">
+                  {POPULATION_LINE} Source:{' '}
+                  <a href={POPULATION_LINK} target="_blank" rel="noopener noreferrer">
+                    {POPULATION_LINK_LABEL}
+                  </a>
+                  .
+                </p>
+                {mode === 'direct' ? <p className="note">{PRIVACY_NOTE}</p> : null}
+                {mode === 'direct' && askAt !== null ? <p className="note">{PRIVACY_NOTE_SERVER}</p> : null}
+              </details>
+            </div>
+          </div>
+          <section className="newhere" aria-labelledby="newhere-h">
+            <h2 id="newhere-h">New here?</h2>
+            <ol>
+              <li>Type an address, or open a sample.</li>
+              <li>Open each ghost to see its record and the public source it came from.</li>
+              <li>Read the questions to ask before you sign, and copy or print them.</li>
+            </ol>
+          </section>
         </section>
 
         <div aria-live="polite" className="live">

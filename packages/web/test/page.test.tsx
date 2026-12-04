@@ -6,7 +6,8 @@ import { JSDOM } from 'jsdom';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { App, LEAD_LINE, PRIVACY_NOTE, TEMPLATE_NOTE_DIRECT } from '../src/App.tsx';
+import { App, PRIVACY_NOTE, TEMPLATE_NOTE_DIRECT } from '../src/App.tsx';
+import { EPA_COUNT_CITE } from '../src/opening.ts';
 import { SAMPLES } from '../src/samples.ts';
 import { sampleBundle } from './helpers.ts';
 
@@ -34,11 +35,12 @@ async function axeViolations(html: string): Promise<string[]> {
 }
 
 describe('first screen', () => {
-  it('02:1.1 to 02:1.5 the framing line, the field, the strip, the samples and the privacy note', () => {
+  // Spec 06 requirement 3 replaced the framing line of 02:1.1 with the cited number block (first-screen.test.tsx).
+  it('02:1.1 to 02:1.5 the opening, the field, the strip, the samples and the privacy note', () => {
     const html = render(null);
     const doc = dom(html).window.document;
-    expect(LEAD_LINE.startsWith('Imagine you are about to sign for your first home.')).toBe(true);
-    expect(doc.body.textContent).toContain(LEAD_LINE);
+    expect(doc.querySelector('.big-number')?.textContent).toBe('4 million');
+    expect(doc.body.textContent).toContain(EPA_COUNT_CITE);
     expect(doc.querySelector('label[for="address"]')?.textContent).toBe('US street address');
     expect(doc.querySelectorAll('.newhere li')).toHaveLength(3);
     for (const s of SAMPLES) expect(doc.body.textContent).toContain(s.button);

@@ -6,6 +6,7 @@ export type Term =
   | 'National Risk Index'
   | 'disaster declaration'
   | 'service line'
+  | 'lead service line'
   | 'galvanized requiring replacement'
   | 'radon zone'
   | 'community water system'
@@ -24,6 +25,8 @@ export const TERMS: Readonly<Record<Term, string>> = {
     'A federal declaration of a major disaster, an emergency, or a fire management grant for an area. FEMA lists each county or area it covers.',
   'service line':
     'The pipe that carries water from the water main in the street into a building. The public side is the part the water system owns. The customer side is the part the property owner owns.',
+  'lead service line':
+    "A service line made of lead, on the water system's side, the property owner's side or both. EPA rules require water systems to list the material of every service line and to replace lead lines.",
   'galvanized requiring replacement':
     'A galvanized steel service line that is or was downstream of a lead line, or of a line whose material is unknown. EPA rules count it for replacement, like a lead line.',
   'radon zone':

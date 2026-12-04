@@ -52,7 +52,7 @@ Checked on Dec 3, 2026 (docs/sources/verified.md Part 6). All eight are read by 
 
 Only the model step needs a server, because it needs AWS credentials. The static site asks the server version's `/api/words` for it, as the next section says.
 
-Privacy: on the static site your browser sends the query to each source, so each source sees the address or point it is asked about and your network address. When the server version answers, the page also sends it the records behind each ghost, without the address: the service line record goes without `street_address`, `zip_code` and `locality`. The page says so under the address field. The page sets no cookie, uses no storage, keeps nothing in the URL, writes no log and loads no analytics. The server version logs only the source name, result kind, HTTP status, duration, tract and county code, and keeps its log for 1 day.
+Privacy: on the static site your browser sends the query to each source, so each source sees the address or point it is asked about and your network address. When the server version answers, the page also sends it the records behind each ghost, without the address: the service line record goes without `street_address`, `zip_code` and `locality`. The page says so in the section "What this page reads and keeps" under the address field. The page sets no cookie, keeps nothing in the URL, writes no log and loads no analytics. It stores one value in the browser: the key `whth-theme`, holding "night" or "light" for the theme. The server version logs only the source name, result kind, HTTP status, duration, tract and county code, and keeps its log for 1 day.
 
 ## Server version
 

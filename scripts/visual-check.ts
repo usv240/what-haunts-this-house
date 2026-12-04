@@ -139,6 +139,8 @@ async function launch(browser: string, profile: string): Promise<{ cdp: Cdp; sto
 const CHECK = String.raw`(() => {
   const shown = (el) => {
     if (el.closest('dialog:not([open])') || el.closest('.sr-only')) return false;
+    // A closed details section shows only its summary (06:4.3).
+    if (el.closest('details:not([open])') && !el.closest('summary')) return false;
     for (let e = el; e; e = e.parentElement) {
       const s = getComputedStyle(e);
       if (s.display === 'none' || s.visibility === 'hidden') return false;
@@ -248,6 +250,19 @@ const GHOSTS = String.raw`(() => {
   return JSON.stringify({ problems, ghosts: ghosts.length, lowest: Number.isFinite(lowest) ? lowest : null, running });
 })()`;
 
+/** Runs in the page (06:4.4). Each of the three is inside the viewport with the page scrolled to the top. */
+const FIRST_SCREEN = String.raw`(() => {
+  window.scrollTo(0, 0);
+  const out = [];
+  for (const [sel, name] of [['.big-number', 'the number'], ['.first-house svg', 'the house'], ['#address', 'the address field']]) {
+    const el = document.querySelector(sel);
+    if (!el) { out.push(name + ' is missing'); continue; }
+    const b = el.getBoundingClientRect();
+    if (b.top < 0 || b.bottom > innerHeight || b.left < 0 || b.right > innerWidth) out.push(name + ' is not fully in view: top ' + Math.round(b.top) + ', bottom ' + Math.round(b.bottom) + ' of ' + innerHeight + ' px');
+  }
+  return out;
+})()`;
+
 const AXE_RUN = `axe.run(document, { resultTypes: ['violations'] }).then((r) => JSON.stringify(r.violations.map((v) => v.id + ' on ' + v.nodes.length + ': ' + v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(', '))))`;
 
 type Theme = 'day' | 'night';
@@ -280,6 +295,8 @@ async function main(): Promise<number> {
   const motion = (value: 'reduce' | 'no-preference') => cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value }] });
   /** A fresh load, then the theme and the sample. Clicks before React hydrates do nothing, so each click repeats until it shows. */
   const open = async (theme: Theme, s: number): Promise<string[]> => {
+    // Each view starts as a first visit: no stored theme (06:4.6).
+    await cdp.send('Storage.clearDataForOrigin', { origin: new URL(url!).origin, storageTypes: 'local_storage' });
     await cdp.send('Page.navigate', { url });
     if (!(await until(cdp, `document.readyState === 'complete' && document.querySelectorAll('.samples button').length > 0`, 20_000))) throw new Error('The page did not load.');
     if (theme === 'night') {
@@ -306,7 +323,9 @@ async function main(): Promise<number> {
     await motion('reduce');
     for (const theme of THEMES) {
       for (const width of WIDTHS) {
-        await cdp.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 600 });
+        // 06:4.4: a phone is checked at 390 by 844, the others at 900 px high.
+        const height = width === 390 ? 844 : 900;
+        await cdp.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 600 });
         let samples: string[] = [];
         for (let s = -1; s < 0 || s < samples.length; s++) {
           const listed = await open(theme, s);
@@ -316,6 +335,22 @@ async function main(): Promise<number> {
           const r = JSON.parse(String(await evaluate(cdp, CHECK))) as { problems: string[]; texts: number; ghosts: number; markers: number };
           const g = JSON.parse(String(await evaluate(cdp, GHOSTS))) as { problems: string[]; ghosts: number; lowest: number | null; running: number };
           const a = await axe();
+          if (s < 0 && (width === 390 || width === 1440)) {
+            // 06:4.4: the number, the house and the address field show without scrolling.
+            const fold = (await evaluate(cdp, FIRST_SCREEN)) as string[];
+            report(`${theme}, ${width} by ${height} px, first screen without scrolling: the number, the house and the address field`, fold);
+            if (theme === 'night') {
+              // 06:4.6: remembered under one key, holding only "night", and still night after a reload.
+              const stored = String(await evaluate(cdp, `JSON.stringify(Object.keys(localStorage).map((k) => k + '=' + localStorage.getItem(k)))`));
+              await cdp.send('Page.reload');
+              const kept = await until(
+                cdp,
+                `document.documentElement.classList.contains('night') && document.querySelector('.night-btn')?.textContent === 'Day' && document.querySelector('.night-btn')?.getAttribute('aria-pressed') === 'true'`,
+                20_000,
+              );
+              report(`${theme}, ${width} px, theme remembered: ${stored}`, [...(stored === '["whth-theme=night"]' ? [] : [`stored ${stored}`]), ...(kept ? [] : ['the night theme was not kept after a reload'])]);
+            }
+          }
           const low = g.lowest === null ? '' : `, lowest ghost contrast ${g.lowest.toFixed(1)}:1`;
           report(`${theme}, ${width} px, ${state}: ${r.texts} text pieces, ${r.ghosts} ghosts, ${r.markers} room numbers${low}, axe ${a.length}`, [...r.problems, ...g.problems, ...a.map((x) => `axe: ${x}`)]);
           if (shots) {
@@ -347,7 +382,12 @@ async function main(): Promise<number> {
     stop();
     server?.close();
     await sleep(500);
-    rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    try {
+      rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    } catch {
+      // On Windows the browser can hold its profile for a moment after it exits. The check's result stands.
+      console.log(`note: the browser profile ${profile} could not be removed yet`);
+    }
   }
   console.log(failed === 0 ? 'visual check ok' : `visual check failed in ${failed} views`);
   return failed === 0 ? 0 : 1;

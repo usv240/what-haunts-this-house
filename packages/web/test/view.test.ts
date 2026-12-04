@@ -27,7 +27,8 @@ describe('rooms and names', () => {
     for (const n of names) expect(n).not.toMatch(/[!\u2013\u2014]|safe/i);
   });
   it('02:6.1 every term has a plain definition', () => {
-    expect(Object.keys(TERMS)).toHaveLength(10);
+    // 06:4.5 added lead service line.
+    expect(Object.keys(TERMS)).toHaveLength(11);
     for (const d of Object.values(TERMS)) {
       expect(d).not.toMatch(BANNED_WORDS);
       expect(d).not.toMatch(/[!\u2013\u2014]/);
