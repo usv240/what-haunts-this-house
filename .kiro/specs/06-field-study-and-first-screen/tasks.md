@@ -33,10 +33,10 @@ Built from requirements.md rev 0.1 and design.md rev 0.1. Working rules for ever
 - [-] 5. The house wakes up, and the flood map recovers (requirements 5 and 8)
   - [x] 5.1 Red: P06.3 and P06.5. Green: the progress callback, `retrySource`, the NFHL retry.
   - [x] 5.2 Red: 06:5.2 to 5.6 and 06:8.2 in the page tests. Green: status rows, lighting rooms, staggered entrances, live region, the FEMA viewer link.
-- [-] 6. Labels and voice lines (requirements 6 and 7)
+- [x] 6. Labels and voice lines (requirements 6 and 7)
   - [x] 6.1 Red: P06.6 and 06:6.1 to 6.3. Green: the attic count and tally marks, one rating sentence per ghost, the "i" buttons in place.
   - [x] 6.2 Red: P06.4 and 06:7.1 to 7.6. Green: `voice-check.ts`, the words route and prompt, the page, no model text in the letter. Redeploy the function and check it with the test address only.
-- [-] 7. The Pipe Test (requirement 9)
+- [x] 7. The Pipe Test (requirement 9)
   - [x] 7.1 Red: P06.7 and 06:9.1 to 9.4. Green: the stepper, EPA's results, the letter line.
 - [ ] 8. Polish and the browser checks (requirement 10)
   - [ ] 8.1 Palette, type scale, press feedback, hover gating, panel entrance.
@@ -153,3 +153,4 @@ Subtask 7.1, test first.
 - `node scripts/privacy-sweep.ts`: only the expected findings it lists. `npm run evidence:verify`: ok. No fixture changed.
 - Left open: the top-level tasks 6 and 7 close with this commit's ci run, noted below when it ends. The tally at 390 px is 4.5 px a mark; requirement 6.1 asks for 6 px at 1440 px only. The palette is still the violet accent until task 8.1.
 - The ci run for 0d2dc03, https://github.com/usv240/what-haunts-this-house/actions/runs/47305026993, failed in the visual check only: on the Linux runner the address field sat at 828 to 876 px of 844 at 390 px (06:4.4), because its fonts wrap the opening into more lines than Windows does. This is the first ci run since task 4.1 that got past `npm test` to the visual check. Fix: the phone opening's line height is 1.35 in place of 1.45 (`app/globals.css`); 900 px and up keep 1.5. Local rerun after `npm run build:pages`: "visual check ok", and `first-screen.test.tsx` passed.
+- The ci run for da33d85 passed, every step including `npm test` and the visual check: https://github.com/usv240/what-haunts-this-house/actions/runs/47305715761. It closes the top-level tasks 6 and 7.
