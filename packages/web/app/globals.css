@@ -355,7 +355,8 @@ h3 {
   font-style: italic;
 }
 .doorstep {
-  margin-top: 12px;
+  /* 4 px on a phone: the Linux ci runner's fonts wrap the opening into more lines, and 06:4.4 needs the field in view. */
+  margin-top: 4px;
 }
 .personal {
   font-weight: 700;
