@@ -34,7 +34,12 @@ import {
   MOVERS_LINE,
   MOVERS_LINK,
   PAGE_LINE,
+  PERSONAL_CITE,
   PERSONAL_LINE,
+  PERSONAL_LINK,
+  FIELD_CITE,
+  FIELD_LINE,
+  FIELD_LINK,
 } from './opening.ts';
 import {
   applyRow,
@@ -267,6 +272,16 @@ export function App({
       </header>
       <main id="main">
         <section className="hero opening" aria-labelledby="opening-n">
+          <p className="personal">
+            {PERSONAL_LINE}{' '}
+            <span className="personal-cite">
+              Source:{' '}
+              <a href={PERSONAL_LINK} target="_blank" rel="noopener noreferrer">
+                {PERSONAL_CITE}
+              </a>
+              .
+            </span>
+          </p>
           <div className="number-block">
             <p id="opening-n" className="number">
               <span className="big-number">{EPA_COUNT}</span>{' '}
@@ -292,6 +307,13 @@ export function App({
               . {PAGE_LINE}
             </p>
             <div className="reach">
+              <p className="field">
+                {FIELD_LINE} Source:{' '}
+                <a href={FIELD_LINK} target="_blank" rel="noopener noreferrer">
+                  {FIELD_CITE}
+                </a>
+                .
+              </p>
               <p>
                 {MOVERS_LINE} Source:{' '}
                 <a href={MOVERS_LINK} target="_blank" rel="noopener noreferrer">
@@ -311,7 +333,6 @@ export function App({
           <div className="house-col">
             <EmptyHouse line={HOUSE_LINE} />
             <div className="doorstep">
-              <p className="personal">{PERSONAL_LINE}</p>
               <form className="lookup" onSubmit={lookUp} noValidate>
                 <label htmlFor="address">US street address</label>
                 <div className="row">

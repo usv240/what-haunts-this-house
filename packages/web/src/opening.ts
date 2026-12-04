@@ -23,5 +23,19 @@ export const COST_LINE = 'Replacing the customer-owned part of a lead service li
 export const COST_LINK = 'https://www.govinfo.gov/content/pkg/FR-2024-10-30/html/2024-23549.htm';
 export const COST_CITE = 'EPA, 89 FR 86418, Oct 30, 2024';
 
-export const PERSONAL_LINE = 'Before you sign, you should know what the water pipe is made of.';
+/**
+ * Spec 07 requirement 1: the personal statement comes first. The owner has no personal-experience.md, so this is
+ * line 3 of the What Haunts This House section of submission/personal-lines.md, word for word. Line 1, the
+ * recommended one, quotes EPA's "no known safe level", and honesty rule H4 bans that word on the page.
+ * The figure: 2,013,360 lines whose material is not yet identified, counted on Dec 3, 2026 (docs/headline.md).
+ */
+export const PERSONAL_LINE =
+  "New York's water systems have not yet identified the material of over two million service lines. Families buying there deserve to know before signing.";
+export const PERSONAL_CITE = 'New York State Lead Service Line Inventory: 2,013,360 lines not yet identified, counted Dec 3, 2026';
+export const PERSONAL_LINK = 'https://health.data.ny.gov/d/j63k-4n92';
+
+/** Spec 07 requirement 1: this project's own measured result, from docs/field-study.md (run on Dec 4, 2026). */
+export const FIELD_LINE = "In this project's field study of 50 public buildings, the house was drawn for 48, with a median of 2.0 seconds to the house.";
+export const FIELD_LINK = 'https://github.com/usv240/what-haunts-this-house/blob/main/docs/field-study.md';
+export const FIELD_CITE = 'field study, Dec 4, 2026';
 export const HOUSE_LINE = 'Type an address and the records move in.';

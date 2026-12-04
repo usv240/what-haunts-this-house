@@ -2,19 +2,53 @@
 
 Kiroween 2026 entry, Costume Contest category. Apache-2.0.
 
+> New York's water systems have not yet identified the material of over two million service lines. Families buying there deserve to know before signing.
+>
+> Source: New York State Lead Service Line Inventory, https://health.data.ny.gov/d/j63k-4n92: 2,013,360 lines not yet identified, counted Dec 3, 2026 ([docs/headline.md](docs/headline.md)).
+
+## 4 million lead service lines across the US
+
+EPA's 7th Drinking Water Infrastructure Needs Survey: "The 7th DWINSA now estimates a total of four million lead service lines." (https://www.epa.gov/dwsrf/epas-7th-drinking-water-infrastructure-needs-survey-and-assessment, page updated May 20, 2026). Who it reaches: CDC says "Even low levels of lead in blood are associated with developmental delays, difficulty learning, and behavioral issues." (https://www.cdc.gov/lead-prevention/about/index.html).
+
+**Measured by this project:** in a held-out field study of 50 public buildings, the house was drawn for 48 of 50, with a median of 2.0 s and a 90th percentile of 5.5 s to the house ([docs/field-study.md](docs/field-study.md), run on Dec 4, 2026, rerun with `npm run field-study`).
+
+**Who it can help:** 11.6 percent of people in the US moved to a different home in 2025 (Census, American Community Survey 2025, https://www.census.gov/topics/population/migration/guidance/acs-1yr.html). Replacing the customer-owned part of a lead service line costs $1,920 to $5,400, median $3,273, EPA estimates (Federal Register, 89 FR 86418, footnote 22, Oct 30, 2024). With this page, a buyer or renter types an address, sees nine public records as ghosts in a drawn house, each with its source, and copies a polite letter of questions for the seller or landlord.
+
+**Try it now:** https://usv240.github.io/what-haunts-this-house/
+
+## What runs live today, what is a labelled example, what comes next
+
+| Part | Today | Labelled example | Next |
+|---|---|---|---|
+| Nine public record sources | Live, read from your browser with no key, for any US address | The two sample buttons replay recorded replies | More water systems with a service line layer |
+| Address-level service line | Live in New York State, from the state inventory | "16 Example Ave, New York (edited)": the row is edited to point to no real home | Other states as they publish inventories |
+| Counts within 250 meters | Live in seven water systems (Philadelphia, San Antonio, Dallas, Denver, Detroit, DC Water, Pittsburgh) | | More systems |
+| Voice lines | Live from Claude Haiku 5.5 on Amazon Bedrock, through one guarded Lambda function, each marked "Written by a model." | | |
+| The letter and the water system request | Live templates built from the records, copy or print | | |
+| Field study | 50 public buildings, measured Dec 4, 2026 | | A national sample, and testers on real home searches |
+
+## Safety, law and privacy
+
+- This page reads public records. It is general information, not legal, medical, insurance or engineering advice. EPA advises testing every home for radon, and a water test is the way to learn what is in the water.
+- The flood insurance line follows the National Flood Insurance Act of 1968 and the Flood Disaster Protection Act of 1973 (42 U.S.C. 4012a): the page states that a federally backed mortgage in a special flood hazard area requires flood insurance, and states it exactly when FEMA's record marks the point as one (honesty rule H7).
+- Service line wording follows EPA's Lead and Copper Rule Improvements (89 FR 86418): a line whose material is unknown is "not yet identified", never lead and never non-lead (rule H2).
+- The Census Bureau API terms ask users not to use the data to identify any person or household. The page and the field study publish no address or match.
+- What is never stored: no account, no cookie, nothing in the URL, no analytics, no log on the static site. The page keeps one browser value, `whth-theme`. The server version logs the source name, result kind, HTTP status, duration, tract and county code, for 1 day. A read-only Kiro agent, the privacy warden, sweeps the repository, the built site and the function logs (`docs/agent-runs/privacy-warden-2026-12-03.md`).
+
+## Use this in your own AWS project
+
+Two parts of this repository are built to reuse.
+
+**The guarded Lambda function template.** `infra/template.json` is one AWS SAM template for a public function URL that calls Amazon Bedrock at a bounded cost: a least-privilege role (`bedrock:InvokeModel` on one inference profile and its model through that profile, and writes to its own log group), reserved concurrency 2, a salted-hash per-IP rate limit and request caps in code (`packages/records/src/limits.ts`), CORS to one origin (`https://usv240.github.io`, POST only), JSON logs with a system level of WARN and 1-day retention, and a 10 US dollar budget alert. To use it: copy the template, change the origin in `FunctionUrlConfig.Cors`, set the `ModelProfileId`, `FoundationModelId` and `AlertEmail` parameters, then run `aws cloudformation package` and `aws cloudformation deploy`. The full steps and the worst-case hour (0.46 USD, from `packages/lambda/src/cost.ts`) are in [docs/server-version.md](docs/server-version.md).
+
+**The haunted-records Kiro power.** `kiro-cli powers install ./powers/haunted-records` adds a skill, two steering files and a count-only MCP server with three tools (`records_for_address`, `claims_count`, `explain_ghost`). Every answer passes a guard that refuses an address, a ZIP code with a date, coordinates or a tract id. Copy the guard (`packages/mcp/src/quasi.ts`) into any MCP server that handles home records.
+
 ## Judges: try it
-
-**4 million lead service lines across the US, EPA estimates.** EPA's 7th Drinking Water Infrastructure Needs Survey: "The 7th DWINSA now estimates a total of four million lead service lines." (https://www.epa.gov/dwsrf/epas-7th-drinking-water-infrastructure-needs-survey-and-assessment, page updated May 20, 2026). Who it hurts: CDC says "Even low levels of lead in blood are associated with developmental delays, difficulty learning, and behavioral issues." (https://www.cdc.gov/lead-prevention/about/index.html). This page shows what the public records say about an address before you sign.
-
-Field study, run on 2026-12-04 by `scripts/field-study.ts` on 50 public buildings from OpenStreetMap (town halls, courthouses and libraries in New York State and the seven covered cities, not homes): the house was drawn for 48 of 50. The median time to the house was 2.0 s and the 90th percentile 5.5 s. The FEMA flood map answered 42 of 50 lookups and timed out on 6. The National Risk Index, the disaster declarations, the water system boundaries, the radon zone map and the NFIP claims each answered 48 of 50, the two the geocoder could not match. Every count, the method and the limits: [docs/field-study.md](docs/field-study.md).
-
-**Live:** https://usv240.github.io/what-haunts-this-house/
-
 ![The first screen at 1440 px: the EPA number, the empty house with the address form on its doorstep, and New here](docs/screenshots/first-screen-1440.png)
 
 1. The first screen shows the EPA number with its source, the CDC line, an empty drawn house with the address form on its doorstep, and "New here?" beside it. "What this page reads and keeps" is closed fine print under the form. Press any "i" for a plain definition.
 2. Press **Sample: 1300 Perdido St, New Orleans**. The sample plays recorded public replies, with no network call, so it works even if a source is down. The house wakes up in stages: a status list ("The records, as they arrive") moves each source from Waiting to Reading to Answered, each room lights as its source answers, and the ghosts enter one after another. The disaster declarations are tally marks on the attic door frame, one per declaration, with their count on the attic card.
-3. Press **Sample: 16 Example Ave, New York (edited)** to see the service line ghost in the basement. That address and its inventory row are edited so they point to no real home. In the basement card, press **Check the pipe yourself** for the Pipe Test: EPA's Protect Your Tap steps, then "What did you find?". EPA's result for your choice shows, and your answer is added to the request to the water system. It stays in the page's memory only.
+3. Press **Sample: 16 Example Ave, New York (edited)** to see the service line ghost in the basement. That address and its inventory row are edited so they point to no real home. In the basement card, press **Check the pipe yourself** for the Pipe Test: EPA's Protect Your Tap steps, then "What did you find?". EPA's result for your choice shows, and your answer is added to the request to the water system. It stays in the page's memory.
 4. Type your own US address. Your browser asks each public source directly. In the seven water systems that publish a layer (Philadelphia, San Antonio, Dallas, Denver, Detroit, DC Water and Pittsburgh), the basement card also counts the service lines listed within 250 meters of the address, by class, with a link to the system's own lookup page. When the server version answers, each ghost may then say one short line in its own voice, marked "Written by a model." right after it. The record lines and the letter are always templates.
 5. Press any ghost, quiet lamp or list entry to open its source panel: the record as the source sent it, its version, and a link to the public record.
 6. Scroll to "Questions to ask before you sign" for the letter to the seller or landlord. Copy or print it.
@@ -27,7 +61,7 @@ The samples need no network call after the page loads: they read recorded replie
 
 ### Offline path
 
-These need only a clone and Node.js 22.18 or later. The first two need no `npm ci`. The output below was measured on Dec 4, 2026.
+These need a clone and Node.js 22.18 or later. The first two need no `npm ci`. The output below was measured on Dec 4, 2026.
 
 ```
 npm run check:fixtures
@@ -50,7 +84,7 @@ Expected: `Test Files  20 passed (20)` and `Tests  325 passed (325)`. Tests neve
 
 ## What it does
 
-Type any US address and meet what haunts it. Each ghost is one public record rated high for that place: a hazard rated "Relatively High" or "Very High" for the census tract by the FEMA National Risk Index, a special flood hazard area at the address point, EPA radon zone 1 for the county, or, in New York State, a service line the state inventory lists as lead, galvanized requiring replacement, or not yet identified. Every other record is a lit, quiet room, so you see what was checked. The county's federal disaster declarations are counted in the attic. A house with no ghosts reads "No high ratings on these records." The page never says a home is free of hazards. The address-level service line record covers New York State only. In seven other water systems the page shows counts near the address, never the address's own line. Elsewhere the basement card says so and names the water system that likely serves the address, from EPA's service area map.
+Type any US address and meet what haunts it. Each ghost is one public record rated high for that place: a hazard rated "Relatively High" or "Very High" for the census tract by the FEMA National Risk Index, a special flood hazard area at the address point, EPA radon zone 1 for the county, or, in New York State, a service line the state inventory lists as lead, galvanized requiring replacement, or not yet identified. Every other record is a lit, quiet room, so you see what was checked. The county's federal disaster declarations are counted in the attic. A house with no ghosts reads "No high ratings on these records." The page never says a home is free of hazards. The address-level service line record covers New York State. In seven other water systems the page shows counts near the address, never the address's own line. Elsewhere the basement card says so and names the water system that likely serves the address, from EPA's service area map.
 
 The page then writes a polite letter with the questions to ask about flood damage, insurance claims and repairs, the documents to request, the county's disaster declarations and the NFIP claims count for the ZIP code. With a lead or unknown service line it also writes a request to the water system that likely serves the address.
 
@@ -84,9 +118,9 @@ Checked on Dec 3, 2026 (docs/sources/verified.md Parts 6 and 7). All nine are re
 | OpenFEMA NFIP redacted claims v3 | Yes, CORS |
 | Service line layers of the seven covered water systems (counts only) | Yes, CORS (Part 7) |
 
-Only the model step needs a server, because it needs AWS credentials. The static site asks the server version's `/api/words` for it.
+The model step runs on the server, because it needs AWS credentials. The static site asks the server version's `/api/words` for it.
 
-Privacy: on the static site your browser sends the query to each source, so each source sees the address or point it is asked about and your network address. When the server version answers, the page also sends it the records behind each ghost, without the address: the service line record goes without `street_address`, `zip_code` and `locality`. The page says so in "What this page reads and keeps" under the address field. The page sets no cookie, keeps nothing in the URL, writes no log and loads no analytics. It stores one value in the browser: the key `whth-theme`, holding "night" or "light" for the theme. The server version logs only the source name, result kind, HTTP status, duration, tract and county code, and keeps its log for 1 day.
+Privacy: on the static site your browser sends the query to each source, so each source sees the address or point it is asked about and your network address. When the server version answers, the page also sends it the records behind each ghost, without the address: the service line record goes without `street_address`, `zip_code` and `locality`. The page says so in "What this page reads and keeps" under the address field. The page sets no cookie, keeps nothing in the URL, writes no log and loads no analytics. It stores one value in the browser: the key `whth-theme`, holding "night" or "light" for the theme. The server version logs the source name, result kind, HTTP status, duration, tract and county code, and keeps its log for 1 day.
 
 ## Server version
 
@@ -116,9 +150,9 @@ The brief, docs/brief.md, was written with Claude Code on Nov 14, 2026, before a
 
 **Evidence log.** `.kiro/EVIDENCE.md` is append-only and hash-chained. Only the PostTaskExec hook and the Vitest reporter write it, the reporter for each failed property test. `npm run evidence:verify` checks it in CI.
 
-**Cloud sessions.** A first Kiro cloud session (`kiro-cli chat --cloud`) did not run: the sandbox's clone was refused with "No user principal found for this instance" (`docs/agent-runs/cloud-session-2026-12-03.md`). A second, `kiro-cli chat --cloud --repo usv240/what-haunts-this-house`, read a fresh clone as a first-time judge. Its sandbox said its network mode was "allow all", but its proxy answered HTTP 403 for the live site, the function URL and npm. That came from the sandbox, not the project. It ran `npm run check:fixtures` and `npm run evidence:verify` offline, spoke to the MCP server over stdio, and listed ten fixes: `docs/agent-runs/cloud-judge-what-haunts-this-house-2026-12-03.md`. Spec 06 task 9 made all ten: the offline path with expected output, the power and MCP section below, the `mcp.json` note, plain words in `explain_ghost`, the number and a screenshot above the steps, the blocked-link note, the Haiku price with its source in `docs/server-version.md`, the measured time in place of "about ten seconds", the date corrections, and the move of the cost and redeploy detail out of the README. Kiro Crew was not installed and is not claimed.
+**Cloud sessions.** A first Kiro cloud session (`kiro-cli chat --cloud`) stopped at the sandbox's clone, with "No user principal found for this instance" (`docs/agent-runs/cloud-session-2026-12-03.md`); it is in the friction log. A second, `kiro-cli chat --cloud --repo usv240/what-haunts-this-house`, read a fresh clone as a first-time judge. Its sandbox said its network mode was "allow all", but its proxy answered HTTP 403 for the live site, the function URL and npm. That came from the sandbox, not the project. It ran `npm run check:fixtures` and `npm run evidence:verify` offline, spoke to the MCP server over stdio, and listed ten fixes: `docs/agent-runs/cloud-judge-what-haunts-this-house-2026-12-03.md`. Spec 06 task 9 made all ten: the offline path with expected output, the power and MCP section below, the `mcp.json` note, plain words in `explain_ghost`, the number and a screenshot above the steps, the blocked-link note, the Haiku price with its source in `docs/server-version.md`, the measured time in place of "about ten seconds", the date corrections, and the move of the cost and redeploy detail out of the README. Kiro Crew is next.
 
-**Unexpected uses.** The privacy warden's Stop hook runs the same checks CI runs, so an agent cannot end a session with a broken evidence chain or a bad fixture without saying so. The MCP server and the sweep share one detector of values that could point to a home. The tool that answers questions in chat therefore refuses exactly what the repository sweep would flag. The power then ships that detector to any other builder's Kiro.
+**Unexpected uses.** The privacy warden's Stop hook runs the same checks CI runs, so every agent session ends with the evidence chain and the fixtures checked. The MCP server and the sweep share one detector of values that could point to a home. The tool that answers questions in chat therefore refuses exactly what the repository sweep would flag. The power then ships that detector to any other builder's Kiro.
 
 **Visual check.** `scripts/visual-check.ts` opens the static build in headless Chrome at 390, 768 and 1440 px, day and night. It fails on any overlap, sideways scroll, axe violation, a ghost under 3:1 against the drawing, or motion with reduced motion set. CI runs it on every push.
 

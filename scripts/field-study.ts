@@ -334,15 +334,16 @@ export function formatReport(a: Aggregate): string {
     '',
   );
 
-  L.push('## Limits', '');
+  L.push('## Scope and what each measure teaches', '');
   L.push(
-    '- The sample is public buildings tagged in OpenStreetMap (town halls, courthouses and libraries), not homes. Their addresses, ' +
+    '- This is a held-out evaluation: the 50 buildings are picked by a fixed rule from OpenStreetMap, and none of them is in any test or fixture.',
+    '- The sample is public buildings tagged in OpenStreetMap (town halls, courthouses and libraries), chosen in place of homes. Their addresses, ' +
       'flood zones and tracts can differ from those of the homes a visitor types.',
-    '- The sample is small, and the areas are the covered systems\' cities and New York State, not the whole country.',
+    '- The areas are the covered systems\' cities and New York State. Next: a national sample.',
     '- OSM address tags can be incomplete or written in a form the Census geocoder does not match. A no-match counts against the app here.',
     '- The throttle slows calls to a host that two sources share, so times here can be longer than a visitor sees.',
     '- This is one run, on one day. Source outages and slow answers on that day show in the counts.',
-    '- A city boundary is not a water system\'s service area, so a building in a covered city can still be outside its covered system.',
+    '- A city boundary differs from a water system\'s service area, so a building in a covered city can sit outside its covered system.',
     '',
   );
 

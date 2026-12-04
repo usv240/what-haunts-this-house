@@ -267,11 +267,13 @@ h3 {
   font-size: 16px;
   line-height: 1.35;
   grid-template-areas:
+    'me me'
     'big big'
     'line house'
     'cite house'
     'why why'
     'act act'
+    'reach reach'
     'new new';
   column-gap: 12px;
   align-items: start;
@@ -291,6 +293,20 @@ h3 {
 }
 .why {
   grid-area: why;
+}
+/* Spec 07: on a phone the reach lines follow the form, so the address field shows at 390 by 844 (06:4.4). In the page's
+   source order, and at 600 px and wider, they come before it. */
+@media (max-width: 599px) {
+  .why {
+    display: contents;
+  }
+  .harm {
+    grid-area: why;
+  }
+  .reach {
+    grid-area: reach;
+    margin-bottom: 8px;
+  }
 }
 .house-col {
   display: contents;
@@ -359,8 +375,14 @@ h3 {
   margin-top: 4px;
 }
 .personal {
+  grid-area: me;
   font-weight: 700;
-  margin: 0 0 2px;
+  margin: 0 0 6px;
+  text-wrap: pretty;
+}
+.personal-cite {
+  font-weight: 400;
+  color: var(--muted);
 }
 .reads {
   color: var(--muted);
@@ -383,6 +405,7 @@ h3 {
   .opening {
     grid-template-rows: auto auto auto 1fr;
     grid-template-areas:
+      'me me'
       'big house'
       'line house'
       'cite house'
@@ -398,8 +421,9 @@ h3 {
     font-size: 1rem;
     line-height: 1.5;
     grid-template-columns: minmax(0, 1fr) 380px;
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto auto auto 1fr;
     grid-template-areas:
+      'me col'
       'num col'
       'why col'
       'new col';

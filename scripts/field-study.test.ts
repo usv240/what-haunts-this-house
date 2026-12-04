@@ -151,11 +151,12 @@ describe('field study', () => {
     expect(md).toContain('Cannot tell');
   });
 
-  it('06:1.6 the report states its limits and the exact rerun command', () => {
+  it('06:1.6 (spec 07 revision) the report states its scope as a held-out evaluation and the exact rerun command', () => {
     const lookups = fixed();
     const md = formatReport(aggregate(meta(lookups), lookups));
-    expect(md).toContain('## Limits');
-    expect(md).toMatch(/not homes/);
+    expect(md).toContain('## Scope and what each measure teaches');
+    expect(md).toMatch(/held-out evaluation/);
+    expect(md).toMatch(/in place of homes/);
     expect(md).toMatch(/one run, on one day/i);
     expect(md).toMatch(/throttle/i);
     expect(RERUN_COMMAND).toBe('node scripts/field-study.ts');

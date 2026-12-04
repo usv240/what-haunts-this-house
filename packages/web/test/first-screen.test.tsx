@@ -21,7 +21,12 @@ import {
   MOVERS_LINE,
   MOVERS_LINK,
   PAGE_LINE,
+  PERSONAL_CITE,
   PERSONAL_LINE,
+  PERSONAL_LINK,
+  FIELD_CITE,
+  FIELD_LINE,
+  FIELD_LINK,
 } from '../src/opening.ts';
 import { SAMPLES } from '../src/samples.ts';
 import { TERMS } from '../src/terms.ts';
@@ -68,9 +73,9 @@ describe('one strong number first (requirement 3)', () => {
     expect(cite.textContent).toBe(EPA_COUNT_CITE);
     // Display size: a clamp from about 61 to 96 px.
     expect(css).toMatch(/\.big-number\s*\{[^}]*font-size:\s*clamp\(61px,[^;]+,\s*96px\)/);
-    // Nothing with text comes before the number in main.
+    // Spec 07 revision: only the personal statement comes before the number in main.
     const first = [...main.querySelectorAll('*')].find((e) => e.children.length === 0 && (e.textContent ?? '').trim() !== '');
-    expect(first).toBe(big);
+    expect(first?.closest('.personal')).not.toBeNull();
   });
 
   it("06:3.2 under it, the CDC sentence on a child's blood lead, cited, then what this page does", () => {
@@ -99,19 +104,56 @@ describe('one strong number first (requirement 3)', () => {
     expect(movers.closest('.reach')).not.toBeNull();
   });
 
-  it('06:3.4 then the personal line, the address form and the two sample buttons', () => {
+  it('06:3.4 (spec 07 revision) the address form and the two sample buttons come after the reach lines', () => {
     const doc = page();
-    expect(PERSONAL_LINE).toBe('Before you sign, you should know what the water pipe is made of.');
-    const personal = holder(doc, PERSONAL_LINE);
     const form = doc.querySelector('form.lookup')!;
-    expect(before(holder(doc, COST_LINE), personal)).toBe(true);
-    expect(before(personal, form)).toBe(true);
+    expect(before(holder(doc, COST_LINE), form)).toBe(true);
     const buttons = [...doc.querySelectorAll('.samples button')];
     expect(buttons.map((b) => b.textContent)).toEqual(SAMPLES.map((s) => s.button));
     expect(before(form, buttons[0]!)).toBe(true);
     const text = doc.querySelector('.opening')!.textContent ?? '';
     expect(text).not.toMatch(BANNED_WORDS);
     expect(text).not.toMatch(/[\u2010-\u2015\u2212!]/);
+  });
+});
+
+describe('spec 07: the opening order', () => {
+  it('07:1.1 the personal statement comes first, word for word from personal-lines.md line 3, with its cited source', () => {
+    const doc = page();
+    expect(PERSONAL_LINE).toBe(
+      "New York's water systems have not yet identified the material of over two million service lines. Families buying there deserve to know before signing.",
+    );
+    expect(PERSONAL_CITE).toBe('New York State Lead Service Line Inventory: 2,013,360 lines not yet identified, counted Dec 3, 2026');
+    expect(PERSONAL_LINK).toBe('https://health.data.ny.gov/d/j63k-4n92');
+    const opening = doc.querySelector('main .opening')!;
+    const personal = opening.firstElementChild!;
+    expect(personal.classList.contains('personal')).toBe(true);
+    expect(personal.textContent).toContain(PERSONAL_LINE);
+    expect(personal.querySelector('a')?.getAttribute('href')).toBe(PERSONAL_LINK);
+    expect(personal.querySelector('a')?.textContent).toBe(PERSONAL_CITE);
+    expect(doc.querySelectorAll('.personal')).toHaveLength(1);
+  });
+
+  it('07:1.2 the order is personal line, display number, CDC line, field study result, reach, then the address form', () => {
+    const doc = page();
+    expect(FIELD_LINE).toBe("In this project's field study of 50 public buildings, the house was drawn for 48, with a median of 2.0 seconds to the house.");
+    expect(FIELD_LINK).toBe('https://github.com/usv240/what-haunts-this-house/blob/main/docs/field-study.md');
+    const field = holder(doc, FIELD_LINE);
+    expect(linkOf(field)).toBe(FIELD_LINK);
+    expect(field.closest('p')?.querySelector('a')?.textContent).toBe(FIELD_CITE);
+    const seq = [doc.querySelector('.personal')!, doc.querySelector('.big-number')!, holder(doc, CDC_LINE), field, holder(doc, MOVERS_LINE), doc.querySelector('form.lookup')!];
+    for (let i = 1; i < seq.length; i++) expect(before(seq[i - 1]!, seq[i]!), String(i)).toBe(true);
+    const text = doc.querySelector('.opening')!.textContent ?? '';
+    expect(text).not.toMatch(BANNED_WORDS);
+    expect(text).not.toMatch(/[\u2010-\u2015\u2212!]/);
+  });
+
+  it('07:1.3 the field study line matches docs/field-study.md', () => {
+    const study = readFileSync(new URL('../../../docs/field-study.md', import.meta.url), 'utf8');
+    expect(study).toContain('| Houses drawn | 48 of 50 (96 percent)');
+    expect(study).toContain('| Median time to the house | 2.0 s');
+    const head = readFileSync(new URL('../../../docs/headline.md', import.meta.url), 'utf8');
+    expect(head.replace(/,/g, '')).toContain('2013360');
   });
 });
 
