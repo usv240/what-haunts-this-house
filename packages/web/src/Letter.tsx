@@ -25,9 +25,10 @@ function CopyButton({ text, label }: { text: string; label: string }): React.JSX
 }
 
 /** 06:7.4: the letter holds no model text, on screen, copied or printed. Every line is a template. */
-export function Letter({ bundle }: { bundle: RecordBundle }): React.JSX.Element {
+export function Letter({ bundle, ownCheck = null }: { bundle: RecordBundle; ownCheck?: string | null }): React.JSX.Element {
   const letter = buildLetter(bundle, bundle.claims);
-  const request = buildWaterRequest(bundle);
+  // 06:9.4: the visitor's own Pipe Test answer adds one line, marked as their own check.
+  const request = buildWaterRequest(bundle, ownCheck);
   const text = letterText(letter);
   return (
     <section id="letter" className="letter" aria-labelledby="letter-h">
@@ -37,7 +38,9 @@ export function Letter({ bundle }: { bundle: RecordBundle }): React.JSX.Element 
           <h3>To the water system</h3>
           <p>{request.to}</p>
           {request.lines.map((l, i) => (
-            <p key={i}>{l}</p>
+            <p key={i} className={l === ownCheck ? 'own-check' : undefined}>
+              {l}
+            </p>
           ))}
           <CopyButton text={requestText(request)} label="Copy the request" />
         </div>

@@ -160,8 +160,11 @@ export function House({
   onOpen,
   onRetry,
   retrying = null,
+  basementExtra = null,
 }: {
   vm: ViewModel;
+  /** 06:9.1: the Pipe Test, at the end of the basement card. */
+  basementExtra?: React.ReactNode;
   onOpen: (key: string) => void;
   /** 06:8.2: asks one failed source again. Absent: no retry button. */
   onRetry?: (source: ProgressSource) => void;
@@ -256,6 +259,7 @@ export function House({
                   ) : null}
                 </div>
               ))}
+              {r === 'basement' ? basementExtra : null}
             </li>
           );
         })}

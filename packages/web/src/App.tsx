@@ -10,6 +10,7 @@ import {
   realClock,
   type RecordBundle,
   type RecordsResponse,
+  ownCheckLine,
 } from '@what-haunts/records';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { liveClient, MODE, type RecordsClient } from './clients.ts';
@@ -51,6 +52,8 @@ import {
   type StatusRow,
 } from './progress.ts';
 import { runSample, sampleService, SAMPLES, type Sample, stagedMs } from './samples.ts';
+import { PIPE_CHOICES, type PipeChoiceId, pipeTestOffered } from './pipe-test.ts';
+import { PipeTest } from './PipeTest.tsx';
 import { type PanelItem, SourcePanel } from './SourcePanel.tsx';
 import { browserStorage, nextTheme, readTheme, type Theme, themeLabel, writeTheme } from './theme.ts';
 import { T, TermText } from './Toggletip.tsx';
@@ -103,6 +106,8 @@ export function App({
   const [address, setAddress] = useState('');
   const [panelKey, setPanelKey] = useState<string | null>(null);
   const [voices, setVoices] = useState<Record<string, string>>(initialVoices);
+  // 06:9.3: the Pipe Test answer, in React state only. Never stored, never sent.
+  const [pipeAnswer, setPipeAnswer] = useState<PipeChoiceId | null>(null);
   const askAt = wordsUrl(mode, serverUrl);
   const ask = askVoices ?? (askAt === null ? null : (f: readonly Finding[]) => fetchVoices(askAt, f));
   const run = useRef(0);
@@ -198,6 +203,7 @@ export function App({
     queued.current = null;
     setRetrying(null);
     setPanelKey(null);
+    setPipeAnswer(null);
     setPhase({ kind: 'loading', label, sampleNote, rows: startRows(), partial: null });
     setSaid([label]);
     return id;
@@ -247,6 +253,8 @@ export function App({
   // 06:7.3: the record line is always the template line. Only the voice line comes from the model.
   const lineOf = (f: Finding): string => f.line;
   const voiceOf = (f: Finding): string | null => voiceFor(voices, f);
+  const pipeFound = PIPE_CHOICES.find((c) => c.id === pipeAnswer);
+  const pipeLine = pipeFound && bundle && pipeTestOffered(bundle) ? ownCheckLine(pipeFound.found) : null;
   const panel: PanelItem | null = vm && panelKey && phase.kind === 'shown' ? panelFor(vm, panelKey, lineOf, phase.sampleNote, voices) : null;
 
   return (
@@ -391,7 +399,13 @@ export function App({
               Ghosts stand for records rated high. Lit rooms were checked and hold no ghost. The marks on the attic door frame count the federal disaster declarations, one mark each, in fives. Each number on the drawing matches a numbered room card. Hazard ratings describe the <T term="census tract" />, from the{' '}
               <T term="National Risk Index" />. The <T term="flood zone" /> is read at the address point.
             </p>
-            <House vm={vm} onOpen={setPanelKey} onRetry={retry} retrying={retrying} />
+            <House
+              vm={vm}
+              onOpen={setPanelKey}
+              onRetry={retry}
+              retrying={retrying}
+              basementExtra={bundle && pipeTestOffered(bundle) ? <PipeTest answer={pipeAnswer} onAnswer={setPipeAnswer} /> : null}
+            />
             {vm.floodInsurance ? (
               <p className="flood-statement">
                 {vm.floodInsurance} <T term="special flood hazard area" />
@@ -487,7 +501,7 @@ export function App({
               </ul>
             ) : null}
             <p className="note">{ask === null ? TEMPLATE_NOTE_DIRECT : bundle.findings.some((f) => voiceOf(f) !== null) ? MODEL_NOTE : TEMPLATE_NOTE}</p>
-            <Letter bundle={bundle} />
+            <Letter bundle={bundle} ownCheck={pipeLine} />
               </>
             ) : null}
           </section>

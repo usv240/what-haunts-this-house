@@ -287,6 +287,49 @@ const RECORD = String.raw`(() => {
   tick();
 })()`;
 
+/**
+ * Runs in the page (06:6.1). The attic draws one tally mark per declaration the attic card counts, and at
+ * 1440 px the upright marks of a group stand at least 6 px apart.
+ */
+const TALLY = String.raw`(() => {
+  const marks = [...document.querySelectorAll('.results .house-svg .mark')];
+  const chip = (document.querySelector('.chip-count') || {}).textContent || '';
+  const m = /Disaster declarations: (?:at least )?([\d,]+)/.exec(chip);
+  const n = m ? Number(m[1].replace(/,/g, '')) : 0;
+  const out = [];
+  if (marks.length !== n) out.push('the attic draws ' + marks.length + ' marks but its card counts ' + n);
+  const ups = marks.filter((x) => !x.classList.contains('cross')).map((x) => x.getBoundingClientRect()).map((r) => ({ x: r.left + r.width / 2, y: Math.round(r.top) }));
+  let min = Infinity;
+  for (let i = 1; i < ups.length; i++) if (ups[i].y === ups[i - 1].y) min = Math.min(min, ups[i].x - ups[i - 1].x);
+  if (innerWidth >= 1440 && min < 6) out.push('the tally marks stand ' + min.toFixed(1) + ' px apart, under 6 px');
+  if (/quiet/i.test(chip)) out.push('the attic card calls the declarations quiet');
+  return JSON.stringify({ out, n: marks.length, min: Number.isFinite(min) ? Math.round(min * 10) / 10 : null });
+})()`;
+
+/** Runs in the page (06:9.1, 06:9.2): opens the Pipe Test, walks its steps and picks "Easy to scratch". */
+const PIPE = String.raw`(async () => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const btn = (t) => [...document.querySelectorAll('button')].find((b) => b.textContent === t);
+  const open = btn('Check the pipe yourself');
+  if (!open) return JSON.stringify(['no "Check the pipe yourself" button']);
+  open.click();
+  await wait(100);
+  for (let i = 0; i < 4; i++) { btn('Next step').click(); await wait(80); }
+  const radio = document.querySelector('input[name="pipe-found"][value="lead"]');
+  if (!radio) return JSON.stringify(['no choices on the last step']);
+  radio.click();
+  await wait(150);
+  const out = [];
+  if (!document.querySelector('.pipe-result')) out.push('no EPA result after a choice');
+  if (!document.querySelector('#letter .own-check')) out.push('the water system request has no own-check line');
+  for (const el of document.querySelectorAll('.pipe-test button, .pipe-test label')) {
+    const r = el.getBoundingClientRect();
+    if (r.height < 44) out.push('a Pipe Test target is ' + Math.round(r.height) + ' px high: ' + el.textContent.slice(0, 30));
+  }
+  document.querySelector('.pipe-guide').scrollIntoView({ block: 'start' });
+  return JSON.stringify(out);
+})()`;
+
 const AXE_RUN = `axe.run(document, { resultTypes: ['violations'] }).then((r) => JSON.stringify(r.violations.map((v) => v.id + ' on ' + v.nodes.length + ': ' + v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(', '))))`;
 
 type Theme = 'day' | 'night';
@@ -410,6 +453,10 @@ async function main(): Promise<number> {
             const shot = (await cdp.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width, height: Math.ceil(m.cssContentSize.height), scale: 1 } })) as { data: string };
             writeFileSync(join(shots, `${theme}-${width}-${s < 0 ? 'first' : `sample-${s + 1}`}.png`), Buffer.from(shot.data, 'base64'));
           }
+          if (s >= 0) {
+            const tally = JSON.parse(String(await evaluate(cdp, TALLY))) as { out: string[]; n: number; min: number | null };
+            report(`${theme}, ${width} px, ${state}, attic tally: ${tally.n} marks, upright marks ${tally.min ?? 'n/a'} px apart`, tally.out);
+          }
           if (s >= 0 && g.ghosts > 0) {
             // The same state with the first ghost's source panel open.
             const panel = `(() => { if (document.querySelector('dialog[open]')) return true; document.querySelector('button.ghost').click(); return false; })()`;
@@ -418,6 +465,20 @@ async function main(): Promise<number> {
             const p = (await evaluate(cdp, `(() => { const d = document.querySelector('dialog[open]').getBoundingClientRect(); const out = []; if (d.left < 0 || d.right > innerWidth + 1) out.push('the source panel is wider than the page'); const side = document.documentElement.scrollWidth - innerWidth; if (side > 1) out.push('the page scrolls sideways by ' + side + ' px'); return out; })()`)) as string[];
             const pa = await axe();
             report(`${theme}, ${width} px, ${state}, source panel open: axe ${pa.length}`, [...p, ...pa.map((x) => `axe: ${x}`)]);
+            await evaluate(cdp, `document.querySelector('dialog[open] .btn')?.click()`);
+            await sleep(150);
+          }
+          if (s >= 0 && String(samples[s]).includes('New York')) {
+            // 06:9: the Pipe Test open on the New York sample, with an answer picked.
+            const pp = JSON.parse(String(await evaluate(cdp, PIPE))) as string[];
+            await sleep(200);
+            const pr = JSON.parse(String(await evaluate(cdp, CHECK))) as { problems: string[] };
+            const pa = await axe();
+            report(`${theme}, ${width} px, ${state}, Pipe Test open with an answer: axe ${pa.length}`, [...pp, ...pr.problems, ...pa.map((x) => `axe: ${x}`)]);
+            if (shots) {
+              const shot = (await cdp.send('Page.captureScreenshot', { format: 'png' })) as { data: string };
+              writeFileSync(join(shots, `${theme}-${width}-sample-${s + 1}-pipe-test.png`), Buffer.from(shot.data, 'base64'));
+            }
           }
         }
       }

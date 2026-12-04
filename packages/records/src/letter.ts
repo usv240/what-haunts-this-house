@@ -81,21 +81,32 @@ export interface WaterRequest {
   lines: string[];
 }
 
-/** The request to the water system, only when a service line finding exists (03:2.1, 03:2.3). */
-export function buildWaterRequest(bundle: RecordBundle): WaterRequest | null {
+/** 06:9.4: the visitor's own Pipe Test answer, as one line of the water system request. It is never a record. */
+export const OWN_CHECK_LEAD = "My own check, following EPA's Protect Your Tap guide, found:";
+export function ownCheckLine(found: string): string {
+  return `${OWN_CHECK_LEAD} ${found}. This is my own check, not a record.`;
+}
+
+/**
+ * The request to the water system, when a service line finding exists (03:2.1, 03:2.3), or when the visitor
+ * gave a Pipe Test answer (06:9.4). `ownCheck` is that answer's line, added once and only when given.
+ */
+export function buildWaterRequest(bundle: RecordBundle, ownCheck: string | null = null): WaterRequest | null {
   const line = bundle.findings.find((f) => f.kind === 'service-line');
-  if (!line) return null;
+  if (!line && ownCheck === null) return null;
   const water = bundle.letterFacts.find((f): f is WaterSystemFact => f.kind === 'water-system');
   const unknown = bundle.letterFacts.find((f): f is WaterSystemUnknownFact => f.kind === 'water-system-unknown');
   let to: string;
   if (water && water.systems.length === 1) to = `To ${water.systems[0]!.name} (${water.systems[0]!.pwsid}), the water system that likely serves this address.`;
   else if (water) to = `To the water systems that likely serve this address: ${water.systems.map((s) => `${s.name} (${s.pwsid})`).join(', ')}.`;
-  else to = `To the water system for ${unknown?.locality ?? 'this locality'}. The inventory does not name the water system.`;
+  else if (unknown || line) to = `To the water system for ${unknown?.locality ?? 'this locality'}. The inventory does not name the water system.`;
+  else to = 'To the water system that likely serves this address.';
   return {
     to,
     lines: [
       'Hello,',
-      line.line,
+      line ? line.line : 'I would like to know what the water service line at this address is made of.',
+      ...(ownCheck !== null ? [ownCheck] : []),
       'Could you tell me the verified material of the service line on both the public side and the customer side?',
       'Is a replacement scheduled, and when?',
       'Can you test the water at this address, or tell me how to request a test?',

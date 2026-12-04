@@ -793,3 +793,12 @@ Append-only and hash-chained. Only scripts/evidence.ts writes this file, called 
 - detail: P02.1: P02.4: P02.5: every item drawn once in its room; flood sentence iff the flag; quiet house with every source (packages/web/test/view.test.ts)
 - prev: b0dbfc70e8249bc49d5f283abe05b81e2dd02b599c5efada1a6a9654bde17373
 - hash: 84ebae8da6a199cb40a2497d8616d833e3e6c4cc1ab2c8c399c30d314f55a59c
+
+## 89
+
+- at: 2026-12-04T09:09:57.828Z
+- via: reporter
+- event: property test failed
+- detail: P06.7: for any Pipe Test answer sequence, no fetch or script request made by the page carries the answer, and the water system request holds the answer line if and only if an answer was given (packages/web/test/pipe-test.test.tsx)
+- prev: 84ebae8da6a199cb40a2497d8616d833e3e6c4cc1ab2c8c399c30d314f55a59c
+- hash: 19f7e6a7221bab7a1fe410a33f80723a002d82826acfecbfa0cd26fe73b0e8e3

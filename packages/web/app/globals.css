@@ -884,6 +884,78 @@ path.room {
   padding-left: 20px;
 }
 
+/* 06:9: the Pipe Test in the basement card. Every target is at least 44 px. */
+.pipe-test {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.pipe-test button,
+.pipe-test label {
+  min-height: 44px;
+}
+.pipe-invite {
+  margin: 4px 0 8px;
+}
+.pipe-guide {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+}
+.pipe-step-h {
+  margin: 0 0 6px;
+  font-size: 1rem;
+}
+.pipe-quote {
+  margin: 4px 0;
+}
+.pipe-choices {
+  border: 0;
+  margin: 6px 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.pipe-choices legend {
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.pipe-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.pipe-choice.picked {
+  border-color: var(--accent);
+}
+.pipe-choice input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  flex: none;
+}
+.pipe-result {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-left: 4px solid var(--accent);
+  background: var(--panel);
+}
+.pipe-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 4px;
+}
+.own-check {
+  font-style: italic;
+}
+
 .flood-statement,
 .quiet-house {
   font-weight: 600;

@@ -36,8 +36,8 @@ Built from requirements.md rev 0.1 and design.md rev 0.1. Working rules for ever
 - [-] 6. Labels and voice lines (requirements 6 and 7)
   - [x] 6.1 Red: P06.6 and 06:6.1 to 6.3. Green: the attic count and tally marks, one rating sentence per ghost, the "i" buttons in place.
   - [x] 6.2 Red: P06.4 and 06:7.1 to 7.6. Green: `voice-check.ts`, the words route and prompt, the page, no model text in the letter. Redeploy the function and check it with the test address only.
-- [ ] 7. The Pipe Test (requirement 9)
-  - [ ] 7.1 Red: P06.7 and 06:9.1 to 9.4. Green: the stepper, EPA's results, the letter line.
+- [-] 7. The Pipe Test (requirement 9)
+  - [x] 7.1 Red: P06.7 and 06:9.1 to 9.4. Green: the stepper, EPA's results, the letter line.
 - [ ] 8. Polish and the browser checks (requirement 10)
   - [ ] 8.1 Palette, type scale, press feedback, hover gating, panel entrance.
   - [ ] 8.2 The visual check at 390, 768 and 1440 px, light and night, for every changed state; baselines and README screenshots updated; axe at zero.
@@ -137,3 +137,18 @@ Subtask 6.2, test first.
   - The Rising Water: "I creep up from the low ground when the creeks spill over their banks." (70)
   - The Spark on the Ridge (lightning) got no line: the function dropped what the model wrote for it.
 - No fixture changed.
+
+### Task 7 (2026-12-04, Kiro CLI)
+
+Subtask 7.1, test first.
+
+- Red run, `npx vitest --run --no-file-parallelism --maxWorkers=1 packages/web/test/pipe-test.test.tsx`: the file did not load, "Cannot find module '../src/pipe-test.ts'". The right reason: the guide data, the stepper and the request line did not exist. The file holds P06.7 and 06:9.1 (twice), 06:9.2 (twice), 06:9.3 and 06:9.4, 7 tests.
+- Green run: three fixes to the test itself, none to the code. The saved guide JSON starts with a byte order mark, which `JSON.parse` refuses, so the test strips it; the jsdom harness tried to restore `navigator`, which has only a getter; and the storage spy was set on the Storage object, where jsdom stores any property as an item, so it now wraps `Storage.prototype.setItem`. Then 7 of 7 passed.
+- P06.7 has two halves: a pure property (200 runs) that the water system request holds the answer line if and only if the last step leaves an answer, and a page property (5 runs, each a full page in jsdom) that answers in the page, then asks for the records through the form, and finds the answer in no fetch, script, image or link request.
+- Final run, `npx vitest --run --no-file-parallelism --maxWorkers=1 packages/records/test packages/web/test packages/lambda/test packages/mcp/test scripts`: 52 files, 541 tests passed, 05:6.3 included (every P06 id now has a test). `npm run typecheck` passed. `npm run build:mcp` and `npm run check:mcp`: the bundle matches.
+- Files: `packages/web/src/pipe-test.ts` (new, pure: EPA's steps and results, each quote word for word from `docs/sources/epa-protect-your-tap-2026-12-03.json`; sentences with an H4 word, such as the lead node's "There is no safe level of lead in drinking water", or with "your home" (H1), are left out or put plainly as "EPA says"; the testing cost "Testing costs between $15.00 and $100.00." and the guide link; `pipeTestOffered`: a service line ghost (lead, galvanized requiring replacement or unknown), a nearby count, or no address record for the line; not for a row recorded as non-lead), `PipeTest.tsx` (new: the template invite line, "Check the pipe yourself" with `aria-expanded`, four steps and a fifth "What did you find?" radio group, EPA's result in a status region, "Clear my answer", "Back", "Next step", "Close the guide"; focus moves to each step's heading and back to the opener on close), `House.tsx` (the basement card takes the Pipe Test at its end), `App.tsx` (the answer in React state only, reset by a new lookup or sample), `Letter.tsx` (the own-check line, in italic), `packages/records/src/letter.ts` (`ownCheckLine`: "My own check, following EPA's Protect Your Tap guide, found: <choice>. This is my own check, not a record."; `buildWaterRequest(bundle, ownCheck)` adds it once, and with an answer and no service line ghost it builds a request to the water system that likely serves the address), `app/globals.css` (44 px targets), `scripts/visual-check.ts` (below).
+- Galvanized requiring replacement also gets the check, because it is a service line ghost like lead and unknown. The answer is never stored: the only stored value stays `whth-theme`.
+- `scripts/visual-check.ts`: new check 06:6.1 for each sample (the attic draws as many marks as its card counts, the card never says quiet, and at 1440 px the upright marks stand at least 6 px apart) and, on the New York sample, the Pipe Test opened, walked and answered "Easy to scratch", with each Pipe Test target at least 44 px high, the own-check line in the request, the overlap check and axe, and one screenshot (`*-sample-2-pipe-test.png`). The source panel is closed after its check.
+- Browser check, after a commit charge check (57,076,576 KB used of 66,331,152 KB, 8.83 GB free): `npm run build:pages`, then `node scripts/visual-check.ts --shots visual-check`: "visual check ok", every view ok at 390, 768 and 1440 px in day and night, axe 0, the Pipe Test views included. Attic tally: 39 marks for Perdido and 27 for New York, 6.5 px apart at 768 and 1440 px, 4.5 px at 390 px. Screenshots read by eye: the Pipe Test at 1440 px by day and 390 px by night, and the full Perdido page at 1440 px by day (the attic count, "Counted in the attic", the ghost list with one rating line each). Nothing needed a fix.
+- `node scripts/privacy-sweep.ts`: only the expected findings it lists. `npm run evidence:verify`: ok. No fixture changed.
+- Left open: the top-level tasks 6 and 7 close with this commit's ci run, noted below when it ends. The tally at 390 px is 4.5 px a mark; requirement 6.1 asks for 6 px at 1440 px only. The palette is still the violet accent until task 8.1.
