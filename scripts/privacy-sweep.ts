@@ -1,4 +1,4 @@
-// The privacy warden's sweep (spec 05 requirement 4): tracked files, the built static site and the function's log
+﻿// The privacy warden's sweep (spec 05 requirement 4): tracked files, the built static site and the function's log
 // events, scanned for addresses, ZIP codes next to dates, coordinates, tract ids, IP addresses, keys and email addresses.
 // It prints where each hit is (kind, file, line, column, length), never the value it found.
 //
@@ -66,6 +66,7 @@ export const RULES: readonly Rule[] = [
   { path: /^docs\/sources\/verified\.md$/, kinds: ['coordinates', 'tract', 'zip-date'], why: 'the source checks with the test address point and tract' },
   { path: /^docs\/history-rewrite\.md$/, kinds: ['zip-date'], why: 'commit hashes and dates, no address' },
   { path: /^docs\/research\/|^\.kiro\/specs\/06-field-study-and-first-screen\//, kinds: ['zip-date'], why: 'source notes: Federal Register document numbers and ArcGIS item ids next to dates, no address' },
+  { path: /^packages\/web\/src\/opening\.ts$|^packages\/web\/out\/[^/]+\.html$/, kinds: ['zip-date'], why: 'the Federal Register URL of the cited cost line, no address' },
   { path: /^\.kiro\/EVIDENCE\.md$/, kinds: ['zip-date', 'tract'], why: 'hashes and times in the evidence log' },
   { path: /^package-lock\.json$|^packages\/web\/out\/_next\//, kinds: ['ip', 'coordinates', 'zip-date', 'tract'], why: 'version numbers, hashes and bundled library code' },
 ];

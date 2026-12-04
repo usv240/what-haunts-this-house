@@ -35,6 +35,8 @@ describe('privacy sweep', () => {
     expect(r!.expected).toMatch(/^source notes/);
     const [a] = sweepText('docs/agent-runs/x.md', 'https://www.federalregister.gov/documents/2024/10/30/2024-23549/x');
     expect(a!.expected).toBeNull();
+    const [o] = sweepText('packages/web/src/opening.ts', 'https://www.govinfo.gov/content/pkg/FR-2024-10-30/html/2024-23549.htm');
+    expect(o!.expected).toMatch(/^the Federal Register URL/);
   });
 
   it('05:4.5 warden finding: a run id after "run," is not a tract, and a tract after other words still is', () => {
