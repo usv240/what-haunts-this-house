@@ -1,6 +1,8 @@
 // Plain lines that explain the house (spec 02 requirements rev 0.3: 02:1.6, 02:3.9 to 02:3.11, 02:4.5). Pure.
 import {
   cleanValue,
+  COVERED_POPULATION,
+  nearbyLines,
   type Finding,
   formatCount,
   type HttpsUrl,
@@ -19,6 +21,17 @@ export const LCRR_LINE = 'EPA rules required water systems to prepare and mainta
 export const EPA_WATER_MAP_LINK =
   'https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/Water_System_Boundaries/FeatureServer/0' as HttpsUrl;
 
+/** 06:2.8: people served, from EPA's boundaries layer, read Dec 3, 2026 (docs/headline.md, verified.md Part 7). */
+export const NY_SYSTEMS = 1_791;
+export const NY_PEOPLE_SERVED = 18_094_875;
+export const POPULATION_LINK = EPA_WATER_MAP_LINK;
+export const POPULATION_LINK_LABEL = "EPA's community water system service area boundaries";
+export const POPULATION_LINE =
+  `The seven water systems whose service line counts this page reads serve ${formatCount(COVERED_POPULATION)} people, ` +
+  `and New York's ${formatCount(NY_SYSTEMS)} community water systems list ${formatCount(NY_PEOPLE_SERVED)} people served, ` +
+  "per EPA's community water system service area boundaries, read Dec 3, 2026. " +
+  'A person served by two systems counts twice in the New York sum.';
+
 export const NY_ONLY_FIRST_SCREEN =
   'The lead service line record covers New York State only today, from the New York State Lead Service Line Inventory. ' +
   "For an address in another state, the page names the water system that likely serves it, from EPA's service area map. " +
@@ -30,6 +43,8 @@ export interface NoteLink {
 }
 export interface RoomNote {
   key: string;
+  /** An extra class on the note, for example "nearby". */
+  className?: string;
   lines: string[];
   links: NoteLink[];
 }
@@ -120,4 +135,21 @@ export function serviceLineNote(b: RecordBundle): RoomNote | null {
   lines.push(LCRR_LINE);
   links.push({ href: LCRR_LINK, label: LCRR_LABEL }, { href: NYLSL_DATASET as HttpsUrl, label: 'New York State Lead Service Line Inventory' });
   return { key: 'note:service-line', lines, links };
+}
+
+/** 06:2.3 to 06:2.7: the nearby counts in the basement card, never a ghost and never the address's own line (H10). */
+export function nearbyNote(b: RecordBundle): RoomNote | null {
+  const r = b.nearby ?? { kind: 'not-covered' };
+  if (r.kind === 'not-covered') return null;
+  const lines = nearbyLines(r);
+  lines.push(`Read from the ${r.system.name} service line layer (${r.system.updated}).`);
+  return {
+    key: 'note:nearby',
+    className: 'nearby',
+    lines,
+    links: [
+      { href: r.system.lookupPage, label: `${r.system.name} service line lookup` },
+      { href: r.system.layer, label: `${r.system.name} service line layer` },
+    ],
+  };
 }

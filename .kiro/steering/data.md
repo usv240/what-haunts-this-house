@@ -92,7 +92,7 @@ Never add a source that needs a key or a login. Never invent an endpoint or a fi
 - Seven water systems publish a keyless ArcGIS layer of their service line inventory. The covered list, keyed by PWSID, is in packages/records/src/sources/lsl-nearby.ts. Layers, fields, calls and results: docs/sources/verified.md Part 7.
   - PA1510001 Philadelphia Water Department, SLClass.
   - TX0150018 San Antonio Water System, sys_mat (system side) and cus_mat (customer side).
-  - TX0570004 Dallas Water Utilities, othsidesstatus.
+  - TX0570004 Dallas Water Utilities, bothsidesstatus.
   - CO0116001 Denver Water, lsli_final_lead_cat.
   - MI0001800 Detroit Water and Sewerage Department, FEDERALCLASSIFICATION.
   - DC0000002 DC Water, Display_Category.
@@ -100,8 +100,7 @@ Never add a source that needs a key or a login. Never invent an endpoint or a fi
 - Read it only when source 6 answers with a PWSID in the covered list. It runs after source 6, inside the 9 second total budget, with the 5 second source timeout.
 - One GET per class field: <layer>/query?where=1=1&geometry=<x>,<y>&geometryType=esriGeometryPoint&inSR=4326&distance=250&units=esriSRUnit_Meter&spatialRel=esriSpatialRelIntersects&outStatistics=[{"statisticType":"count","onStatisticField":"OBJECTID","outStatisticFieldName":"n"}]&groupByFieldsForStatistics=<field>&returnGeometry=false&f=json.
 - Counts only. Never outFields, never a row, never geometry. Every layer also holds street addresses, and some hold account or parcel ids.
-- What we take: each group value (the class, as the system names it) and its count 
-. A blank group shows as "no class recorded".
+- What we take: each group value (the class, as the system names it) and its count `n`. A blank group shows as "no class recorded".
 - Result kinds: answered, few (total under 10), not-covered, failed, timed-out. Check the body for error.
 - Word it as honesty rule H10 says: "within 250 meters of this address". A nearby count is never a ghost and is never the address's own line.
 - Show the link to the system's own service line lookup page, the layer link and its update date.

@@ -181,7 +181,7 @@ export function House({ vm, onOpen }: { vm: ViewModel; onOpen: (key: string) => 
               ) : null}
               {quiet.map((q) => (q.note ? <FloodNoteText key={`n${q.key}`} note={q.note} /> : null))}
               {notes.map((n) => (
-                <div key={n.key} className="room-note">
+                <div key={n.key} className={n.className ? `room-note ${n.className}` : 'room-note'}>
                   {n.lines.map((l, i) => (
                     <p key={i}>{l}</p>
                   ))}

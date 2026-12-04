@@ -1,5 +1,6 @@
 // The letter to the seller or landlord and the water system request (spec 03 requirements 1 and 2).
 import { FLOOD_INSURANCE_LINE } from './classify.ts';
+import { nearbyLetterLine } from './sources/lsl-nearby.ts';
 import type { ClaimsFacts, Finding, RecordBundle, WaterSystemFact, WaterSystemUnknownFact } from './types.ts';
 import { QUIET_HOUSE_LINE } from './types.ts';
 
@@ -58,6 +59,9 @@ export function buildLetter(bundle: RecordBundle, claims: ClaimsFacts, lineFor: 
   }
   const facts: string[] = [];
   for (const fact of bundle.letterFacts) if (fact.kind === 'disaster-history') facts.push(fact.line);
+  // 06:2.6: the nearby count, worded for the area. A bundle from an older server has no nearby field.
+  const near = nearbyLetterLine(bundle.nearby ?? { kind: 'not-covered' });
+  if (near !== null) facts.push(near);
   if (claims.state === 'answered') facts.push(claims.fact?.line ?? claims.noDataLine ?? '');
   else if (claims.state === 'failed' || claims.state === 'skipped') facts.push(claims.message);
   if (bundle.floodInsuranceStatement) facts.push(FLOOD_INSURANCE_LINE);

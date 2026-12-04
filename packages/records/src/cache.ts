@@ -28,7 +28,7 @@ export class MemoryCache {
   }
 
   /** Hex SHA-256 of the source and parts, joined by U+0000. Only the hash is ever stored (01:12.3). */
-  static key(source: SourceId, ...parts: string[]): string {
+  static key(source: SourceId | 'nearby', ...parts: string[]): string {
     return sha256Text([source, ...parts].join('\u0000'));
   }
 

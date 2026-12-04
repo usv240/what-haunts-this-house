@@ -1193,6 +1193,189 @@ function zip5Of(matchedAddress) {
 	const last = (parts[parts.length - 1] ?? "").trim();
 	return /^\d{5}$/.test(last) ? last : null;
 }
+const NEARBY_WITHIN = "within 250 meters of this address";
+const NEARBY_FEW_LINE = "Fewer than 10 service lines are listed within 250 meters of this address.";
+const NO_CLASS = "no class recorded";
+const one = (field) => [{
+	field,
+	side: null
+}];
+const two = (system, customer) => [{
+	field: system,
+	side: "System side"
+}, {
+	field: customer,
+	side: "Customer side"
+}];
+/** The covered list, keyed by PWSID, in the order of design section 2. Every value is from verified.md Part 7. */
+const COVERED_SYSTEMS = [
+	{
+		pwsid: "PA1510001",
+		name: "Philadelphia Water Department",
+		layer: "https://services2.arcgis.com/POWz8dBwmjnei8fu/arcgis/rest/services/PWD_PFI/FeatureServer/0",
+		fields: one("SLClass"),
+		oidField: "OBJECTID",
+		lookupPage: "https://water.phila.gov/service-line/",
+		updated: "layer last edited Nov 28, 2026",
+		populationServed: 16e5
+	},
+	{
+		pwsid: "TX0150018",
+		name: "San Antonio Water System",
+		layer: "https://utility.arcgis.com/usrsvcs/servers/ab122966be944210a6a06f8161ffb49c/rest/services/ServiceLine/ServiceLineInventory/FeatureServer/0",
+		fields: two("sys_mat", "cus_mat"),
+		oidField: "OBJECTID",
+		lookupPage: "https://experience.arcgis.com/experience/1204c39bf0234d54ad74e4a2ae4c4269/",
+		updated: "updated June 2026, by the system's own update table",
+		populationServed: 1999472
+	},
+	{
+		pwsid: "TX0570004",
+		name: "Dallas Water Utilities",
+		layer: "https://services2.arcgis.com/rwnOSbfKSwyTBcwN/arcgis/rest/services/ServiceLine_viewing_270d198a2a4f44cdbc63b617e6c52ff2/FeatureServer/0",
+		fields: one("bothsidesstatus"),
+		oidField: "OBJECTID",
+		lookupPage: "https://dallascityhall.com/departments/waterutilities/Pages/Lead-and-Copper-.aspx",
+		updated: "layer last edited Dec 2, 2026",
+		populationServed: 1356479
+	},
+	{
+		pwsid: "CO0116001",
+		name: "Denver Water",
+		layer: "https://services.arcgis.com/czCXlxn6hYtK4vdg/arcgis/rest/services/LRP_Inventory_LCRR_DEMO/FeatureServer/0",
+		fields: one("lsli_final_lead_cat"),
+		oidField: "OBJECTID",
+		lookupPage: "https://experience.arcgis.com/experience/26531bf694514f75806ab04f2d236647",
+		updated: "layer last edited Nov 10, 2026",
+		populationServed: 1287e3
+	},
+	{
+		pwsid: "MI0001800",
+		name: "Detroit Water and Sewerage Department",
+		layer: "https://utility.arcgis.com/usrsvcs/servers/785ae3fe403c46e48434c9f3108f9c10/rest/services/Service_Lines_Public/FeatureServer/0",
+		fields: one("FEDERALCLASSIFICATION"),
+		oidField: "OBJECTID",
+		lookupPage: "https://experience.arcgis.com/experience/bad3aa3323f94e4daa11f2a7f9ebfe4c",
+		updated: "service item modified Mar 11, 2026",
+		populationServed: 633218
+	},
+	{
+		pwsid: "DC0000002",
+		name: "DC Water",
+		layer: "https://geo.dcwater.com/arcgis/rest/services/Public/WaterServiceInfo_LPRAP/MapServer/1",
+		fields: one("Display_Category"),
+		oidField: "OBJECTID",
+		lookupPage: "https://www.dcwater.com/resources/open-data-portal/service-line-materials-dashboard",
+		updated: "web map item modified Oct 2, 2026",
+		populationServed: 632323
+	},
+	{
+		pwsid: "PA5020038",
+		name: "Pittsburgh Water",
+		layer: "https://services5.arcgis.com/jAsbh6V9IpseXByp/arcgis/rest/services/PGH2O_Water_Service_Line_Material/FeatureServer/0",
+		fields: two("FinalReportedMaterialPublic", "FinalReportedMaterialPrivate"),
+		oidField: "OBJECTID",
+		lookupPage: "https://www.pgh2o.com/your-water/community-lead-response",
+		updated: "layer last edited Oct 29, 2026",
+		populationServed: 52e4
+	}
+];
+COVERED_SYSTEMS.reduce((n, s) => n + s.populationServed, 0);
+function coveredSystem(pwsid) {
+	return pwsid === null ? void 0 : COVERED_SYSTEMS.find((s) => s.pwsid === pwsid);
+}
+function systemInfo(s) {
+	return {
+		pwsid: s.pwsid,
+		name: s.name,
+		layer: s.layer,
+		lookupPage: s.lookupPage,
+		updated: s.updated
+	};
+}
+/** The statistics call of verified.md Part 7: a count of the OID field grouped by one class field, at 250 meters. */
+function nearbyUrl(s, field, x, y) {
+	return withParams(`${s.layer}/query`, {
+		where: "1=1",
+		geometry: `${x},${y}`,
+		geometryType: "esriGeometryPoint",
+		inSR: "4326",
+		distance: String(250),
+		units: "esriSRUnit_Meter",
+		spatialRel: "esriSpatialRelIntersects",
+		outStatistics: JSON.stringify([{
+			statisticType: "count",
+			onStatisticField: s.oidField,
+			outStatisticFieldName: "n"
+		}]),
+		groupByFieldsForStatistics: field,
+		returnGeometry: "false",
+		f: "json"
+	});
+}
+/**
+* The classes of one statistics reply. A body with `error`, a feature without attributes or a count that is not
+* a whole number fails. Labels lose control, format and emoji characters (copy.md); a blank label is NO_CLASS,
+* and classes that clean to the same label are added together.
+*/
+function parseNearby(json, field) {
+	if (!isObject(json) || "error" in json || !Array.isArray(json.features)) throw new ParseError();
+	const out = /* @__PURE__ */ new Map();
+	for (const f of json.features) {
+		if (!isObject(f) || !isObject(f.attributes)) throw new ParseError();
+		const n = f.attributes.n;
+		if (typeof n !== "number" || !Number.isInteger(n) || n < 0) throw new ParseError();
+		const raw = f.attributes[field];
+		const label = typeof raw === "string" || typeof raw === "number" ? cleanValue(String(raw)).replace(/\s+/g, " ").trim() : "";
+		const key = label === "" ? NO_CLASS : label;
+		out.set(key, (out.get(key) ?? 0) + n);
+	}
+	return [...out.entries()].map(([label, count]) => ({
+		label,
+		count
+	}));
+}
+/** Answered, or few when every side lists under 10 lines. A few result keeps no class count. */
+function buildNearby(s, sides, fetchedAt) {
+	const system = "fields" in s ? systemInfo(s) : s;
+	const total = Math.max(0, ...sides.map((x) => x.total));
+	if (total < 10) return {
+		kind: "few",
+		system,
+		total,
+		fetchedAt,
+		link: system.layer
+	};
+	return {
+		kind: "answered",
+		system,
+		sides,
+		total,
+		fetchedAt,
+		link: system.layer
+	};
+}
+/** The plain failure message for a covered system's layer (06:2.7, copy.md). */
+function nearbyMessage(name, kind) {
+	return `The ${name} service line map ${kind === "timeout" ? "did not answer in time." : "sent an error."} ${OTHERS_BELOW}`;
+}
+/** The checked list's label for source 9. */
+function nearbyLabel(name) {
+	return `${name} service line inventory, counts within 250 meters`;
+}
+const noun = (n) => n === 1 ? "service line" : "service lines";
+/** The first line of an answered result (H10). */
+function nearbyHeadLine(r) {
+	const tail = r.sides.some((s) => s.side !== null) ? ", each with a class for the system side and one for the customer side" : ", by the class the system gives each line";
+	return `The ${r.system.name} service line inventory lists ${formatCount(r.total)} ${noun(r.total)} ${NEARBY_WITHIN}${tail}.`;
+}
+/** The checked row's line. */
+function nearbyCheckedLine(r) {
+	if (r.kind === "answered") return nearbyHeadLine(r);
+	if (r.kind === "few") return NEARBY_FEW_LINE;
+	if (r.kind === "failed" || r.kind === "timed-out") return r.message;
+	return "";
+}
 // packages/records/src/templates.ts
 const SCOPE_BY_LAST_WORD = {
 	county: "this county",
@@ -1456,6 +1639,18 @@ const SOURCE_ORDER = [
 	"radon",
 	"claims"
 ];
+/** The order of the checked list. Source 9 follows the water system it depends on (06:2.1). */
+const CHECKED_ORDER = [
+	"flood",
+	"nri",
+	"disasters",
+	"nylsl",
+	"water",
+	"nearby",
+	"radon",
+	"claims"
+];
+const NOT_COVERED = { kind: "not-covered" };
 /** 01:1.1: trim, collapse white space, remove control characters. */
 function cleanAddress(raw) {
 	return raw.replace(/\p{Cc}/gu, " ").replace(/\s+/g, " ").trim();
@@ -1601,7 +1796,9 @@ function createRecordsService(deps) {
 			message
 		});
 		const claimsStart = zip5 === null ? null : startClaims(zip5);
-		const [flood, nri, disasters, nylsl, water, radon] = await Promise.all([
+		const waterP = cached(deps, cache, MemoryCache.key("water", String(x), String(y)), "water", () => run(deps, "water", waterUrl(x, y), waterUrl(x, y, "html"), budget, parseWater));
+		const nearbyP = waterP.then((w) => readNearby(w, x, y, budget));
+		const [flood, nri, disasters, nylsl, water, radon, nearby] = await Promise.all([
 			cached(deps, cache, MemoryCache.key("flood", String(x), String(y)), "flood", () => run(deps, "flood", floodUrl(x, y), floodUrl(x, y, "html"), budget, parseFlood)),
 			cached(deps, cache, MemoryCache.key("nri", tract), "nri", () => run(deps, "nri", nriUrl(tract), nriUrl(tract, "html"), budget, parseNri, { tract })),
 			state === "09" ? skipped(CONNECTICUT_DISASTERS) : cached(deps, cache, MemoryCache.key("disasters", countyFips), "disasters", async () => {
@@ -1636,8 +1833,9 @@ function createRecordsService(deps) {
 					}
 				};
 			}),
-			cached(deps, cache, MemoryCache.key("water", String(x), String(y)), "water", () => run(deps, "water", waterUrl(x, y), waterUrl(x, y, "html"), budget, parseWater)),
-			cached(deps, cache, MemoryCache.key("radon", String(x), String(y)), "radon", () => run(deps, "radon", radonUrl(x, y), radonUrl(x, y, "html"), budget, parseRadon))
+			waterP,
+			cached(deps, cache, MemoryCache.key("radon", String(x), String(y)), "radon", () => run(deps, "radon", radonUrl(x, y), radonUrl(x, y, "html"), budget, parseRadon)),
+			nearbyP
 		]);
 		let claims;
 		if (claimsStart === null) claims = {
@@ -1661,10 +1859,60 @@ function createRecordsService(deps) {
 				nylsl,
 				water,
 				radon
-			}, claims)
+			}, claims, nearby)
 		};
 	}
-	function assemble(place, r, claims) {
+	/** Source 9: counts only, for the first covered PWSID the water system names (06:2.1, 06:2.2, 06:2.7). */
+	async function readNearby(water, x, y, budget) {
+		if (water.state !== "answered") return NOT_COVERED;
+		const s = water.data.map((f) => coveredSystem(f.PWSID)).find((c) => c !== void 0);
+		if (!s) return NOT_COVERED;
+		const key = MemoryCache.key("nearby", s.pwsid, String(x), String(y));
+		const hit = cache.get(key);
+		if (hit) {
+			deps.logger.log({
+				source: "nearby",
+				kind: "cache-hit"
+			});
+			return hit.value;
+		}
+		const t0 = deps.clock.now();
+		const got = await Promise.all(s.fields.map((f) => getParsed(deps, nearbyUrl(s, f.field, x, y), budget, (j) => parseNearby(j, f.field))));
+		const durationMs = deps.clock.now() - t0;
+		const sides = [];
+		for (const [i, g] of got.entries()) {
+			if (!g.ok) {
+				deps.logger.log({
+					source: "nearby",
+					kind: g.kind,
+					...g.status === void 0 ? {} : { status: g.status },
+					durationMs
+				});
+				return {
+					kind: g.kind === "timeout" ? "timed-out" : "failed",
+					system: systemInfo(s),
+					message: nearbyMessage(s.name, g.kind)
+				};
+			}
+			const f = s.fields[i];
+			sides.push({
+				side: f.side,
+				field: f.field,
+				classes: g.value,
+				total: g.value.reduce((n, c) => n + c.count, 0)
+			});
+		}
+		deps.logger.log({
+			source: "nearby",
+			kind: "answered",
+			status: got[0]?.ok ? got[0].status : 200,
+			durationMs
+		});
+		const r = buildNearby(s, sides, now());
+		cache.set(key, r, deps.clock.now());
+		return r;
+	}
+	function assemble(place, r, claims, nearby) {
 		const findings = [];
 		const quietRooms = [];
 		const letterFacts = [];
@@ -1770,6 +2018,17 @@ function createRecordsService(deps) {
 				ok("water", "answered", fact.line);
 			} else ok("water", "no data", messageFor("water", "no data", scope));
 		} else fail("water", r.water);
+		if (nearby.kind !== "not-covered") {
+			const line = nearbyCheckedLine(nearby);
+			const failed = nearby.kind === "failed" || nearby.kind === "timed-out";
+			if (failed) messages.push(line);
+			checked.push({
+				source: "nearby",
+				label: nearbyLabel(nearby.system.name),
+				result: failed ? "failed" : "answered",
+				line
+			});
+		}
 		if (serviceLineFinding && !waterKnown) letterFacts.push(waterUnknown(locality, {
 			logger: deps.logger,
 			fetchedAt: serviceLineFinding.fetchedAt,
@@ -1791,7 +2050,7 @@ function createRecordsService(deps) {
 		findings.push(...hazardFindings);
 		if (floodFinding) findings.push(floodFinding);
 		if (radonFinding) findings.push(radonFinding);
-		checked.sort((a, b) => SOURCE_ORDER.indexOf(a.source) - SOURCE_ORDER.indexOf(b.source));
+		checked.sort((a, b) => CHECKED_ORDER.indexOf(a.source) - CHECKED_ORDER.indexOf(b.source));
 		return {
 			version: 1,
 			place: {
@@ -1802,6 +2061,7 @@ function createRecordsService(deps) {
 			quietRooms,
 			letterFacts,
 			claims,
+			nearby,
 			checked,
 			messages,
 			floodInsuranceStatement,

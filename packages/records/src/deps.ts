@@ -53,7 +53,7 @@ export type LogKind =
  * a URL, a ZIP code or an IP (H8). serializeEvent also drops any other key at run time.
  */
 export interface LogEvent {
-  source: SourceId | 'records-route' | 'claims-route';
+  source: SourceId | 'nearby' | 'records-route' | 'claims-route';
   kind: LogKind;
   /** HTTP status. */
   status?: number;

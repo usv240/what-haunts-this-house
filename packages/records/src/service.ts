@@ -41,6 +41,16 @@ import {
   waterUrl,
 } from './sources/arcgis.ts';
 import { getParsed } from './sources/common.ts';
+import {
+  buildNearby,
+  coveredSystem,
+  nearbyCheckedLine,
+  nearbyLabel,
+  nearbyMessage,
+  nearbyUrl,
+  parseNearby,
+  systemInfo,
+} from './sources/lsl-nearby.ts';
 import { buildUrl as geocoderUrl, parse as parseGeocoder } from './sources/geocoder.ts';
 import {
   NYLSL_DATASET,
@@ -68,6 +78,8 @@ import type {
   ClaimsFacts,
   Finding,
   HttpsUrl,
+  NearbyResult,
+  NearbySide,
   Place,
   QuietRoom,
   RecordBundle,
@@ -103,6 +115,9 @@ export const SOURCE_LABELS: Readonly<Record<RecordSourceId, string>> = {
 };
 
 export const SOURCE_ORDER: readonly RecordSourceId[] = ['flood', 'nri', 'disasters', 'nylsl', 'water', 'radon', 'claims'];
+/** The order of the checked list. Source 9 follows the water system it depends on (06:2.1). */
+export const CHECKED_ORDER: readonly Checked['source'][] = ['flood', 'nri', 'disasters', 'nylsl', 'water', 'nearby', 'radon', 'claims'];
+const NOT_COVERED: NearbyResult = { kind: 'not-covered' };
 
 /** 01:1.1: trim, collapse white space, remove control characters. */
 export function cleanAddress(raw: string): string {
@@ -204,7 +219,13 @@ export function createRecordsService(deps: RecordsDeps): RecordsService {
 
     const claimsStart = zip5 === null ? null : startClaims(zip5);
 
-    const [flood, nri, disasters, nylsl, water, radon] = await Promise.all([
+    const waterP = cached(deps, cache, MemoryCache.key('water', String(x), String(y)), 'water', () =>
+      run(deps, 'water', waterUrl(x, y), waterUrl(x, y, 'html'), budget, parseWater),
+    );
+    // Source 9 starts when the water system answers, inside the same budget (06:2.1).
+    const nearbyP = waterP.then((w) => readNearby(w, x, y, budget));
+
+    const [flood, nri, disasters, nylsl, water, radon, nearby] = await Promise.all([
       cached(deps, cache, MemoryCache.key('flood', String(x), String(y)), 'flood', () =>
         run(deps, 'flood', floodUrl(x, y), floodUrl(x, y, 'html'), budget, parseFlood),
       ),
@@ -234,12 +255,11 @@ export function createRecordsService(deps: RecordsDeps): RecordsService {
               if (rows.state !== 'answered') return rows;
               return { ...rows, data: { rows: rows.data, updated: meta.ok ? meta.value : NYLSL_FALLBACK_UPDATED } };
             }),
-      cached(deps, cache, MemoryCache.key('water', String(x), String(y)), 'water', () =>
-        run(deps, 'water', waterUrl(x, y), waterUrl(x, y, 'html'), budget, parseWater),
-      ),
+      waterP,
       cached(deps, cache, MemoryCache.key('radon', String(x), String(y)), 'radon', () =>
         run(deps, 'radon', radonUrl(x, y), radonUrl(x, y, 'html'), budget, parseRadon),
       ),
+      nearbyP,
     ]);
 
     let claims: ClaimsFacts;
@@ -250,7 +270,36 @@ export function createRecordsService(deps: RecordsDeps): RecordsService {
       if (settled === undefined) deps.logger.log({ source: 'claims', kind: 'pending' });
     }
 
-    return { state: 'bundle', bundle: assemble(place, { flood, nri, disasters, nylsl, water, radon }, claims) };
+    return { state: 'bundle', bundle: assemble(place, { flood, nri, disasters, nylsl, water, radon }, claims, nearby) };
+  }
+
+  /** Source 9: counts only, for the first covered PWSID the water system names (06:2.1, 06:2.2, 06:2.7). */
+  async function readNearby(water: SourceResult<ReturnType<typeof parseWater>>, x: number, y: number, budget: Budget): Promise<NearbyResult> {
+    if (water.state !== 'answered') return NOT_COVERED;
+    const s = water.data.map((f) => coveredSystem(f.PWSID)).find((c) => c !== undefined);
+    if (!s) return NOT_COVERED;
+    const key = MemoryCache.key('nearby', s.pwsid, String(x), String(y));
+    const hit = cache.get<NearbyResult>(key);
+    if (hit) {
+      deps.logger.log({ source: 'nearby', kind: 'cache-hit' });
+      return hit.value;
+    }
+    const t0 = deps.clock.now();
+    const got = await Promise.all(s.fields.map((f) => getParsed(deps, nearbyUrl(s, f.field, x, y), budget, (j) => parseNearby(j, f.field))));
+    const durationMs = deps.clock.now() - t0;
+    const sides: NearbySide[] = [];
+    for (const [i, g] of got.entries()) {
+      if (!g.ok) {
+        deps.logger.log({ source: 'nearby', kind: g.kind, ...(g.status === undefined ? {} : { status: g.status }), durationMs });
+        return { kind: g.kind === 'timeout' ? 'timed-out' : 'failed', system: systemInfo(s), message: nearbyMessage(s.name, g.kind) };
+      }
+      const f = s.fields[i]!;
+      sides.push({ side: f.side, field: f.field, classes: g.value, total: g.value.reduce((n, c) => n + c.count, 0) });
+    }
+    deps.logger.log({ source: 'nearby', kind: 'answered', status: got[0]?.ok ? got[0].status : 200, durationMs });
+    const r = buildNearby(s, sides, now());
+    cache.set(key, r, deps.clock.now());
+    return r;
   }
 
   function assemble(
@@ -264,6 +313,7 @@ export function createRecordsService(deps: RecordsDeps): RecordsService {
       radon: SourceResult<ReturnType<typeof parseRadon>>;
     },
     claims: ClaimsFacts,
+    nearby: NearbyResult,
   ): RecordBundle {
     const findings: Finding[] = [];
     const quietRooms: QuietRoom[] = [];
@@ -365,6 +415,13 @@ export function createRecordsService(deps: RecordsDeps): RecordsService {
         ok('water', 'no data', line);
       }
     } else fail('water', r.water);
+    // Source 9: a checked row when a covered layer was read; never a finding (06:2.6).
+    if (nearby.kind !== 'not-covered') {
+      const line = nearbyCheckedLine(nearby);
+      const failed = nearby.kind === 'failed' || nearby.kind === 'timed-out';
+      if (failed) messages.push(line);
+      checked.push({ source: 'nearby', label: nearbyLabel(nearby.system.name), result: failed ? 'failed' : 'answered', line });
+    }
     if (serviceLineFinding && !waterKnown) {
       letterFacts.push(waterUnknown(locality, { logger: deps.logger, fetchedAt: serviceLineFinding.fetchedAt, link: serviceLineFinding.link }));
     }
@@ -390,7 +447,7 @@ export function createRecordsService(deps: RecordsDeps): RecordsService {
     if (floodFinding) findings.push(floodFinding);
     if (radonFinding) findings.push(radonFinding);
 
-    checked.sort((a, b) => SOURCE_ORDER.indexOf(a.source) - SOURCE_ORDER.indexOf(b.source));
+    checked.sort((a, b) => CHECKED_ORDER.indexOf(a.source) - CHECKED_ORDER.indexOf(b.source));
     const place2: Place = { ...place, matchedAddress: cleanValue(place.matchedAddress) };
     return {
       version: 1,
@@ -399,6 +456,7 @@ export function createRecordsService(deps: RecordsDeps): RecordsService {
       quietRooms,
       letterFacts,
       claims,
+      nearby,
       checked,
       messages,
       floodInsuranceStatement,

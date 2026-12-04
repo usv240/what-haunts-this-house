@@ -9,7 +9,7 @@ import {
 } from '@what-haunts/records';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { liveClient, MODE } from './clients.ts';
-import { LCRR_LABEL, LCRR_LINE, LCRR_LINK, NY_ONLY_FIRST_SCREEN } from './explain.ts';
+import { LCRR_LABEL, LCRR_LINE, LCRR_LINK, NY_ONLY_FIRST_SCREEN, POPULATION_LINE, POPULATION_LINK, POPULATION_LINK_LABEL } from './explain.ts';
 import { HEADLINE } from './headline.ts';
 import { FloodNoteText, House } from './House.tsx';
 import { Letter } from './Letter.tsx';
@@ -158,6 +158,13 @@ export function App({
             {NY_ONLY_FIRST_SCREEN} {LCRR_LINE} Source:{' '}
             <a href={LCRR_LINK} target="_blank" rel="noopener noreferrer">
               {LCRR_LABEL}
+            </a>
+            .
+          </p>
+          <p className="note reach">
+            {POPULATION_LINE} Source:{' '}
+            <a href={POPULATION_LINK} target="_blank" rel="noopener noreferrer">
+              {POPULATION_LINK_LABEL}
             </a>
             .
           </p>

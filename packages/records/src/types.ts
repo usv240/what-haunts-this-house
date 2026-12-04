@@ -45,10 +45,11 @@ export type SourceResult<T> =
 
 export type CheckedResult = 'answered' | 'no data' | 'failed' | 'skipped' | 'pending';
 
-/** One row of the list of sources checked (01:14.4). Only source 8 may be pending. */
+/** One row of the list of sources checked (01:14.4). Only source 8 may be pending. Source 9 has a row only when it was read (06:2.1). */
 export type Checked =
   | { source: Exclude<RecordSourceId, 'claims'>; label: string; result: Exclude<CheckedResult, 'pending'>; line: string }
-  | { source: 'claims'; label: string; result: CheckedResult; line: string };
+  | { source: 'claims'; label: string; result: CheckedResult; line: string }
+  | { source: 'nearby'; label: string; result: 'answered' | 'failed'; line: string };
 
 export type Scope = 'address' | 'point' | 'street' | 'tract' | 'county' | 'zip';
 
@@ -144,6 +145,36 @@ export type ClaimsFacts =
 
 export const QUIET_HOUSE_LINE = 'No high ratings on these records.';
 
+// Source 9: lead service line counts within 250 meters (spec 06 requirement 2, H10). ---------------------
+
+/** One class as the system names it, after cleanValue, with its count. A blank class is "no class recorded". */
+export interface NearbyClass {
+  label: string;
+  count: number;
+}
+export interface NearbySide {
+  /** Null for a system with one class field. */
+  side: 'System side' | 'Customer side' | null;
+  field: string;
+  classes: NearbyClass[];
+  total: number;
+}
+/** The covered system read for the counts: what the page needs to name and link it. */
+export interface NearbySystem {
+  pwsid: string;
+  name: string;
+  layer: HttpsUrl;
+  lookupPage: HttpsUrl;
+  /** For example "layer last edited Nov 28, 2026". */
+  updated: string;
+}
+export type NearbyResult =
+  | { kind: 'not-covered' }
+  | { kind: 'answered'; system: NearbySystem; sides: NearbySide[]; total: number; fetchedAt: string; link: HttpsUrl }
+  /** Under 10 lines in all: no class count is kept (06:2.4). */
+  | { kind: 'few'; system: NearbySystem; total: number; fetchedAt: string; link: HttpsUrl }
+  | { kind: 'failed' | 'timed-out'; system: NearbySystem; message: string };
+
 export interface RecordBundle {
   version: 1;
   place: Place;
@@ -152,6 +183,8 @@ export interface RecordBundle {
   /** Disasters and the water system. NFIP claims are in `claims`. */
   letterFacts: Array<DisasterHistoryFact | WaterSystemFact | WaterSystemUnknownFact>;
   claims: ClaimsFacts;
+  /** Source 9 (06:2.1). Never a finding and never the address's own line (06:2.6). */
+  nearby: NearbyResult;
   /** One per record source, in source order (01:14.4). */
   checked: Checked[];
   /** Failure and skipped messages, in source order. */

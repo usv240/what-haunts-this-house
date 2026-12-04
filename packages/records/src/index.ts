@@ -15,6 +15,15 @@ export { consoleLogger, serializeEvent } from './log.ts';
 export { HAZARDS } from './sources/arcgis.ts';
 export { GEOCODER_HOST } from './sources/geocoder.ts';
 export { NYLSL_DATASET } from './sources/nylsl.ts';
+export {
+  COVERED_POPULATION,
+  COVERED_SYSTEMS,
+  type CoveredSystem,
+  NEARBY_FEW_LINE,
+  NEARBY_WITHIN,
+  nearbyLetterLine,
+  nearbyLines,
+} from './sources/lsl-nearby.ts';
 export { BANNED_WORDS, BUILDING_PHRASES, cleanValue, numbersAndDates, recordTokens } from './honesty.ts';
 export { loadClaimsForLetter, claimsBody } from './app/claims-client.ts';
 export { SALT_BYTES, APP_CLAIMS_WAIT_MS } from './limits.ts';
