@@ -215,9 +215,10 @@ h3 {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 33%;
   grid-template-rows: auto auto 1fr;
-  /* On a phone the opening is set at 16 px, so the address field shows at 390 by 844 (06:4.4). */
+  /* On a phone the opening is set at 16 px with a line height of 1.35, so the address field shows at 390 by 844
+     (06:4.4) with the wider fonts of the Linux ci runner too. */
   font-size: 16px;
-  line-height: 1.45;
+  line-height: 1.35;
   grid-template-areas:
     'big big'
     'line house'
