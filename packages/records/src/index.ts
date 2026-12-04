@@ -9,6 +9,7 @@ export * from './classify.ts';
 export * from './letter.ts';
 export * from './model-check.ts';
 export * from './words.ts';
+export * from './voice-check.ts';
 export { NetworkError, abortError } from './deps.ts';
 export type { Clock, HttpClient, HttpResponse, Logger, LogEvent } from './deps.ts';
 export { consoleLogger, serializeEvent } from './log.ts';

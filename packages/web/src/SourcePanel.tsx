@@ -2,6 +2,7 @@
 // The source panel (spec 02 requirement 4): a native dialog with the record and the link.
 import type { Finding, LetterFact, QuietRoom } from '@what-haunts/records';
 import React, { useEffect, useRef } from 'react';
+import { MODEL_MARK } from './words-client.ts';
 
 export interface PanelItem {
   title: string;
@@ -10,6 +11,8 @@ export interface PanelItem {
   /** Plain lines that explain the item: which record raised it, why it is quiet, how its rating is chosen. */
   notes: string[];
   sampleNote: string | null;
+  /** 06:7.1: the ghost's voice line, checked, or null. Never in place of the record line. */
+  voice?: string | null;
 }
 
 export function SourcePanel({ panel, onClose }: { panel: PanelItem | null; onClose: () => void }): React.JSX.Element {
@@ -36,6 +39,11 @@ export function SourcePanel({ panel, onClose }: { panel: PanelItem | null; onClo
       {panel ? (
         <div>
           <h2 id="panel-title">{panel.title}</h2>
+          {panel.voice ? (
+            <p className="voice-line">
+              <em aria-describedby="panel-voice-mark">{panel.voice}</em> <span id="panel-voice-mark" className="model-mark">{MODEL_MARK}</span>
+            </p>
+          ) : null}
           <p className="panel-line">{panel.line}</p>
           {panel.notes.map((n, i) => (
             <p key={i} className="panel-note">

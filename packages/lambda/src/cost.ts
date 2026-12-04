@@ -53,7 +53,7 @@ const GB = 1_000_000_000;
 
 export function worstHour(inputs: HourInputs): WorstHour {
   const before = inputs.before === true;
-  // One token per byte at most. The prompt renames "line" to "template" (4 bytes more per item) and drops two keys.
+  // One token per byte at most. The prompt sends each item's id, ghost name and record line under shorter keys than the body, plus a few bytes per item.
   const inputTokensPerCall = new TextEncoder().encode(WORDS_SYSTEM).length + (before ? 32_768 : MAX_WORDS_BYTES) + 4 * (before ? 40 : MAX_WORDS_ITEMS);
   const outputTokensPerCall = MODEL_MAX_TOKENS;
   const modelCallsPerHour = before ? BEFORE_WORDS_CALLS_PER_SECOND * HOUR : inputs.concurrency * WORDS_PER_INSTANCE * (HOUR / WINDOW_SECONDS);

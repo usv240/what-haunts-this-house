@@ -42,7 +42,7 @@ describe('function URL handler', () => {
     expect(c.statusCode).toBe(200);
     const w = await route(s, event('/api/words', JSON.stringify({ items: [] })));
     expect(w.statusCode).toBe(200);
-    expect(JSON.parse(w.body)).toEqual({ words: {} });
+    expect(JSON.parse(w.body)).toEqual({ items: [] });
     expect(r.headers['content-type']).toBe('application/json');
     expect(r.headers['cache-control']).toBe('no-store');
     expect(Object.keys(r.headers).some((k) => k.toLowerCase().startsWith('access-control') || k.toLowerCase() === 'set-cookie')).toBe(false);

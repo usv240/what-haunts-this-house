@@ -12,6 +12,7 @@ import {
 import { floodFailedNote, type FloodNote, floodQuietNote, nearbyNote, raisedBy, ratingRule, type RoomNote, serviceLineNote } from './explain.ts';
 import { ghostName, motionFor, quietName, type Room, roomFor, ROOMS } from './rooms.ts';
 import type { PanelItem } from './SourcePanel.tsx';
+import { voiceFor } from './words-client.ts';
 
 export interface GhostView {
   key: string;
@@ -103,9 +104,9 @@ export function viewModel(b: RecordBundle): ViewModel {
 }
 
 /** The source panel for a ghost or quiet room key (02:4.2, 02:3.9, 02:3.10, 02:4.5). */
-export function panelFor(vm: ViewModel, key: string, lineOf: (f: Finding) => string, sampleNote: string | null): PanelItem | null {
+export function panelFor(vm: ViewModel, key: string, lineOf: (f: Finding) => string, sampleNote: string | null, voices: Readonly<Record<string, string>> = {}): PanelItem | null {
   const g = vm.ghosts.find((x) => x.key === key);
-  if (g) return { title: g.name, item: g.item, line: lineOf(g.item), notes: [g.raisedBy, ratingRule(g.item)].filter((s): s is string => s !== null), sampleNote };
+  if (g) return { title: g.name, item: g.item, line: lineOf(g.item), notes: [g.raisedBy, ratingRule(g.item)].filter((s): s is string => s !== null), sampleNote, voice: voiceFor(voices, g.item) };
   const c = vm.counted.find((x) => x.key === key);
   if (c) return { title: c.name, item: c.item, line: c.item.line, notes: [], sampleNote };
   const q = vm.quiet.find((x) => x.key === key);

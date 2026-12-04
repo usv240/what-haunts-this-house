@@ -56,7 +56,7 @@ import { browserStorage, nextTheme, readTheme, type Theme, themeLabel, writeThem
 import { T, TermText } from './Toggletip.tsx';
 import type { Term } from './terms.ts';
 import { panelFor, viewModel, withClaims } from './view.ts';
-import { fetchWords, markPanel, MODEL_MARK, modelWrote, SERVER_URL, shownLine, wordsUrl } from './words-client.ts';
+import { fetchVoices, MODEL_MARK, SERVER_URL, voiceFor, VOICES_LINE, wordsUrl } from './words-client.ts';
 
 export type Phase =
   | { kind: 'idle' }
@@ -68,10 +68,10 @@ export type Phase =
 export const PRIVACY_NOTE =
   'In this version your browser asks each public source directly. Each source sees what it is asked, such as the address or the point, and your network address. This page keeps no cookies and no logs. It stores one thing in this browser: your choice of the day or night theme.';
 export const PRIVACY_NOTE_SERVER =
-  'When our server on AWS answers, the page also sends it the records behind each ghost, without the address, so a model on Amazon Bedrock can reword the ghost lines. The server sees your network address. Its log keeps no address, ZIP code or network address.';
+  'When our server on AWS answers, the page also sends it the records behind each ghost, without the address, so a model on Amazon Bedrock can write one short line for each ghost to say. The server sees your network address. Its log keeps no address, ZIP code or network address.';
 export const TEMPLATE_NOTE_DIRECT = 'The ghost lines are written from templates. The model step runs only on the server version.';
 export const TEMPLATE_NOTE = 'The ghost lines are written from templates.';
-export const MODEL_NOTE = `Some ghost lines were written by a model on Amazon Bedrock. Those lines are marked "${MODEL_MARK.replace(/\.$/, '')}". Each one passed a check that every number and date in it is in the record.`;
+export const MODEL_NOTE = `Some ghosts speak one line in their own voice, written by a model on Amazon Bedrock and marked "${MODEL_MARK.replace(/\.$/, '')}". Each passed a check for no numbers, no hazard but its own and at most 90 characters. The record lines and the letter are written from templates, never by the model.`;
 
 /** 06:6.3: the terms whose "i" sits on their word in a line of this kind. */
 function termsFor(kind: string): Term[] {
@@ -84,12 +84,16 @@ export function App({
   initial = { kind: 'idle' },
   mode = MODE,
   serverUrl = SERVER_URL,
-  initialWords = {},
+  initialVoices = {},
+  askVoices,
 }: {
   initial?: Phase;
   mode?: 'direct' | 'server';
   serverUrl?: string;
-  initialWords?: Record<string, string>;
+  /** 06:7.1: voice lines by finding id, for a page rendered with them. */
+  initialVoices?: Record<string, string>;
+  /** Asks for the voice lines in place of the words route, for samples too. A test seam. */
+  askVoices?: (findings: readonly Finding[]) => Promise<Record<string, string>>;
 }): React.JSX.Element {
   const [phase, setPhase] = useState<Phase>(initial);
   // 06:5.5: what the polite live region has said in this lookup, each line once.
@@ -98,9 +102,9 @@ export function App({
   const [theme, setTheme] = useState<Theme | null>(null);
   const [address, setAddress] = useState('');
   const [panelKey, setPanelKey] = useState<string | null>(null);
-  const [words, setWords] = useState<Record<string, string>>(initialWords);
-  const [wordsTried, setWordsTried] = useState(Object.keys(initialWords).length > 0);
+  const [voices, setVoices] = useState<Record<string, string>>(initialVoices);
   const askAt = wordsUrl(mode, serverUrl);
+  const ask = askVoices ?? (askAt === null ? null : (f: readonly Finding[]) => fetchVoices(askAt, f));
   const run = useRef(0);
   const resultsRef = useRef<HTMLHeadingElement>(null);
   /** The client of the current lookup: the live one, or the sample's recorded replies. */
@@ -159,8 +163,7 @@ export function App({
       }
       setPhase({ kind: 'shown', bundle: r.bundle, sampleNote });
       setSaid((s) => say(s, completeLine(r.bundle)));
-      setWords({});
-      setWordsTried(false);
+      setVoices({});
       requestAnimationFrame(() => resultsRef.current?.focus());
       const again = queued.current;
       queued.current = null;
@@ -176,15 +179,18 @@ export function App({
           setPhase((p) => (p.kind === 'shown' ? { ...p, bundle: withClaims(p.bundle, claims) } : p));
         });
       }
-      if (live && askAt !== null) {
-        fetchWords(askAt, r.bundle.findings).then((w) => {
-          if (id !== run.current) return;
-          setWords(w);
-          setWordsTried(true);
-        });
+      // 06:7.5, 06:7.6: the ghosts find their voices, said once; a failed, slow or refused call leaves them silent.
+      if ((live || askVoices !== undefined) && ask !== null && r.bundle.findings.length > 0) {
+        setSaid((s) => say(s, VOICES_LINE));
+        ask(r.bundle.findings).then(
+          (v) => {
+            if (id === run.current) setVoices(v);
+          },
+          () => undefined,
+        );
       }
     },
-    [askAt, askAgain],
+    [ask, askVoices, askAgain],
   );
 
   const begin = (label: string, sampleNote: string | null): number => {
@@ -238,10 +244,10 @@ export function App({
       : bundle
         ? failedRows(bundle).map((r) => (r.source === retrying ? { ...r, state: 'reading', message: null } : r))
         : [];
-  const lineOf = (f: Finding): string => shownLine(words, f);
-  const byModel = (f: Finding): boolean => modelWrote(words, f);
-  const found = vm && panelKey && phase.kind === 'shown' ? panelFor(vm, panelKey, lineOf, phase.sampleNote) : null;
-  const panel: PanelItem | null = markPanel(found, bundle?.findings ?? [], words);
+  // 06:7.3: the record line is always the template line. Only the voice line comes from the model.
+  const lineOf = (f: Finding): string => f.line;
+  const voiceOf = (f: Finding): string | null => voiceFor(voices, f);
+  const panel: PanelItem | null = vm && panelKey && phase.kind === 'shown' ? panelFor(vm, panelKey, lineOf, phase.sampleNote, voices) : null;
 
   return (
     <>
@@ -398,15 +404,22 @@ export function App({
             <h2>Ghosts</h2>
             {vm.ghosts.length === 0 ? <p>No ghosts on these records.</p> : null}
             <ol className="list">
-              {vm.ghosts.map((g) => (
+              {vm.ghosts.map((g, i) => (
                 <li key={g.key}>
                   <button type="button" className="link-btn" onClick={() => setPanelKey(g.key)}>
                     {g.name}
                   </button>
+                  {voiceOf(g.item) ? (
+                    <p className="voice-line">
+                      <em aria-describedby={`voice-mark-${i}`}>{voiceOf(g.item)}</em>{' '}
+                      <span id={`voice-mark-${i}`} className="model-mark">
+                        {MODEL_MARK}
+                      </span>
+                    </p>
+                  ) : null}
                   <p>
                     <TermText text={lineOf(g.item)} terms={termsFor(g.item.kind)} />
                   </p>
-                  {byModel(g.item) ? <p className="small model-mark">{MODEL_MARK}</p> : null}
                 </li>
               ))}
             </ol>
@@ -473,8 +486,8 @@ export function App({
                 ))}
               </ul>
             ) : null}
-            <p className="note">{askAt === null ? TEMPLATE_NOTE_DIRECT : bundle.findings.some(byModel) ? MODEL_NOTE : wordsTried || phase.sampleNote ? TEMPLATE_NOTE : ''}</p>
-            <Letter bundle={bundle} words={words} />
+            <p className="note">{ask === null ? TEMPLATE_NOTE_DIRECT : bundle.findings.some((f) => voiceOf(f) !== null) ? MODEL_NOTE : TEMPLATE_NOTE}</p>
+            <Letter bundle={bundle} />
               </>
             ) : null}
           </section>

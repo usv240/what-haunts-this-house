@@ -1,8 +1,7 @@
 'use client';
 // The letter and the water system request (spec 03 requirements 1 to 3).
-import { buildLetter, buildWaterRequest, chooseText, type Finding, letterText, type RecordBundle, requestText } from '@what-haunts/records';
+import { buildLetter, buildWaterRequest, letterText, type RecordBundle, requestText } from '@what-haunts/records';
 import React, { useState } from 'react';
-import { MODEL_MARK, modelWrote } from './words-client.ts';
 
 function CopyButton({ text, label }: { text: string; label: string }): React.JSX.Element {
   const [said, setSaid] = useState('');
@@ -25,11 +24,9 @@ function CopyButton({ text, label }: { text: string; label: string }): React.JSX
   );
 }
 
-export function Letter({ bundle, words }: { bundle: RecordBundle; words: Readonly<Record<string, string>> }): React.JSX.Element {
-  const lineFor = (f: Finding): string => chooseText(words[f.id], f.line, f.record, f.scope, f.source);
-  const letter = buildLetter(bundle, bundle.claims, lineFor);
-  // 04:8.5: lines a model wrote are marked on screen. The mark is not in the copied text and does not print.
-  const modelLines = new Set(bundle.findings.filter((f) => modelWrote(words, f)).map(lineFor));
+/** 06:7.4: the letter holds no model text, on screen, copied or printed. Every line is a template. */
+export function Letter({ bundle }: { bundle: RecordBundle }): React.JSX.Element {
+  const letter = buildLetter(bundle, bundle.claims);
   const request = buildWaterRequest(bundle);
   const text = letterText(letter);
   return (
@@ -51,10 +48,7 @@ export function Letter({ bundle, words }: { bundle: RecordBundle; words: Readonl
           <div key={i}>
             {s.heading ? <h4>{s.heading}</h4> : null}
             {s.lines.map((l, j) => (
-              <p key={j}>
-                {l}
-                {modelLines.has(l) ? <span className="model-mark no-print"> {MODEL_MARK}</span> : null}
-              </p>
+              <p key={j}>{l}</p>
             ))}
           </div>
         ))}

@@ -860,10 +860,16 @@ path.room {
 .raised {
   margin: 4px 0 0;
 }
-/* 04:8.5: the mark next to a line a model wrote. */
+/* 06:7.1: the ghost's voice line, in italic, with the mark right after it. */
+.voice-line {
+  margin: 2px 0 4px;
+}
+.voice-line em {
+  font-style: italic;
+}
 .model-mark {
   color: var(--muted);
-  font-style: italic;
+  font-size: 0.92rem;
 }
 .room-note {
   margin-top: 8px;

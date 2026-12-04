@@ -1,10 +1,11 @@
-// The words route: model text for the ghost lines and the letter opening (spec 03 requirement 4).
+// The words route: one voice line per ghost, written by the model (spec 06 requirement 7, design section 6).
+// Spec 06 removed the model's rewording of record lines: record lines and the letter are always the templates.
 import type { Logger } from './deps.ts';
 import type { Limiters, PlainRequest, PlainResponse } from './handlers.ts';
 import { clientIp, clientKey } from './limiter.ts';
 import { NOT_POST, SERVER_ERROR, tooManyFromClient, tooManyOnInstance } from './messages.ts';
-import { chooseText } from './model-check.ts';
 import type { RecordFields, RecordSourceId, Scope } from './types.ts';
+import { checkVoice, voiceKeyFor } from './voice-check.ts';
 
 /** 03:4.2: Claude Haiku 5.5, US inference profile, from the Amazon Bedrock model card read on Dec 3, 2026. */
 export const DEFAULT_MODEL_ID = 'us.anthropic.claude-haiku-5-5';
@@ -24,22 +25,27 @@ export interface WordsItem {
   id: string;
   source: RecordSourceId | 'letter';
   scope: Scope;
+  /** The template line of the ghost's record, which the page shows beside the voice line. */
   line: string;
   record: RecordFields;
+  /** 06:7.1: the ghost's fixed name, for example "The Shutter Puller". */
+  name?: string;
 }
 
 export const WORDS_SYSTEM = [
-  'You write for a page about public records for a US address.',
-  'For each item, write one calm, plain sentence in everyday English that states what its record says, for someone about to buy or rent a home.',
-  'Reword the template line. Do not copy it.',
-  'Use only values that appear in the record. Do not add any number, date or fact.',
-  'Keep the scope words of the template line, such as "this census tract", "this parish" or "in this ZIP code".',
-  'Never use the words safe, safely, safety, risk-free or no risk. No exclamation marks, no dashes other than hyphens, no emoji.',
-  'Answer with one JSON object that maps each item id to its sentence, and nothing else.',
+  'You write short lines for the ghosts on a page about the public records for a US address. Each ghost stands for one record.',
+  'For each item, write one sentence that the ghost says in the first person, in its own voice, under 90 characters.',
+  'The page shows the record beside the line, so do not repeat it. No numbers, no digits, no number words and no dates.',
+  "Name no hazard other than the ghost's own.",
+  'For a ghost whose pipe material is not yet identified, never say lead.',
+  'Never use the words safe, safely, safety, risk-free, no risk or your, and never say this house, this home or this building.',
+  'Stay calm. No exclamation marks, no dashes other than hyphens, no emoji.',
+  'Answer with one JSON object that maps each item id to its line, and nothing else.',
 ].join(' ');
 
+/** 06:7.1: the model gets the ghost's id, its name and its record line. */
 export function wordsPrompt(items: WordsItem[]): string {
-  return JSON.stringify(items.map((i) => ({ id: i.id, template: i.line, record: i.record })));
+  return JSON.stringify(items.map((i) => ({ id: i.id, ghost: i.name ?? '', record: i.line })));
 }
 
 /** Reads the first JSON object in the reply. Ids not asked for, and non-string values, are dropped. */
@@ -58,17 +64,17 @@ export function parseWords(reply: string, ids: ReadonlySet<string>): Record<stri
   for (const [k, v] of Object.entries(obj)) if (ids.has(k) && typeof v === 'string') out[k] = v;
   return out;
 }
-
 function isWordsItem(v: unknown): v is WordsItem {
   if (typeof v !== 'object' || v === null) return false;
   const o = v as Record<string, unknown>;
   if (typeof o.id !== 'string' || typeof o.line !== 'string' || typeof o.source !== 'string' || typeof o.scope !== 'string') return false;
   if (typeof o.record !== 'object' || o.record === null || Array.isArray(o.record)) return false;
+  if (o.name !== undefined && typeof o.name !== 'string') return false;
   return Object.values(o.record).every((x) => x === null || ['string', 'number', 'boolean'].includes(typeof x));
 }
 
-/** Model text for each item, each passed through the model check. A failure gives `{ words: {} }` (03:4.5). */
-export async function wordsFor(model: ModelClient, items: WordsItem[], logger: Logger): Promise<Record<string, string>> {
+/** 06:7.1, 06:7.2: one voice line per ghost, each passed through the voice check. A failure gives `{}` (06:7.5). */
+export async function voicesFor(model: ModelClient, items: WordsItem[], logger: Logger): Promise<Record<string, string>> {
   if (items.length === 0) return {};
   const signal = AbortSignal.timeout(WORDS_BUDGET_MS);
   let reply: string;
@@ -82,13 +88,11 @@ export async function wordsFor(model: ModelClient, items: WordsItem[], logger: L
   const out: Record<string, string> = {};
   for (const i of items) {
     const text = raw[i.id];
-    if (text === undefined) continue;
-    const chosen = chooseText(text, i.line, i.record, i.scope, i.source);
-    if (chosen !== i.line) out[i.id] = chosen;
+    const key = voiceKeyFor(i);
+    if (text !== undefined && key !== null && checkVoice(text, key)) out[i.id] = text.trim();
   }
   return out;
 }
-
 export async function handleWordsRoute(model: ModelClient, limits: Limiters, req: PlainRequest): Promise<PlainResponse> {
   if (req.method !== 'POST') return { status: 405, json: { message: NOT_POST } };
   const hit = limits.records.hit(clientKey(clientIp(req.headers), limits.salt));
@@ -115,5 +119,6 @@ export async function handleWordsRoute(model: ModelClient, limits: Limiters, req
       return { status: 429, json: { message: tooManyOnInstance(words.retryAfterSeconds) } };
     }
   }
-  return { status: 200, json: { words: await wordsFor(model, items, limits.logger) } };
+  const voices = await voicesFor(model, items, limits.logger);
+  return { status: 200, json: { items: items.filter((i) => voices[i.id] !== undefined).map((i) => ({ id: i.id, voice: voices[i.id]! })) } };
 }

@@ -2380,14 +2380,20 @@ async function settledNow(p) {
 	const r = await Promise.race([p, Promise.resolve(marker)]);
 	return r === marker ? void 0 : r;
 }
+[...HAZARDS.map(([c]) => c)];
+[...HAZARDS.map(([code, name]) => ({
+	re: new RegExp(`(?<![a-z])${name.toLowerCase().replace(" ", "\\s+")}`, "i"),
+	owners: /* @__PURE__ */ new Set([code])
+}))];
 [
-	"You write for a page about public records for a US address.",
-	"For each item, write one calm, plain sentence in everyday English that states what its record says, for someone about to buy or rent a home.",
-	"Reword the template line. Do not copy it.",
-	"Use only values that appear in the record. Do not add any number, date or fact.",
-	"Keep the scope words of the template line, such as \"this census tract\", \"this parish\" or \"in this ZIP code\".",
-	"Never use the words safe, safely, safety, risk-free or no risk. No exclamation marks, no dashes other than hyphens, no emoji.",
-	"Answer with one JSON object that maps each item id to its sentence, and nothing else."
+	"You write short lines for the ghosts on a page about the public records for a US address. Each ghost stands for one record.",
+	"For each item, write one sentence that the ghost says in the first person, in its own voice, under 90 characters.",
+	"The page shows the record beside the line, so do not repeat it. No numbers, no digits, no number words and no dates.",
+	"Name no hazard other than the ghost's own.",
+	"For a ghost whose pipe material is not yet identified, never say lead.",
+	"Never use the words safe, safely, safety, risk-free, no risk or your, and never say this house, this home or this building.",
+	"Stay calm. No exclamation marks, no dashes other than hyphens, no emoji.",
+	"Answer with one JSON object that maps each item id to its line, and nothing else."
 ].join(" ");
 // packages/web/src/rooms.ts
 const ROOM_LABELS = {

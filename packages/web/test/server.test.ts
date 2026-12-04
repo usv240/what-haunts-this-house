@@ -36,9 +36,10 @@ describe('model call', () => {
 });
 
 describe('model prompt', () => {
-  it('04:6.6 asks the model to reword the template line, since it copied it word for word when not asked', () => {
-    expect(WORDS_SYSTEM).toContain('Reword the template line. Do not copy it.');
-    expect(WORDS_SYSTEM).toContain('Use only values that appear in the record.');
+  // Spec 06 requirement 7 replaced the rewording of 04:6.6 with one voice line per ghost (packages/records/test/voice-check.test.ts).
+  it('04:6.6 06:7.1 asks for a voice line beside the record, not a copy of it', () => {
+    expect(WORDS_SYSTEM).toContain('so do not repeat it');
+    expect(WORDS_SYSTEM).not.toContain('Reword the template line');
   });
 });
 

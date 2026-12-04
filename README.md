@@ -8,7 +8,7 @@ Kiroween 2026 entry, Costume Contest category. Apache-2.0.
 
 1. Press **Sample: 1300 Perdido St, New Orleans**. Ghosts appear in the drawn house from recorded public replies, with no network call, so the sample works even if a source is down.
 2. Press **Sample: 16 Example Ave, New York (edited)** to see the lead service line ghost in the basement. That address and its inventory row are edited so they point to no real home.
-3. Type your own US address. Your browser asks each public source directly and the house fills in within about ten seconds. A few seconds later, the ghost lines may change to a rewording by Claude Haiku 5.5 on Amazon Bedrock, from the server version below. Each of those lines is marked "Written by a model".
+3. Type your own US address. Your browser asks each public source directly and the house fills in within about ten seconds. A few seconds later, each ghost may say one short line in its own voice, written by Claude Haiku 5.5 on Amazon Bedrock through the server version below. Each of those lines is marked "Written by a model". The record lines and the letter are always templates.
 4. Press any ghost, quiet lamp or list entry to open its source panel: the record as the source sent it, its version, and a link to the public record. Press any "i" for a plain definition.
 5. Scroll to "Questions to ask before you sign" for the letter to the seller or landlord. Copy or print it.
 
@@ -32,7 +32,7 @@ One number from the New York inventory (docs/headline.md): 2,479,527 of its 5,86
 |---|---|---|
 | Host | GitHub Pages, built by `.github/workflows/pages.yml` | One AWS Lambda function behind a function URL, from `infra/template.json`. `amplify.yml` is a second way to host it, on Amplify Hosting. |
 | Who calls the sources | Your browser, directly. No proxy. | Our route handlers (`/api/records`, `/api/claims`) |
-| Ghost lines | Templates, or a rewording from the server version's `/api/words` when it answers | Templates, or a sentence from Claude Haiku 5.5 on Amazon Bedrock (`/api/words`) when it passes the number-and-date check |
+| Ghost lines | Templates. Each ghost may also say one voice line from the server version's `/api/words` when it answers | Templates. Each ghost may also say one voice line from Claude Haiku 5.5 on Amazon Bedrock (`/api/words`) when it passes the voice check |
 | Cache | Page memory, 24 hours, 500 entries | Server memory, same rules |
 | Rate limits | None of ours | 10 lookups per client and 120 per instance per minute |
 ### Which sources answer a browser
@@ -62,8 +62,8 @@ It answers POST only, at `/api/records` (body `{"address": "..."}`), `/api/claim
 
 What it adds to the static site:
 
-- The ghost lines can be reworded by Claude Haiku 5.5 on Amazon Bedrock. The page checks every model line again: any number or date that is not in the record puts the template line back (honesty rule H5). Each model line is marked "Written by a model" in the ghost list, the source panel and the letter on screen. The copied and printed letter carry no mark.
-- If the function is down, slow (8 seconds) or refuses, the page keeps the template lines. The records always come from your browser, so the static site works without the function.
+- Each ghost can say one line in its own voice, written by Claude Haiku 5.5 on Amazon Bedrock, beside its record line. The function and then the page check every voice line (`packages/records/src/voice-check.ts`): no digit or number word, no word that honesty rules H1 and H4 ban, no hazard but the ghost's own, and at most 90 characters. A line that fails is dropped, and the ghost stays silent. Each voice line is marked "Written by a model" right after it, in the ghost list and the source panel. The record lines and the letter, on screen, copied or printed, are always the templates.
+- If the function is down, slow (8 seconds) or refuses, the ghosts stay silent and nothing else on the page changes. The records always come from your browser, so the static site works without the function.
 - The same records and claims routes as the Next.js server version, with the rate limits.
 
 Cost guards:
@@ -72,16 +72,16 @@ Cost guards:
 |---|---|
 | Reserved concurrency | 2. At most two requests run at once. |
 | Timeout | 15 seconds per request. The routes stop sooner: 9 seconds for records, 10 for claims, 8 for words. |
-| Model output | At most 1,000 output tokens per call (`MODEL_MAX_TOKENS`). A reply cut short fails to parse, and the page keeps the templates. |
+| Model output | At most 1,000 output tokens per call (`MODEL_MAX_TOKENS`). A reply cut short fails to parse, and the ghosts stay silent. |
 | Words input | At most 8,192 bytes and 21 items per request (`MAX_WORDS_BYTES`, `MAX_WORDS_ITEMS`), refused with HTTP 400 before any model call. The fullest house, 21 findings, sends about 7,000 bytes. |
-| Model calls | At most 1 words request per instance per minute reaches the model, from all clients together (`WORDS_PER_INSTANCE`). A second one gets HTTP 429, and the page keeps its template lines. |
+| Model calls | At most 1 words request per instance per minute reaches the model, from all clients together (`WORDS_PER_INSTANCE`). A second one gets HTTP 429, and the ghosts stay silent. |
 | Logs | JSON log format with the system log level at WARN, so Lambda writes no start, end or report line per call. Kept for 1 day. |
 | CORS | https://usv240.github.io only, POST, `content-type` header, no credentials. |
 | Rate limits | 10 lookups or word requests per client IP and 10 claims requests per minute, keyed by a salted hash of the function URL's source IP. A sent `X-Forwarded-For` is ignored. |
 | Budget | An AWS Budgets alert at 10 US dollars a month, at 80 percent of actual cost and 100 percent of forecast cost. The address is a deploy parameter, never in the repository. |
 | Role | `bedrock:InvokeModel` on the `us.anthropic.claude-haiku-5-5` inference profile and on `anthropic.claude-haiku-5-5` through that profile only, plus `logs:CreateLogStream` and `logs:PutLogEvents` on its own log group. |
 
-Worst-case hour, if someone floods the function (`packages/lambda/src/cost.ts`, checked by `packages/lambda/test/cost.test.ts`): about 0.46 US dollars. Bedrock 0.18 (120 model calls of at most 8,919 input and 1,000 output tokens), Lambda compute 0.05 (2 instances for the whole hour), requests 0.14 (200 calls a second, above the 162 a second a burst reached on Dec 3), logs 0.07 and data out 0.01. Before spec 05 the same flood could cost about 30.9 US dollars an hour, almost all of it Bedrock. The Lambda prices come from the AWS Price List API. The Claude Haiku 5.5 price (0.11 and 0.55 US dollars per million input and output tokens) comes from third-party listings, because the Price List API had no entry for it on Dec 3, 2026. The figure assumes nobody can make Lambda replace an instance at will: a new instance starts with a fresh limit.
+Worst-case hour, if someone floods the function (`packages/lambda/src/cost.ts`, checked by `packages/lambda/test/cost.test.ts`): about 0.46 US dollars. Bedrock 0.19 (120 model calls of at most 9,023 input and 1,000 output tokens), Lambda compute 0.05 (2 instances for the whole hour), requests 0.14 (200 calls a second, above the 162 a second a burst reached on Dec 3), logs 0.07 and data out 0.01. Before spec 05 the same flood could cost about 30.9 US dollars an hour, almost all of it Bedrock. The Lambda prices come from the AWS Price List API. The Claude Haiku 5.5 price (0.11 and 0.55 US dollars per million input and output tokens) comes from third-party listings, because the Price List API had no entry for it on Dec 3, 2026. The figure assumes nobody can make Lambda replace an instance at will: a new instance starts with a fresh limit.
 
 ### Redeploy it
 

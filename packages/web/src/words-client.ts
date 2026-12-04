@@ -1,16 +1,21 @@
-// Model text for the ghost lines, from our own route or, on the static site, from the function URL (spec 04 requirement 8).
-import { chooseText, type Finding, type RecordFields, type WordsItem } from '@what-haunts/records';
+// Voice lines for the ghosts, from our own route or, on the static site, from the function URL (spec 04 requirement 8,
+// spec 06 requirement 7). The record lines and the letter are always the templates; only the voice lines come from the model.
+import { checkVoice, type Finding, type RecordFields, voiceKeyFor, type WordsItem } from '@what-haunts/records';
+import { ghostName } from './rooms.ts';
 
 /** The function URL the static build was given in WHTH_SERVER_URL, or '' for none. */
 export const SERVER_URL: string = process.env.NEXT_PUBLIC_WHTH_SERVER_URL ?? '';
 
-/** 04:8.5: the mark next to each line a model wrote. */
+/** 04:8.5, 06:7.1: the mark right after each voice line. */
 export const MODEL_MARK = 'Written by a model.';
 
-/** 04:8.3: record fields that hold part of an address. They are never sent for model text. */
+/** 06:7.6: said once in the live region while the words call runs. */
+export const VOICES_LINE = 'The ghosts are finding their voices.';
+
+/** 04:8.3: record fields that hold part of an address. They are never sent to the model. */
 export const ADDRESS_FIELDS = ['street_address', 'zip_code', 'locality'] as const;
 
-/** 04:8.2: how long the page waits for model text. */
+/** 04:8.2: how long the page waits for the voice lines. */
 export const WORDS_WAIT_MS = 8_000;
 
 /** The https origin of a function URL, or null when the value is not one. */
@@ -23,26 +28,35 @@ export function httpsOrigin(url: string): string | null {
   }
 }
 
-/** 04:8.1: where to ask for model text, or null when there is nowhere to ask. */
+/** 04:8.1: where to ask for voice lines, or null when there is nowhere to ask. */
 export function wordsUrl(mode: 'direct' | 'server', serverUrl: string): string | null {
   if (mode === 'server') return '/api/words';
   const origin = httpsOrigin(serverUrl);
   return origin === null ? null : `${origin}/api/words`;
 }
 
-/** 04:8.3: one item per finding, with the address fields left out of its record. */
+/** 04:8.3: one item per finding, with the ghost's name and the address fields left out of its record. */
 export function wordsItems(findings: readonly Finding[]): WordsItem[] {
   return findings.map((f) => {
     const record: Record<string, RecordFields[string]> = {};
     for (const [k, v] of Object.entries(f.record)) if (!(ADDRESS_FIELDS as readonly string[]).includes(k)) record[k] = v;
-    return { id: f.id, source: f.source, scope: f.scope, line: f.line, record };
+    return { id: f.id, source: f.source, scope: f.scope, line: f.line, record, name: ghostName(f) };
   });
 }
 
-/** 04:8.2: model text by finding id. Any failure, of any kind, gives {} and the page keeps its template lines. */
-export async function fetchWords(url: string, findings: readonly Finding[], fetchFn: typeof fetch = fetch, waitMs = WORDS_WAIT_MS): Promise<Record<string, string>> {
+/** 06:7.2: the voice line for a finding when it passes the check here too, else null. */
+export function voiceFor(voices: Readonly<Record<string, string>>, f: Pick<Finding, 'id' | 'record'>): string | null {
+  const v = voices[f.id];
+  const key = voiceKeyFor(f);
+  return typeof v === 'string' && key !== null && checkVoice(v, key) ? v.trim() : null;
+}
+
+/**
+ * 06:7.1, 06:7.2, 06:7.5: voice lines by finding id, each checked again here. Any failure, of any kind,
+ * gives {} and the ghosts stay silent.
+ */
+export async function fetchVoices(url: string, findings: readonly Finding[], fetchFn: typeof fetch = fetch, waitMs = WORDS_WAIT_MS): Promise<Record<string, string>> {
   if (findings.length === 0) return {};
-  const ids = new Set(findings.map((f) => f.id));
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), waitMs);
   try {
@@ -55,30 +69,21 @@ export async function fetchWords(url: string, findings: readonly Finding[], fetc
     });
     if (!res.ok) return {};
     const json: unknown = await res.json();
-    const words = typeof json === 'object' && json !== null && !Array.isArray(json) ? (json as { words?: unknown }).words : undefined;
-    if (typeof words !== 'object' || words === null || Array.isArray(words)) return {};
+    const items = typeof json === 'object' && json !== null && !Array.isArray(json) ? (json as { items?: unknown }).items : undefined;
+    if (!Array.isArray(items)) return {};
     const out: Record<string, string> = {};
-    for (const [k, v] of Object.entries(words)) if (ids.has(k) && typeof v === 'string') out[k] = v;
+    for (const it of items) {
+      if (typeof it !== 'object' || it === null) continue;
+      const { id, voice } = it as { id?: unknown; voice?: unknown };
+      const f = findings.find((x) => x.id === id);
+      if (!f || typeof voice !== 'string') continue;
+      const ok = voiceFor({ [f.id]: voice }, f);
+      if (ok !== null) out[f.id] = ok;
+    }
     return out;
   } catch {
     return {};
   } finally {
     clearTimeout(t);
   }
-}
-
-/** 04:8.4 and 04:8.5: the line shown for a finding, and whether a model wrote it. */
-export function shownLine(words: Readonly<Record<string, string>>, f: Finding): string {
-  return chooseText(words[f.id], f.line, f.record, f.scope, f.source);
-}
-
-export function modelWrote(words: Readonly<Record<string, string>>, f: Finding): boolean {
-  return words[f.id] !== undefined && shownLine(words, f) !== f.line;
-}
-
-/** 04:8.5: a source panel for a line a model wrote ends with the mark. Any other panel is returned as it is. */
-export function markPanel<P extends { item: { id: string }; notes: string[] }>(panel: P | null, findings: readonly Finding[], words: Readonly<Record<string, string>>): P | null {
-  if (panel === null) return null;
-  const f = findings.find((x) => x.id === panel.item.id);
-  return f && modelWrote(words, f) ? { ...panel, notes: [...panel.notes, MODEL_MARK] } : panel;
 }

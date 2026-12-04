@@ -8,7 +8,7 @@ import { buildLetter, buildWaterRequest, letterText, requestText } from '../src/
 import { checkModelText, chooseText } from '../src/model-check.ts';
 import { createRecordsService } from '../src/service.ts';
 import type { RecordBundle } from '../src/types.ts';
-import { handleWordsRoute, type ModelClient, parseWords, wordsFor } from '../src/words.ts';
+import { handleWordsRoute, type ModelClient, parseWords, voicesFor } from '../src/words.ts';
 import { arbAnyText } from './arbitraries.ts';
 import { CaptureLogger } from './capture-logger.ts';
 import { FakeClock } from './fake-clock.ts';
@@ -89,18 +89,19 @@ describe('letter', () => {
 describe('words route', () => {
   const items = [{ id: 'hazard:HRCN', source: 'nri' as const, scope: 'tract' as const, line: 'Template.', record }];
   const model = (reply: string): ModelClient => ({ converse: async () => reply });
-  it('03:4.4 a passing sentence is kept and a made-up year is replaced', async () => {
-    expect(await wordsFor(model('{"hazard:HRCN":"This census tract is rated Very High for hurricanes."}'), items, new CaptureLogger())).toEqual({
-      'hazard:HRCN': 'This census tract is rated Very High for hurricanes.',
+  // Spec 06 requirement 7 replaced the rewording with voice lines: a line that passes the voice check is kept, any number drops it.
+  it('03:4.4 a passing line is kept and a made-up year is dropped', async () => {
+    expect(await voicesFor(model('{"hazard:HRCN":"I pull at the shutters when the hurricane comes."}'), items, new CaptureLogger())).toEqual({
+      'hazard:HRCN': 'I pull at the shutters when the hurricane comes.',
     });
-    expect(await wordsFor(model('{"hazard:HRCN":"Since 1950 this census tract is rated Very High."}'), items, new CaptureLogger())).toEqual({});
+    expect(await voicesFor(model('{"hazard:HRCN":"Since 1950 I pull at the shutters."}'), items, new CaptureLogger())).toEqual({});
     expect(parseWords('{"other":"x","hazard:HRCN":3}', new Set(['hazard:HRCN']))).toEqual({});
   });
   it('03:4.5 a model failure gives no words; 03:4.7 bad bodies give 400', async () => {
     const failing: ModelClient = { converse: async () => Promise.reject(new Error('down')) };
     const limits = createLimiters(new FakeClock(0), new Uint8Array(16), new CaptureLogger());
     const r = await handleWordsRoute(failing, limits, { method: 'POST', headers: {}, bodyText: JSON.stringify({ items }) });
-    expect(r).toEqual({ status: 200, json: { words: {} } });
+    expect(r).toEqual({ status: 200, json: { items: [] } });
     expect((await handleWordsRoute(failing, limits, { method: 'POST', headers: {}, bodyText: '{"items":[{"id":1}]}' })).status).toBe(400);
   });
 });
