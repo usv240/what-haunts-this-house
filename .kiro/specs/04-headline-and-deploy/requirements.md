@@ -8,6 +8,7 @@ Spec 04: The headline number and deployment.
 |---|---|---|---|
 | 0.1 | 2026-12-03 | Kiro | First draft, for the Dec 4 shipping scope that the user approved on Dec 3, 2026: the static site on GitHub Pages, the server version built for Amplify Hosting, and the README. |
 | 0.2 | 2026-12-04 | Kiro | The user approved, on Dec 4, 2026, deploying the server routes on AWS from the Kiro CLI, with no GitHub link to Amplify. New requirements 6 to 8: the routes as one AWS Lambda function behind a function URL, from an AWS SAM template in the repository; the cost guards; the static site using the function for model text when it answers. Requirement 4 stays as the second way to host the server version. |
+| 0.3 | 2026-12-04 | Kiro | Correction: rev 0.2 above, dated 2026-12-04, was written on 2026-12-03 at 10:34 EST, per git log. The commit is 4a92209. The approval it cites was given by the user on Dec 3, 2026, not Dec 4. Rev 0.2 is left as it was written. "The Dec 4 shipping scope" in rev 0.1 means the scope planned for the Dec 4, 2026 submission deadline. |
 
 ## Requirements
 

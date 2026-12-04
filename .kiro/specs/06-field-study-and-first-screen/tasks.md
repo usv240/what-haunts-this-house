@@ -25,12 +25,12 @@ Built from requirements.md rev 0.1 and design.md rev 0.1. Working rules for ever
   - [x] 2.1 verified.md Part 7 with the seven layers, the calls and the results; data.md source 9; honesty.md H10; design.md steering on the theme.
   - [x] 2.2 Red: P06.2 and 06:2.1 to 2.7 tests over statistics fixtures. Green: `lsl-nearby.ts`, the service step, the basement card, the letter fact, the link to the system's lookup page.
   - [x] 2.3 The population served by the covered systems, read from EPA's boundaries layer, in `docs/headline.md` and on the page.
-- [-] 3. The field study (requirement 1)
+- [x] 3. The field study (requirement 1)
   - [x] 3.1 Red: P06.1 for the formatter. Green: `scripts/field-study.ts`.
   - [x] 3.2 Run it once on up to 50 public buildings; publish `docs/field-study.md`; delete the raw folder.
-- [-] 4. The first screen (requirements 3 and 4)
+- [x] 4. The first screen (requirements 3 and 4)
   - [x] 4.1 Red: 06:3.1 to 3.4, 06:4.1 to 4.6 and P06.8 in the page tests. Green: the number block, the empty house with the form on the door, New here beside it, the closed fine print, the first-screen "i" buttons, the remembered theme.
-- [-] 5. The house wakes up, and the flood map recovers (requirements 5 and 8)
+- [x] 5. The house wakes up, and the flood map recovers (requirements 5 and 8)
   - [x] 5.1 Red: P06.3 and P06.5. Green: the progress callback, `retrySource`, the NFHL retry.
   - [x] 5.2 Red: 06:5.2 to 5.6 and 06:8.2 in the page tests. Green: status rows, lighting rooms, staggered entrances, live region, the FEMA viewer link.
 - [x] 6. Labels and voice lines (requirements 6 and 7)
@@ -41,9 +41,9 @@ Built from requirements.md rev 0.1 and design.md rev 0.1. Working rules for ever
 - [ ] 8. Polish and the browser checks (requirement 10)
   - [ ] 8.1 Palette, type scale, press feedback, hover gating, panel entrance.
   - [ ] 8.2 The visual check at 390, 768 and 1440 px, light and night, for every changed state; baselines and README screenshots updated; axe at zero.
-- [ ] 9. Records and the cloud review (requirements 11 and 12)
-  - [ ] 9.1 Spec 04 correction rows; README dates.
-  - [ ] 9.2 README judges path, power and MCP section, `docs/server-version.md`, cited claims; `mcp.json` path; `explain_ghost` plain words.
+- [-] 9. Records and the cloud review (requirements 11 and 12)
+  - [x] 9.1 Spec 04 correction rows; README dates.
+  - [x] 9.2 README judges path, power and MCP section, `docs/server-version.md`, cited claims; `mcp.json` path; `explain_ghost` plain words.
 - [ ] 10. The submission text (requirement 13), outside the repository.
 
 ## Notes
@@ -154,3 +154,33 @@ Subtask 7.1, test first.
 - Left open: the top-level tasks 6 and 7 close with this commit's ci run, noted below when it ends. The tally at 390 px is 4.5 px a mark; requirement 6.1 asks for 6 px at 1440 px only. The palette is still the violet accent until task 8.1.
 - The ci run for 0d2dc03, https://github.com/usv240/what-haunts-this-house/actions/runs/47305026993, failed in the visual check only: on the Linux runner the address field sat at 828 to 876 px of 844 at 390 px (06:4.4), because its fonts wrap the opening into more lines than Windows does. This is the first ci run since task 4.1 that got past `npm test` to the visual check. Fix: the phone opening's line height is 1.35 in place of 1.45 (`app/globals.css`); 900 px and up keep 1.5. Local rerun after `npm run build:pages`: "visual check ok", and `first-screen.test.tsx` passed.
 - The ci run for da33d85 passed, every step including `npm test` and the visual check: https://github.com/usv240/what-haunts-this-house/actions/runs/47305715761. It closes the top-level tasks 6 and 7.
+
+### Task 9 (2026-12-04, Kiro CLI)
+
+Subtasks 9.1 and 9.2. The subtasks were marked `[-]` after the `explain_ghost` commit, not before it.
+
+Closing earlier tasks: the top-level tasks 2, 3, 4 and 5 are closed by the green ci run https://github.com/usv240/what-haunts-this-house/actions/runs/47306144009 and the green pages run https://github.com/usv240/what-haunts-this-house/actions/runs/47306144019, both on commit b4c6516, which holds tasks 2 to 7.
+
+9.1, records that agree with git (requirement 11):
+
+- `git log -p` on each spec 04 file: requirements.md rev 0.2 and tasks.md rev 0.2 came in commit 4a92209, and design.md rev 0.1 in commit 4bb44dc. Tasks 4.2 to 4.5 were done in commits be69fbb to 4bb44dc. Every one of these commits is dated 2026-12-03, between 10:34 and 10:57 EST, though the rows say 2026-12-04.
+- Each of the three revision tables gets a new correction row at its bottom, dated 2026-12-04, the machine date today. No old row was changed. The requirements.md row also says that "the Dec 4 shipping scope" in rev 0.1 means the scope planned for the Dec 4, 2026 submission deadline.
+- The first draft of each row named the commit hash next to its date. The privacy sweep read five digits of the hash and the date as a ZIP code with a date, so each row now names the time first and the hash in its own sentence. After that change, `findQuasi` found nothing in the three rows.
+- `docs/agent-runs/judge-audit-2026-12-04.md` keeps its name. A first line says it was written on Dec 3, 2026, per commit 4f15b7e (2026-12-03 03:21 EST), for the Dec 4, 2026 submission deadline.
+- README: no line said Dec 4 for the approval, and "Dec 4 shipping scope" was no longer in it. The "Specs" paragraph now says spec 04's server version was approved by the user on Dec 3, 2026, and that the spec 04 tables end with correction rows.
+
+9.2, the cloud review's findings (requirement 12), test first for the code:
+
+- Red run, `npx vitest --run --no-file-parallelism --maxWorkers=1 packages/mcp/test/tools.test.ts`: 1 of 9 failed, the new 06:12.4, with "expected undefined to be 'The Cellar Breath'". The right reason: `explainGhost('radon')` found no ghost.
+- Green: `packages/mcp/src/tools.ts` has `PLAIN_WORDS` (radon, radon zone, flood, flood zone, flood hazard area, special flood hazard area, lead, lead pipe, lead service line, service line, galvanized, unknown service line, unknown pipe), each hazard's own National Risk Index name ("hurricane", "inland flooding"), and plural endings ("hurricanes", "tornadoes"). The error, `EXPLAIN_HELP`, lists every ghost name and all 18 hazard codes with their hazard words. The tool and schema descriptions name the plain words. `packages/mcp/test` then passed: 3 files, 15 tests. `npm run typecheck` passed. `npm run build:mcp` and then `npm run check:mcp`: "The MCP bundle in the power matches packages/mcp." Commit 4821153. Its ci run passed: https://github.com/usv240/what-haunts-this-house/actions/runs/47307065199.
+- A stdio check of the bundle with `explain_ghost` `{"ghost": "radon"}` answered with The Cellar Breath, its record, rule, scope, room "Basement and cellar" and the EPA layer link. That answer is described in the README.
+- `.kiro/settings/mcp.json` is unchanged. Kiro's MCP configuration page, https://kiro.dev/docs/mcp/configuration/, fetched on Dec 4, 2026, shows `${...}` expansion in `env` values and no workspace folder variable. A search of the page for "${workspaceFolder}" found nothing. So the path stays relative, and the README says that Kiro must open the repository root.
+- README rewritten above "Run it locally". "Judges: try it" opens with the EPA number and quote, the CDC quote and the field study line, all copied from `docs/field-study.md`. Then come the screenshot `docs/screenshots/first-screen-1440.png`, which the other agent's task 8.2 makes, and the steps for the first screen, the staged reveal, the attic tally, the Pipe Test, the nearby counts, voice lines marked "Written by a model." and the remembered Night theme. After the steps: "If the live link is blocked" and an offline path with expected output. Other changes: the cited cache rules, a ninth row in the browser table (the seven layers, CORS per verified.md Part 7), and a short server section linking `docs/server-version.md`. "How Kiro built this" gains spec 06 and the cloud sessions. The new section "Kiro power and MCP server" has the install command, the `mcp.json` note and one recorded call. The data source table and "Run it locally" gain the seven layers and `npm run field-study`.
+- Numbers checked against their sources on Dec 4, 2026. `npm run check:fixtures`: "fixtures ok". `npm run evidence:verify`: "evidence log ok: 89 entries". `npx vitest --run --no-file-parallelism --maxWorkers=1 packages/records/test`: 20 files, 325 tests passed. Properties: 55 distinct ids, P01.1 to P06.8, across the six design.md files, counted with the regex of `scripts/property-ids.test.ts`; the README said 47. Honesty rules: H1 to H10, as in `.kiro/steering/honesty.md`; the README said H1 to H9. Steering: still 10 files with the same inclusion modes. Hook runs: the counts of `docs/agent-runs/hook-runs-2026-12-03.md`, with their date. Those are 1,323, 14 and 15, plus the later run that wrote entry 78. The README had 16 for the task hook without saying it included that run.
+- `docs/server-version.md` (new): the function URL and routes, the cost guards, each with its constant or template field, and the worst-case hour. That hour was recomputed with `worstHour` from `packages/lambda/src/cost.ts` for 2 instances and 512 MB: 0.462 in all, Bedrock 0.185, compute 0.048, requests 0.144, logs 0.072, data out 0.013. Before spec 05 the same code gives 30.98, 30.63 of it Bedrock. The README had 30.9, stale since the prompt grew in task 6.2. The file also holds the price sources, "Redeploy it" and Amplify Hosting.
+- The Claude Haiku 5.5 price: no third-party listing URL is recorded anywhere in the repository. A web search found Anthropic's pricing page, https://platform.claude.com/docs/en/about-claude/pricing, fetched on Dec 4, 2026. It lists $0.10 and $0.50 per million input and output tokens for prompts up to 100,000 tokens. It also says regional and multi-region endpoints on Bedrock carry a 10 percent premium, and that Amazon Bedrock sets its own prices. https://aws.amazon.com/bedrock/pricing/ returned no text naming Haiku 5.5. So `docs/server-version.md` says that 0.11 and 0.55 are Anthropic's price with that premium, not an AWS price list entry, and calls the dollar figures estimates. `packages/lambda/src/cost.ts` still says "third-party listings" in a comment; it was not changed.
+- Removed from the README because no source backs it: "within about ten seconds" (replaced by the field study's 2.0 s median and 5.5 s 90th percentile). Also removed: the sentence "The fullest house, 21 findings, sends about 7,000 bytes", which had no measurement in the repository, and the line about numbered rooms and room cards. That line described the spec 02 layout, which tasks 4 to 6 changed, and the current layout was not checked by eye for this task.
+- `node scripts/privacy-sweep.ts`, with `docs/server-version.md` marked for adding so the sweep reads it: 4 findings, all in files this task did not touch (`.kiro/agents/privacy-warden.md`, `.kiro/steering/fixtures.md`, and `docs/agent-runs/privacy-warden-2026-12-03.md` twice).
+- Final run, `npx vitest --run --no-file-parallelism --maxWorkers=1 packages/mcp/test packages/records/test scripts`: 36 files, 434 tests passed. `npm run typecheck` passed. packages/web was not run here, because another agent is changing it.
+- Files: `packages/mcp/src/tools.ts`, `packages/mcp/test/tools.test.ts`, `powers/haunted-records/server/haunted-records-mcp.mjs`, `.kiro/specs/04-headline-and-deploy/requirements.md`, `design.md`, `tasks.md`, `docs/agent-runs/judge-audit-2026-12-04.md`, `README.md`, `docs/server-version.md` (new), this file. No fixture changed, so `node scripts/check-fixture.ts --all` was not needed. It was run anyway as `npm run check:fixtures`.
+- Left open: the README links `docs/screenshots/first-screen-1440.png`. The other agent's task 8.2 makes it, and that agent commits it. This task does not. Until that commit, the image is broken on GitHub. The top-level task 9 closes with a green ci run on the commit that holds these changes.

@@ -1,3 +1,5 @@
+﻿Date note: this file was written on Dec 3, 2026, per commit 4f15b7e (2026-12-03 03:21 EST, git log), for the Dec 4, 2026 submission deadline. Its name carries the deadline date.
+
 # Judge audit, for the Dec 4 submission
 
 Written by Kiro in the Kiro CLI on Dec 3, 2026, at about 03:20 EST (08:20 UTC), for the deadline of Dec 4, 2026, 2:00 pm PT. The file name carries the submission date the owner asked for.

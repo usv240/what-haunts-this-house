@@ -8,6 +8,7 @@ Built from requirements.md rev 0.2. Each task is a file or one command, so desig
 |---|---|---|---|
 | 0.1 | 2026-12-03 | Kiro | First task list. |
 | 0.2 | 2026-12-04 | Kiro | Task 4 becomes the server version: 4.1 stays, new 4.2 to 4.5 for requirements 6 to 8, approved by the user on Dec 4, 2026. |
+| 0.3 | 2026-12-04 | Kiro | Correction: rev 0.2 above, dated 2026-12-04, was written on 2026-12-03 at 10:34 EST, per git log, and tasks 4.2 to 4.5 were done from 10:39 to 10:57 EST that day. The commits are 4a92209 for the row and be69fbb to 4bb44dc for the tasks. The approval it cites was given by the user on Dec 3, 2026, not Dec 4. Rev 0.2 is left as it was written. |
 
 ## Tasks
 
