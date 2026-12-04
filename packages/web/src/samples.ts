@@ -1,5 +1,5 @@
 // The two built-in samples (spec 02 requirement 2). Recorded replies only; no network.
-import { createRecordsService, realClock, type RecordsResponse, silentLogger } from '@what-haunts/records';
+import { createRecordsService, type LiveRecordsService, NOT_RECORDED, type ProgressEvent, realClock, type RecordsResponse, silentLogger } from '@what-haunts/records';
 import claims70112a from '../../../fixtures/claims/70112-page-1.json';
 import claims70112b from '../../../fixtures/claims/70112-page-2.json';
 import erie from '../../../fixtures/disasters/erie-page-1.json';
@@ -40,6 +40,8 @@ export interface Sample {
   note: string;
   routes: Route[];
   claimsRecorded: boolean;
+  /** 06:5.3: the delay of each route in the staged reveal, in ms, so the house wakes up offline in about 1.2 s. */
+  stage: number[];
 }
 
 export const SAMPLES: readonly Sample[] = [
@@ -49,6 +51,7 @@ export const SAMPLES: readonly Sample[] = [
     address: '1300 Perdido St, New Orleans, LA 70112',
     note: 'Sample: recorded replies for the test address 1300 Perdido St, New Orleans, LA 70112, recorded on Nov 20, 2026.',
     claimsRecorded: true,
+    stage: [150, 250, 450, 650, 800, 950, 300, 300],
     routes: [
       [is.geocoder, geoPerdido],
       [is.flood, floodPerdido],
@@ -67,6 +70,7 @@ export const SAMPLES: readonly Sample[] = [
     note:
       'Sample: a New York example. The address 16 Example Ave and its inventory row are edited: the house number, street, ZIP code and dates in the row were replaced, so they point to no real home. The geocoder reply was recorded for Buffalo City Hall, a public building, with its house number, street and point replaced. The other replies were recorded at a point in Delaware Park, Buffalo, on Nov 20 and Dec 3, 2026.',
     claimsRecorded: false,
+    stage: [150, 250, 450, 600, 900, 900, 750, 1000],
     routes: [
       [is.geocoder, geoNy],
       [is.flood, floodNy],
@@ -80,14 +84,34 @@ export const SAMPLES: readonly Sample[] = [
   },
 ];
 
-export async function runSample(sample: Sample, currentYear?: number): Promise<RecordsResponse> {
-  const svc = createRecordsService({
+export interface SampleOptions {
+  /** The progress callback of the lookup (06:5.1). */
+  onProgress?: (e: ProgressEvent) => void;
+  /** A delay for each route by its index. Absent: the recorded replies come back at once. */
+  stageMs?: (i: number) => number;
+}
+
+/** The records service over a sample's recorded replies, so the page can ask a source again (06:5.2). */
+export function sampleService(sample: Sample, currentYear?: number, stageMs?: (i: number) => number): LiveRecordsService {
+  return createRecordsService({
     clock: realClock,
-    http: fixtureHttp(sample.routes),
+    http: fixtureHttp(sample.routes, stageMs ? { delayMs: stageMs, clock: realClock } : {}),
     logger: silentLogger,
     ...(currentYear === undefined ? {} : { currentYear }),
   });
-  const r = await svc.lookup(sample.address);
+}
+
+/** The page's staged reveal for a sample (06:5.3). */
+export const stagedMs = (sample: Sample) => (i: number): number => sample.stage[i] ?? 0;
+
+export async function runSample(sample: Sample, currentYear?: number, options: SampleOptions = {}, svc: LiveRecordsService = sampleService(sample, currentYear, options.stageMs)): Promise<RecordsResponse> {
+  const cb = options.onProgress;
+  // A sample with no claims recording says so in its row, not as a failure (02:2.5).
+  const onProgress =
+    cb === undefined
+      ? undefined
+      : (e: ProgressEvent): void => cb(!sample.claimsRecorded && e.source === 'claims' && e.state !== 'asking' ? { source: 'claims', state: 'skipped', message: NOT_RECORDED } : e);
+  const r = await svc.lookup(sample.address, onProgress ? { onProgress } : {});
   if (sample.claimsRecorded && r.state === 'bundle' && r.bundle.claims.state === 'pending' && r.bundle.place.zip5) {
     return { state: 'bundle', bundle: withClaims(r.bundle, await svc.claims(r.bundle.place.zip5)) };
   }

@@ -703,3 +703,57 @@ Append-only and hash-chained. Only scripts/evidence.ts writes this file, called 
 - detail: spec=.kiro/specs/05-full-kiro-toolbox/tasks.md task=7.1 Hook run summary from the trace, and the PostFileSave and PostTaskExec probes from the CLI V3 engine. Write `docs/agent-runs/hook-runs-2026-12-03.md`: a table of each hook in `.kiro/hooks/` and `.kiro/agents/*.json` with its trigger and its ...
 - prev: 19606c3461336d2347326e3f0e0820f340e365aea42b2da5b12b5113d9d342d9
 - hash: 581768cb4a624f787e736b61569f82a46e60556af1858d0e3a3005fe9e110fcd
+
+## 79
+
+- at: 2026-12-04T08:23:51.491Z
+- via: reporter
+- event: property test failed
+- detail: P06.3: each source gets one asking event and then exactly one final event, and the bundle and view do not change (packages/records/test/progress.test.ts)
+- prev: 581768cb4a624f787e736b61569f82a46e60556af1858d0e3a3005fe9e110fcd
+- hash: 36b8945ecf405fa9dd05b4727c4f8132fc52ba108afc9d3b3515141e996f9bae
+
+## 80
+
+- at: 2026-12-04T08:23:51.498Z
+- via: reporter
+- event: property test failed
+- detail: P06.5: at most two flood map calls, the 600 ms wait only with 2 s left, and the lookup ends inside the budget (packages/records/test/progress.test.ts)
+- prev: 36b8945ecf405fa9dd05b4727c4f8132fc52ba108afc9d3b3515141e996f9bae
+- hash: 939d814a63782d0160fbc8556000b02a93b46f249d7c0bde0273628f5e739296
+
+## 81
+
+- at: 2026-12-04T08:23:57.254Z
+- via: reporter
+- event: property test failed
+- detail: P06.3: each source gets one asking event and then exactly one final event, and the bundle and view do not change (packages/records/test/progress.test.ts)
+- prev: 939d814a63782d0160fbc8556000b02a93b46f249d7c0bde0273628f5e739296
+- hash: d971386fee20898b8cdeafdd881849f2b908bc07fa68e98a0c45b69b9b0f58ec
+
+## 82
+
+- at: 2026-12-04T08:23:57.258Z
+- via: reporter
+- event: property test failed
+- detail: P06.5: at most two flood map calls, the 600 ms wait only with 2 s left, and the lookup ends inside the budget (packages/records/test/progress.test.ts)
+- prev: d971386fee20898b8cdeafdd881849f2b908bc07fa68e98a0c45b69b9b0f58ec
+- hash: 13b3ef5aad9f00f17af5a3564d375e938ec17871a562c42a2d1fbe557e4ec979
+
+## 83
+
+- at: 2026-12-04T08:26:22.606Z
+- via: reporter
+- event: property test failed
+- detail: P06.5: at most two flood map calls, the 600 ms wait only with 2 s left, and the lookup ends inside the budget (packages/records/test/progress.test.ts)
+- prev: 13b3ef5aad9f00f17af5a3564d375e938ec17871a562c42a2d1fbe557e4ec979
+- hash: 1192c0d18e96d9f70917cb7c807a5e45ab8b8b3fb14bb948066b827c0b3fae6f
+
+## 84
+
+- at: 2026-12-04T08:26:29.390Z
+- via: reporter
+- event: property test failed
+- detail: P06.5: at most two flood map calls, the 600 ms wait only with 2 s left, and the lookup ends inside the budget (packages/records/test/progress.test.ts)
+- prev: 1192c0d18e96d9f70917cb7c807a5e45ab8b8b3fb14bb948066b827c0b3fae6f
+- hash: b26f521f2f4da4e53aa300b9d11c36f2b8564d37a894245d45e7a71179de2e2b

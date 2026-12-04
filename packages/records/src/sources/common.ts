@@ -1,5 +1,6 @@
 // Shared helpers for the source clients (design section 6).
 import { type Budget, callWithBudget } from '../budget.ts';
+import { FLOOD_RETRY_BACKOFF_MS, FLOOD_RETRY_MIN_REMAINING_MS } from '../limits.ts';
 import { type Clock, type HttpClient, NetworkError } from '../deps.ts';
 
 export class HttpStatusError extends Error {
@@ -16,6 +17,14 @@ export class ParseError extends Error {
   constructor() {
     super('unexpected body');
     this.name = 'ParseError';
+  }
+}
+
+/** An ArcGIS body with an `error` member, which the layers send with HTTP 200 (01:3.3). */
+export class ArcgisErrorBody extends ParseError {
+  constructor() {
+    super();
+    this.name = 'ArcgisErrorBody';
   }
 }
 
@@ -52,13 +61,62 @@ export async function getParsed<T>(
   return status === undefined ? { ok: false, kind: r.kind } : { ok: false, kind: r.kind, status };
 }
 
+/** One attempt with no retry inside it. `error` is what the attempt threw, so the caller can decide on a retry. */
+async function getOnce<T>(deps: CallDeps, url: string, budget: Budget, parse: (json: unknown) => T): Promise<Got<T> & { error?: unknown }> {
+  let status: number | undefined;
+  let error: unknown;
+  const r = await callWithBudget(
+    deps.clock,
+    budget,
+    async (signal) => {
+      try {
+        const res = await deps.http.get(url, { signal });
+        status = res.status;
+        if (res.status < 200 || res.status > 299) throw new HttpStatusError(res.status);
+        return parse(res.json);
+      } catch (e) {
+        error = e;
+        throw e;
+      }
+    },
+    () => false,
+  );
+  if (r.ok) return { ok: true, value: r.value, status: status ?? 200 };
+  return status === undefined ? { ok: false, kind: r.kind, error } : { ok: false, kind: r.kind, status, error };
+}
+
+/**
+ * The flood map's one retry (06:8.1). A network error, a timeout, an HTTP 5xx or an ArcGIS error body is asked again
+ * once, after FLOOD_RETRY_BACKOFF_MS, and only when FLOOD_RETRY_MIN_REMAINING_MS of the budget are left. The retry has
+ * its own per-call window, cut by the same deadline. There is never a third call (01:11.6).
+ */
+export async function getWithBackoff<T>(
+  deps: CallDeps,
+  url: string,
+  budget: Budget,
+  parse: (json: unknown) => T,
+): Promise<Got<T> & { tries: 1 | 2 }> {
+  const first = await getOnce(deps, url, budget, parse);
+  const strip = (g: Got<T> & { error?: unknown }): Got<T> => {
+    if (g.ok) return g;
+    return g.status === undefined ? { ok: false, kind: g.kind } : { ok: false, kind: g.kind, status: g.status };
+  };
+  if (first.ok) return { ...strip(first), tries: 1 };
+  const e = first.error;
+  const again = first.kind === 'timeout' || e instanceof ArcgisErrorBody || isRetryable(e);
+  if (!again || budget.deadline - deps.clock.now() < FLOOD_RETRY_MIN_REMAINING_MS) return { ...strip(first), tries: 1 };
+  await deps.clock.sleep(FLOOD_RETRY_BACKOFF_MS);
+  return { ...strip(await getOnce(deps, url, budget, parse)), tries: 2 };
+}
+
 export function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
 
 /** The attributes of each feature in an ArcGIS query body. A body with `error` fails, whatever the status (01:3.3). */
 export function arcgisFeatures(json: unknown): Record<string, unknown>[] {
-  if (!isObject(json) || 'error' in json || !Array.isArray(json.features)) throw new ParseError();
+  if (isObject(json) && 'error' in json) throw new ArcgisErrorBody();
+  if (!isObject(json) || !Array.isArray(json.features)) throw new ParseError();
   return json.features.map((f) => {
     if (!isObject(f) || !isObject(f.attributes)) throw new ParseError();
     return f.attributes;

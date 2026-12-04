@@ -8,7 +8,7 @@ import {
   type QuietRoom,
   type RecordBundle,
 } from '@what-haunts/records';
-import { type FloodNote, floodQuietNote, nearbyNote, raisedBy, ratingRule, type RoomNote, serviceLineNote } from './explain.ts';
+import { floodFailedNote, type FloodNote, floodQuietNote, nearbyNote, raisedBy, ratingRule, type RoomNote, serviceLineNote } from './explain.ts';
 import { ghostName, motionFor, quietName, type Room, roomFor, ROOMS } from './rooms.ts';
 import type { PanelItem } from './SourcePanel.tsx';
 
@@ -50,6 +50,8 @@ export function viewModel(b: RecordBundle): ViewModel {
   const byRoom = Object.fromEntries(ROOMS.map((r): [Room, RoomItems] => [r, { ghosts: [], quiet: [], notes: [] }])) as Record<Room, RoomItems>;
   const sl = serviceLineNote(b);
   if (sl) byRoom.basement.notes.push(sl);
+  const floodFailed = floodFailedNote(b);
+  if (floodFailed) byRoom.ground.notes.push(floodFailed);
   const near = nearbyNote(b);
   if (near) byRoom.basement.notes.push(near);
   for (const g of ghosts) byRoom[g.room].ghosts.push(g);

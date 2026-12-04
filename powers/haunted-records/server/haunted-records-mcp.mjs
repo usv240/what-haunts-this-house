@@ -10,6 +10,8 @@ const NYLSL_OUTSIDE_NY = "This app reads a lead service line inventory only for 
 const NO_ZIP = "The matched address has no ZIP code, so this record was not read.";
 const CLAIMS_PENDING = "The FEMA flood insurance claims for this ZIP code are still loading.";
 const CONNECTICUT_DISASTERS = "FEMA's disaster list uses Connecticut's former counties, which do not match the Census planning regions, so this record was not read.";
+/** 06:8.2: the flood map failed on both tries. "The other records are below." follows when another source answered. */
+const FLOOD_TWICE = "The FEMA flood map did not answer, twice.";
 const MESSAGES = {
 	geocoder: {
 		timeout: "The Census address service did not answer in time. No records were read. Please try again.",
@@ -630,6 +632,13 @@ var ParseError = class extends Error {
 		this.name = "ParseError";
 	}
 };
+/** An ArcGIS body with an `error` member, which the layers send with HTTP 200 (01:3.3). */
+var ArcgisErrorBody = class extends ParseError {
+	constructor() {
+		super();
+		this.name = "ArcgisErrorBody";
+	}
+};
 const isRetryable = (e) => e instanceof NetworkError || e instanceof HttpStatusError && e.status >= 500;
 /** GET `url` inside the budget, check the status, and parse the body. */
 async function getParsed(deps, url, budget, parse) {
@@ -654,12 +663,77 @@ async function getParsed(deps, url, budget, parse) {
 		status
 	};
 }
+/** One attempt with no retry inside it. `error` is what the attempt threw, so the caller can decide on a retry. */
+async function getOnce(deps, url, budget, parse) {
+	let status;
+	let error;
+	const r = await callWithBudget(deps.clock, budget, async (signal) => {
+		try {
+			const res = await deps.http.get(url, { signal });
+			status = res.status;
+			if (res.status < 200 || res.status > 299) throw new HttpStatusError(res.status);
+			return parse(res.json);
+		} catch (e) {
+			error = e;
+			throw e;
+		}
+	}, () => false);
+	if (r.ok) return {
+		ok: true,
+		value: r.value,
+		status: status ?? 200
+	};
+	return status === void 0 ? {
+		ok: false,
+		kind: r.kind,
+		error
+	} : {
+		ok: false,
+		kind: r.kind,
+		status,
+		error
+	};
+}
+/**
+* The flood map's one retry (06:8.1). A network error, a timeout, an HTTP 5xx or an ArcGIS error body is asked again
+* once, after FLOOD_RETRY_BACKOFF_MS, and only when FLOOD_RETRY_MIN_REMAINING_MS of the budget are left. The retry has
+* its own per-call window, cut by the same deadline. There is never a third call (01:11.6).
+*/
+async function getWithBackoff(deps, url, budget, parse) {
+	const first = await getOnce(deps, url, budget, parse);
+	const strip = (g) => {
+		if (g.ok) return g;
+		return g.status === void 0 ? {
+			ok: false,
+			kind: g.kind
+		} : {
+			ok: false,
+			kind: g.kind,
+			status: g.status
+		};
+	};
+	if (first.ok) return {
+		...strip(first),
+		tries: 1
+	};
+	const e = first.error;
+	if (!(first.kind === "timeout" || e instanceof ArcgisErrorBody || isRetryable(e)) || budget.deadline - deps.clock.now() < 2e3) return {
+		...strip(first),
+		tries: 1
+	};
+	await deps.clock.sleep(600);
+	return {
+		...strip(await getOnce(deps, url, budget, parse)),
+		tries: 2
+	};
+}
 function isObject(v) {
 	return typeof v === "object" && v !== null && !Array.isArray(v);
 }
 /** The attributes of each feature in an ArcGIS query body. A body with `error` fails, whatever the status (01:3.3). */
 function arcgisFeatures(json) {
-	if (!isObject(json) || "error" in json || !Array.isArray(json.features)) throw new ParseError();
+	if (isObject(json) && "error" in json) throw new ArcgisErrorBody();
+	if (!isObject(json) || !Array.isArray(json.features)) throw new ParseError();
 	return json.features.map((f) => {
 		if (!isObject(f) || !isObject(f.attributes)) throw new ParseError();
 		return f.attributes;
@@ -1112,6 +1186,60 @@ function classifyClaims(paged, ctx) {
 	if (!complete) fact.partial = true;
 	return { fact };
 }
+// packages/records/src/http.ts
+const USER_AGENT = "what-haunts-this-house/0.1 (+https://github.com/usv240/what-haunts-this-house)";
+const realClock = {
+	now: () => Date.now(),
+	sleep(ms, signal) {
+		if (signal?.aborted) return Promise.reject(abortError());
+		if (ms <= 0) return Promise.resolve();
+		return new Promise((resolve, reject) => {
+			const t = setTimeout(resolve, ms);
+			signal?.addEventListener("abort", () => {
+				clearTimeout(t);
+				reject(abortError());
+			}, { once: true });
+		});
+	}
+};
+/**
+* GET with `fetch`. The server version sends the descriptive User-Agent (01:11.7). The browser version passes
+* `userAgent: null`, because a browser cannot set it, and sends no credentials and no referrer (01:18.3).
+* An error never holds the URL (01:16.3).
+*/
+function fetchHttpClient(options = { userAgent: USER_AGENT }) {
+	return { async get(url, init) {
+		const f = options.fetchImpl ?? globalThis.fetch;
+		let res;
+		try {
+			res = await f(url, {
+				method: "GET",
+				signal: init.signal,
+				credentials: "omit",
+				referrerPolicy: "no-referrer",
+				headers: options.userAgent === null ? { Accept: "application/json" } : {
+					Accept: "application/json",
+					"User-Agent": options.userAgent
+				}
+			});
+		} catch (e) {
+			if (init.signal.aborted) throw abortError();
+			throw new NetworkError();
+		}
+		let json;
+		try {
+			json = await res.json();
+		} catch {
+			if (init.signal.aborted) throw abortError();
+			throw new NetworkError();
+		}
+		return {
+			status: res.status,
+			json
+		};
+	} };
+}
+const silentLogger = { log() {} };
 // packages/records/src/normalize/address.ts
 /** Long spellings of street suffixes and directions, mapped to their short USPS forms. */
 const SHORT_FORMS = /* @__PURE__ */ new Map([
@@ -1701,6 +1829,40 @@ async function cached(deps, cache, key, source, call) {
 	if (r.state === "answered") cache.set(key, r, deps.clock.now());
 	return r;
 }
+const PENDING = { state: "pending" };
+function finalState(r) {
+	if (r.state === "failed") return r.kind === "timeout" ? "timed-out" : "failed";
+	if (r.state === "skipped") return "skipped";
+	return "answered";
+}
+function nearbyState(n) {
+	if (n.kind === "not-covered") return "skipped";
+	if (n.kind === "failed" || n.kind === "timed-out") return n.kind;
+	return "answered";
+}
+/** The line for a failed source (01:13). The flood map after two tries says so (06:8.2). */
+function failLine(source, res, scope, others) {
+	if (source === "flood" && res.retried) return others ? `${FLOOD_TWICE} ${OTHERS_BELOW}` : FLOOD_TWICE;
+	return messageFor(source, res.kind, scope, others);
+}
+function eventMessage(source, r, scope) {
+	if (r.state === "failed") return failLine(source, r, scope, false);
+	if (r.state === "skipped") return r.message;
+}
+/** A source that failed in the previous bundle and is not asked again: the same failure, read back from its line. */
+function failedFrom(source, line) {
+	const kind = line.startsWith(MESSAGES[source].timeout) ? "timeout" : "error";
+	return source === "flood" && line.startsWith("The FEMA flood map did not answer, twice.") ? {
+		state: "failed",
+		kind,
+		message: "",
+		retried: true
+	} : {
+		state: "failed",
+		kind,
+		message: ""
+	};
+}
 function createRecordsService(deps) {
 	const cache = deps.cache ?? new MemoryCache(deps.clock);
 	const now = () => new Date(deps.clock.now()).toISOString();
@@ -1766,7 +1928,7 @@ function createRecordsService(deps) {
 		};
 		return { state: "pending" };
 	}
-	async function lookup(rawAddress) {
+	async function lookup(rawAddress, options = {}) {
 		const address = cleanAddress(rawAddress);
 		if (address === "" || address.length > 200) return {
 			state: "refused",
@@ -1785,60 +1947,194 @@ function createRecordsService(deps) {
 			state: "refused",
 			message: messageFor("geocoder", "no data", "this area")
 		};
-		const place = geo.data.place;
+		return {
+			state: "bundle",
+			bundle: await readAll(geo.data.place, deadline, options.onProgress ? { onProgress: options.onProgress } : {})
+		};
+	}
+	/** 06:5.2: asks one source again for the place of `previous`, inside a new 9 second budget, and returns the merged bundle. */
+	async function retrySource(source, previous, options = {}) {
+		const deadline = deps.clock.now() + LOOKUP_BUDGET_MS;
+		return readAll(previous.place, deadline, {
+			prev: previous,
+			target: source,
+			...options.onProgress ? { onProgress: options.onProgress } : {}
+		});
+	}
+	/** Source 2 with its one retry (06:8.1). */
+	async function runFlood(x, y, budget) {
+		const t0 = deps.clock.now();
+		const got = await getWithBackoff(deps, floodUrl(x, y), budget, parseFlood);
+		const durationMs = deps.clock.now() - t0;
+		if (got.ok) {
+			deps.logger.log({
+				source: "flood",
+				kind: "answered",
+				status: got.status,
+				durationMs
+			});
+			return {
+				state: "answered",
+				data: got.value,
+				fetchedAt: now(),
+				link: floodUrl(x, y, "html")
+			};
+		}
+		deps.logger.log({
+			source: "flood",
+			kind: got.kind,
+			...got.status === void 0 ? {} : { status: got.status },
+			durationMs
+		});
+		return got.tries === 2 ? {
+			state: "failed",
+			kind: got.kind,
+			message: "",
+			retried: true
+		} : {
+			state: "failed",
+			kind: got.kind,
+			message: ""
+		};
+	}
+	/**
+	* Reads every record source for a place (01:11). In a lookup every source is asked. In a retry only `target` is
+	* asked; the others come from the cache, or, when they failed before and are not in the cache, stay failed.
+	*/
+	async function readAll(place, deadline, plan) {
 		const { x, y, tract, countyFips, state, zip5, housePart } = place;
 		const budget = {
 			perCallMs: SOURCE_BUDGET_MS,
 			deadline
 		};
+		const { prev, target } = plan;
+		const scope = place.scopeWord;
 		const skipped = (message) => Promise.resolve({
 			state: "skipped",
 			message
 		});
-		const claimsStart = zip5 === null ? null : startClaims(zip5);
-		const waterP = cached(deps, cache, MemoryCache.key("water", String(x), String(y)), "water", () => run(deps, "water", waterUrl(x, y), waterUrl(x, y, "html"), budget, parseWater));
-		const nearbyP = waterP.then((w) => readNearby(w, x, y, budget));
-		const [flood, nri, disasters, nylsl, water, radon, nearby] = await Promise.all([
-			cached(deps, cache, MemoryCache.key("flood", String(x), String(y)), "flood", () => run(deps, "flood", floodUrl(x, y), floodUrl(x, y, "html"), budget, parseFlood)),
-			cached(deps, cache, MemoryCache.key("nri", tract), "nri", () => run(deps, "nri", nriUrl(tract), nriUrl(tract, "html"), budget, parseNri, { tract })),
-			state === "09" ? skipped(CONNECTICUT_DISASTERS) : cached(deps, cache, MemoryCache.key("disasters", countyFips), "disasters", async () => {
-				const start = deps.clock.now();
-				const got = await readPages(deps, budget, (skip) => disastersUrl(state, countyFips, skip), parseDisasterPage);
-				const durationMs = deps.clock.now() - start;
+		const raw = {
+			flood: PENDING,
+			nri: PENDING,
+			disasters: PENDING,
+			nylsl: PENDING,
+			water: PENDING,
+			radon: PENDING
+		};
+		let nearbyNow = prev?.nearby ?? NOT_COVERED;
+		let claimsNow = prev?.claims ?? { state: "pending" };
+		const tell = (source, st, message) => {
+			const cb = plan.onProgress;
+			if (!cb || target !== void 0 && source !== target) return;
+			const e = {
+				source,
+				state: st,
+				...message ? { message } : {},
+				...st === "asking" ? {} : { partial: assemble(place, { ...raw }, claimsNow, nearbyNow, silentLogger) }
+			};
+			try {
+				cb(e);
+			} catch {}
+		};
+		const track = (source, p) => {
+			tell(source, "asking");
+			return p.then((r) => {
+				raw[source] = r;
+				tell(source, finalState(r), eventMessage(source, r, scope));
+				return r;
+			});
+		};
+		const reuse = (source, key, call) => {
+			if (!prev || source === target) return cached(deps, cache, key, source, call);
+			const hit = cache.get(key);
+			if (hit) {
 				deps.logger.log({
-					source: "disasters",
-					kind: got.ok ? "answered" : got.kind,
-					durationMs,
-					countyFips
+					source,
+					kind: "cache-hit"
 				});
-				return got.ok ? {
-					state: "answered",
-					data: got.value,
-					fetchedAt: now(),
-					link: disastersLink(state, countyFips)
-				} : {
-					state: "failed",
-					kind: got.kind,
-					message: ""
+				return Promise.resolve(hit.value);
+			}
+			const row = prev.checked.find((c) => c.source === source);
+			if (row?.result === "failed") return Promise.resolve(failedFrom(source, row.line));
+			return cached(deps, cache, key, source, call);
+		};
+		const claimsStart = prev || zip5 === null ? null : startClaims(zip5);
+		const floodP = track("flood", reuse("flood", MemoryCache.key("flood", String(x), String(y)), () => runFlood(x, y, budget)));
+		const nriP = track("nri", reuse("nri", MemoryCache.key("nri", tract), () => run(deps, "nri", nriUrl(tract), nriUrl(tract, "html"), budget, parseNri, { tract })));
+		const disastersP = track("disasters", state === "09" ? skipped(CONNECTICUT_DISASTERS) : reuse("disasters", MemoryCache.key("disasters", countyFips), async () => {
+			const start = deps.clock.now();
+			const got = await readPages(deps, budget, (skip) => disastersUrl(state, countyFips, skip), parseDisasterPage);
+			const durationMs = deps.clock.now() - start;
+			deps.logger.log({
+				source: "disasters",
+				kind: got.ok ? "answered" : got.kind,
+				durationMs,
+				countyFips
+			});
+			return got.ok ? {
+				state: "answered",
+				data: got.value,
+				fetchedAt: now(),
+				link: disastersLink(state, countyFips)
+			} : {
+				state: "failed",
+				kind: got.kind,
+				message: ""
+			};
+		}));
+		const nylslP = track("nylsl", state !== "36" ? skipped(NYLSL_OUTSIDE_NY) : zip5 === null ? skipped(NO_ZIP) : reuse("nylsl", MemoryCache.key("nylsl", housePart, zip5), async () => {
+			const [rows, meta] = await Promise.all([run(deps, "nylsl", nylslUrl(housePart, zip5), NYLSL_DATASET, budget, (j) => parseNylsl(j, housePart, zip5)), getParsed(deps, NYLSL_METADATA, budget, parseNylslMetadata)]);
+			if (rows.state !== "answered") return rows;
+			return {
+				...rows,
+				data: {
+					rows: rows.data,
+					updated: meta.ok ? meta.value : NYLSL_FALLBACK_UPDATED
+				}
+			};
+		}));
+		const waterP = track("water", reuse("water", MemoryCache.key("water", String(x), String(y)), () => run(deps, "water", waterUrl(x, y), waterUrl(x, y, "html"), budget, parseWater)));
+		const radonP = track("radon", reuse("radon", MemoryCache.key("radon", String(x), String(y)), () => run(deps, "radon", radonUrl(x, y), radonUrl(x, y, "html"), budget, parseRadon)));
+		const nearbyP = prev && target !== "nearby" && target !== "water" ? Promise.resolve(prev.nearby) : waterP.then(async (w) => {
+			tell("nearby", "asking");
+			const n = await readNearby(w, x, y, budget);
+			nearbyNow = n;
+			tell("nearby", nearbyState(n), n.kind === "failed" || n.kind === "timed-out" ? nearbyCheckedLine(n) : void 0);
+			return n;
+		});
+		let claimsRetry = null;
+		if (!prev) {
+			tell("claims", "asking");
+			if (claimsStart === null) {
+				claimsNow = {
+					state: "skipped",
+					message: NO_ZIP
 				};
-			}),
-			state !== "36" ? skipped(NYLSL_OUTSIDE_NY) : zip5 === null ? skipped(NO_ZIP) : cached(deps, cache, MemoryCache.key("nylsl", housePart, zip5), "nylsl", async () => {
-				const [rows, meta] = await Promise.all([run(deps, "nylsl", nylslUrl(housePart, zip5), NYLSL_DATASET, budget, (j) => parseNylsl(j, housePart, zip5)), getParsed(deps, NYLSL_METADATA, budget, parseNylslMetadata)]);
-				if (rows.state !== "answered") return rows;
-				return {
-					...rows,
-					data: {
-						rows: rows.data,
-						updated: meta.ok ? meta.value : NYLSL_FALLBACK_UPDATED
-					}
-				};
-			}),
+				tell("claims", "skipped", NO_ZIP);
+			} else claimsStart.promise.then((r) => {
+				claimsNow = claimsFacts(r, place);
+				tell("claims", finalState(r), eventMessage("claims", r, scope));
+			});
+		} else if (target === "claims" && zip5 !== null) {
+			tell("claims", "asking");
+			claimsRetry = startClaims(zip5).promise.then((r) => {
+				claimsNow = claimsFacts(r, place);
+				tell("claims", finalState(r), eventMessage("claims", r, scope));
+				return claimsNow;
+			});
+		}
+		const [flood, nri, disasters, nylsl, water, radon, nearby] = await Promise.all([
+			floodP,
+			nriP,
+			disastersP,
+			nylslP,
 			waterP,
-			cached(deps, cache, MemoryCache.key("radon", String(x), String(y)), "radon", () => run(deps, "radon", radonUrl(x, y), radonUrl(x, y, "html"), budget, parseRadon)),
+			radonP,
 			nearbyP
 		]);
 		let claims;
-		if (claimsStart === null) claims = {
+		if (prev) claims = claimsRetry ? await claimsRetry : prev.claims;
+		else if (claimsStart === null) claims = {
 			state: "skipped",
 			message: NO_ZIP
 		};
@@ -1850,17 +2146,14 @@ function createRecordsService(deps) {
 				kind: "pending"
 			});
 		}
-		return {
-			state: "bundle",
-			bundle: assemble(place, {
-				flood,
-				nri,
-				disasters,
-				nylsl,
-				water,
-				radon
-			}, claims, nearby)
-		};
+		return assemble(place, {
+			flood,
+			nri,
+			disasters,
+			nylsl,
+			water,
+			radon
+		}, claims, nearby, deps.logger);
 	}
 	/** Source 9: counts only, for the first covered PWSID the water system names (06:2.1, 06:2.2, 06:2.7). */
 	async function readNearby(water, x, y, budget) {
@@ -1912,7 +2205,8 @@ function createRecordsService(deps) {
 		cache.set(key, r, deps.clock.now());
 		return r;
 	}
-	function assemble(place, r, claims, nearby) {
+	/** Builds the bundle from the results. Pure apart from the logger, so the progress events can build partial bundles with a silent one. */
+	function assemble(place, r, claims, nearby, logger) {
 		const findings = [];
 		const quietRooms = [];
 		const letterFacts = [];
@@ -1921,11 +2215,11 @@ function createRecordsService(deps) {
 		let floodInsuranceStatement = false;
 		const scope = place.scopeWord;
 		const ctx = (res, version) => version === void 0 ? {
-			logger: deps.logger,
+			logger,
 			fetchedAt: res.fetchedAt,
 			link: res.link
 		} : {
-			logger: deps.logger,
+			logger,
 			fetchedAt: res.fetchedAt,
 			link: res.link,
 			version
@@ -1937,8 +2231,7 @@ function createRecordsService(deps) {
 		const answeredCount = SOURCE_ORDER.filter((s) => results[s].state === "answered").length;
 		const fail = (source, res) => {
 			if (res.state === "failed") {
-				const others = answeredCount > 0;
-				const m = messageFor(source, res.kind, scope, others);
+				const m = failLine(source, res, scope, answeredCount > 0);
 				messages.push(m);
 				checked.push({
 					source,
@@ -2030,7 +2323,7 @@ function createRecordsService(deps) {
 			});
 		}
 		if (serviceLineFinding && !waterKnown) letterFacts.push(waterUnknown(locality, {
-			logger: deps.logger,
+			logger,
 			fetchedAt: serviceLineFinding.fetchedAt,
 			link: serviceLineFinding.link
 		}));
@@ -2077,7 +2370,8 @@ function createRecordsService(deps) {
 	}
 	return {
 		lookup,
-		claims: claimsFor
+		claims: claimsFor,
+		retrySource
 	};
 }
 /** The value of a promise if it has already settled, without waiting for anything else. */
@@ -2086,60 +2380,6 @@ async function settledNow(p) {
 	const r = await Promise.race([p, Promise.resolve(marker)]);
 	return r === marker ? void 0 : r;
 }
-// packages/records/src/http.ts
-const USER_AGENT = "what-haunts-this-house/0.1 (+https://github.com/usv240/what-haunts-this-house)";
-const realClock = {
-	now: () => Date.now(),
-	sleep(ms, signal) {
-		if (signal?.aborted) return Promise.reject(abortError());
-		if (ms <= 0) return Promise.resolve();
-		return new Promise((resolve, reject) => {
-			const t = setTimeout(resolve, ms);
-			signal?.addEventListener("abort", () => {
-				clearTimeout(t);
-				reject(abortError());
-			}, { once: true });
-		});
-	}
-};
-/**
-* GET with `fetch`. The server version sends the descriptive User-Agent (01:11.7). The browser version passes
-* `userAgent: null`, because a browser cannot set it, and sends no credentials and no referrer (01:18.3).
-* An error never holds the URL (01:16.3).
-*/
-function fetchHttpClient(options = { userAgent: USER_AGENT }) {
-	return { async get(url, init) {
-		const f = options.fetchImpl ?? globalThis.fetch;
-		let res;
-		try {
-			res = await f(url, {
-				method: "GET",
-				signal: init.signal,
-				credentials: "omit",
-				referrerPolicy: "no-referrer",
-				headers: options.userAgent === null ? { Accept: "application/json" } : {
-					Accept: "application/json",
-					"User-Agent": options.userAgent
-				}
-			});
-		} catch (e) {
-			if (init.signal.aborted) throw abortError();
-			throw new NetworkError();
-		}
-		let json;
-		try {
-			json = await res.json();
-		} catch {
-			if (init.signal.aborted) throw abortError();
-			throw new NetworkError();
-		}
-		return {
-			status: res.status,
-			json
-		};
-	} };
-}
-const silentLogger = { log() {} };
 [
 	"You write for a page about public records for a US address.",
 	"For each item, write one calm, plain sentence in everyday English that states what its record says, for someone about to buy or rent a home.",

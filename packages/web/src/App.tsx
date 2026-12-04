@@ -2,13 +2,17 @@
 // The page (spec 02 requirements 1 to 8, spec 03 requirement 4).
 import {
   type Finding,
+  FLOOD_VIEWER_LABEL,
+  FLOOD_VIEWER_LINK,
   loadClaimsForLetter,
+  type ProgressEvent,
+  type ProgressSource,
   realClock,
   type RecordBundle,
   type RecordsResponse,
 } from '@what-haunts/records';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { liveClient, MODE } from './clients.ts';
+import { liveClient, MODE, type RecordsClient } from './clients.ts';
 import { LCRR_LABEL, LCRR_LINE, LCRR_LINK, NY_ONLY_FIRST_SCREEN, POPULATION_LINE, POPULATION_LINK, POPULATION_LINK_LABEL } from './explain.ts';
 import { HEADLINE } from './headline.ts';
 import { EmptyHouse, FloodNoteText, House } from './House.tsx';
@@ -31,7 +35,22 @@ import {
   PAGE_LINE,
   PERSONAL_LINE,
 } from './opening.ts';
-import { runSample, SAMPLES, type Sample } from './samples.ts';
+import {
+  applyRow,
+  canRetry,
+  completeLine,
+  failedRows,
+  lineFor,
+  LOOKUP_START,
+  retryLabel,
+  ROW_WORDS,
+  SAMPLE_START,
+  say,
+  SOURCE_NAMES,
+  startRows,
+  type StatusRow,
+} from './progress.ts';
+import { runSample, sampleService, SAMPLES, type Sample, stagedMs } from './samples.ts';
 import { type PanelItem, SourcePanel } from './SourcePanel.tsx';
 import { browserStorage, nextTheme, readTheme, type Theme, themeLabel, writeTheme } from './theme.ts';
 import { T } from './Toggletip.tsx';
@@ -40,7 +59,8 @@ import { fetchWords, markPanel, MODEL_MARK, modelWrote, SERVER_URL, shownLine, w
 
 export type Phase =
   | { kind: 'idle' }
-  | { kind: 'loading'; label: string }
+  /** 06:5.2: one status row per source, and the bundle built from the sources that have answered so far. */
+  | { kind: 'loading'; label: string; sampleNote: string | null; rows: StatusRow[]; partial: RecordBundle | null }
   | { kind: 'refused'; message: string }
   | { kind: 'shown'; bundle: RecordBundle; sampleNote: string | null };
 
@@ -64,6 +84,9 @@ export function App({
   initialWords?: Record<string, string>;
 }): React.JSX.Element {
   const [phase, setPhase] = useState<Phase>(initial);
+  // 06:5.5: what the polite live region has said in this lookup, each line once.
+  const [said, setSaid] = useState<string[]>(initial.kind === 'loading' ? [initial.label] : []);
+  const [retrying, setRetrying] = useState<ProgressSource | null>(null);
   const [theme, setTheme] = useState<Theme | null>(null);
   const [address, setAddress] = useState('');
   const [panelKey, setPanelKey] = useState<string | null>(null);
@@ -72,6 +95,10 @@ export function App({
   const askAt = wordsUrl(mode, serverUrl);
   const run = useRef(0);
   const resultsRef = useRef<HTMLHeadingElement>(null);
+  /** The client of the current lookup: the live one, or the sample's recorded replies. */
+  const active = useRef<RecordsClient | null>(null);
+  /** A retry pressed while the lookup still runs: asked as soon as the bundle arrives. */
+  const queued = useRef<ProgressSource | null>(null);
 
   // 06:4.6: light on a first visit; the stored choice is read after the page loads, so the server markup stays light.
   useEffect(() => {
@@ -87,6 +114,34 @@ export function App({
     writeTheme(browserStorage(), t);
   };
 
+  /** 06:5.1 to 06:5.5: one event lights its room, moves its row and says its step once. */
+  const onEvent = useCallback((id: number, e: ProgressEvent): void => {
+    if (id !== run.current) return;
+    setPhase((p) => (p.kind === 'loading' ? { ...p, rows: applyRow(p.rows, e), partial: e.partial ?? p.partial } : p));
+    const line = lineFor(e);
+    if (line !== null) setSaid((s) => say(s, line));
+  }, []);
+
+  /** 06:5.2: asks one failed source again and shows the merged bundle. */
+  const askAgain = useCallback((b: RecordBundle, source: ProgressSource, id: number): void => {
+    const client = active.current ?? liveClient();
+    const name = SOURCE_NAMES[source];
+    setRetrying(source);
+    setSaid((s) => say(s, `Asking ${name.replace(/^The /, 'the ')} again.`));
+    client.retrySource(source, b).then(
+      (nb) => {
+        if (id !== run.current) return;
+        setPhase((p) => (p.kind === 'shown' ? { ...p, bundle: nb } : p));
+        setRetrying(null);
+        const row = nb.checked.find((c) => c.source === source);
+        setSaid((s) => say(s, row && row.result !== 'failed' ? `${name} answered when asked again.` : `${name} still did not answer.`));
+      },
+      () => {
+        if (id === run.current) setRetrying(null);
+      },
+    );
+  }, []);
+
   const show = useCallback(
     (r: RecordsResponse, sampleNote: string | null, id: number, live: boolean): void => {
       if (id !== run.current) return;
@@ -95,12 +150,19 @@ export function App({
         return;
       }
       setPhase({ kind: 'shown', bundle: r.bundle, sampleNote });
+      setSaid((s) => say(s, completeLine(r.bundle)));
       setWords({});
       setWordsTried(false);
       requestAnimationFrame(() => resultsRef.current?.focus());
+      const again = queued.current;
+      queued.current = null;
+      if (again !== null) {
+        if (r.bundle.checked.some((c) => c.source === again && c.result === 'failed')) askAgain(r.bundle, again, id);
+        else setRetrying(null);
+      }
       const zip5 = r.bundle.place.zip5;
       if (live && r.bundle.claims.state === 'pending' && zip5) {
-        const client = liveClient();
+        const client = active.current ?? liveClient();
         loadClaimsForLetter((z) => client.claims(z), realClock, zip5).then((claims) => {
           if (id !== run.current) return;
           setPhase((p) => (p.kind === 'shown' ? { ...p, bundle: withClaims(p.bundle, claims) } : p));
@@ -114,30 +176,60 @@ export function App({
         });
       }
     },
-    [askAt],
+    [askAt, askAgain],
   );
+
+  const begin = (label: string, sampleNote: string | null): number => {
+    const id = ++run.current;
+    queued.current = null;
+    setRetrying(null);
+    setPanelKey(null);
+    setPhase({ kind: 'loading', label, sampleNote, rows: startRows(), partial: null });
+    setSaid([label]);
+    return id;
+  };
 
   const lookUp = (e: React.FormEvent): void => {
     e.preventDefault();
-    const id = ++run.current;
-    setPhase({ kind: 'loading', label: 'Reading the public records. This takes up to ten seconds.' });
-    liveClient()
-      .lookup(address)
-      .then(
-        (r) => show(r, null, id, true),
-        () => show({ state: 'refused', message: 'The records could not be read. Please try again.' }, null, id, true),
-      );
+    const id = begin(LOOKUP_START, null);
+    const client = liveClient();
+    active.current = client;
+    // The server version sends no progress, so its rows go from reading to final when the bundle arrives.
+    client.lookup(address, { onProgress: (ev) => onEvent(id, ev) }).then(
+      (r) => show(r, null, id, true),
+      () => show({ state: 'refused', message: 'The records could not be read. Please try again.' }, null, id, true),
+    );
   };
 
   const sample = (s: Sample): void => {
-    const id = ++run.current;
     setAddress('');
-    setPhase({ kind: 'loading', label: 'Opening the sample.' });
-    runSample(s).then((r) => show(r, s.note, id, false));
+    const id = begin(SAMPLE_START, s.note);
+    // 06:5.3: the recorded replies come back one by one, so the house wakes up offline too.
+    const svc = sampleService(s, undefined, stagedMs(s));
+    active.current = svc;
+    runSample(s, undefined, { onProgress: (ev) => onEvent(id, ev) }, svc).then((r) => show(r, s.note, id, false));
+  };
+
+  const retry = (source: ProgressSource): void => {
+    if (retrying !== null) return;
+    if (phase.kind === 'loading') {
+      queued.current = source;
+      setRetrying(source);
+      return;
+    }
+    if (phase.kind === 'shown') askAgain(phase.bundle, source, run.current);
   };
 
   const bundle = phase.kind === 'shown' ? phase.bundle : null;
-  const vm = bundle ? viewModel(bundle) : null;
+  const partial = phase.kind === 'loading' ? phase.partial : null;
+  const vm = bundle ? viewModel(bundle) : partial ? viewModel(partial) : null;
+  const shownPlace = bundle?.place ?? partial?.place ?? null;
+  const rows: StatusRow[] =
+    phase.kind === 'loading'
+      ? phase.rows
+      : bundle
+        ? failedRows(bundle).map((r) => (r.source === retrying ? { ...r, state: 'reading', message: null } : r))
+        : [];
   const lineOf = (f: Finding): string => shownLine(words, f);
   const byModel = (f: Finding): boolean => modelWrote(words, f);
   const found = vm && panelKey && phase.kind === 'shown' ? panelFor(vm, panelKey, lineOf, phase.sampleNote) : null;
@@ -259,27 +351,40 @@ export function App({
           </section>
         </section>
 
+        {/* 06:5.5: the one polite live region. Each step is a new line, said once; only the first shows while reading. */}
         <div aria-live="polite" className="live">
-          {phase.kind === 'loading' ? <p className="loading">{phase.label}</p> : null}
+          {said.map((s, i) => (
+            <p key={i} className={i === 0 && phase.kind === 'loading' ? 'loading' : 'sr-only'}>
+              {s}
+            </p>
+          ))}
           {phase.kind === 'refused' ? <p className="refused">{phase.message}</p> : null}
         </div>
 
-        {vm && bundle && phase.kind === 'shown' ? (
-          <section className="results" aria-labelledby="results-h">
-            <h2 id="results-h" tabIndex={-1} ref={resultsRef}>
-              Records read for {bundle.place.matchedAddress}
-            </h2>
+        {rows.length > 0 ? <StatusList rows={rows} reading={phase.kind === 'loading'} retrying={retrying} onRetry={retry} /> : null}
+
+        {vm && shownPlace && (phase.kind === 'shown' || phase.kind === 'loading') ? (
+          <section className="results" aria-labelledby="results-h" data-complete={phase.kind === 'shown' ? 'true' : 'false'}>
+            {phase.kind === 'shown' ? (
+              <h2 id="results-h" tabIndex={-1} ref={resultsRef}>
+                Records read for {shownPlace.matchedAddress}
+              </h2>
+            ) : (
+              <h2 id="results-h">Reading the records for {shownPlace.matchedAddress}</h2>
+            )}
             {phase.sampleNote ? <p className="note sample-note">{phase.sampleNote}</p> : null}
             <p className="note">
               Ghosts stand for records rated high. Lit rooms were checked and are quiet. Each number on the drawing matches a numbered room card. Hazard ratings describe the <T term="census tract" />, from the{' '}
               <T term="National Risk Index" />. The <T term="flood zone" /> is read at the address point.
             </p>
-            <House vm={vm} onOpen={setPanelKey} />
+            <House vm={vm} onOpen={setPanelKey} onRetry={retry} retrying={retrying} />
             {vm.floodInsurance ? (
               <p className="flood-statement">
                 {vm.floodInsurance} <T term="special flood hazard area" />
               </p>
             ) : null}
+            {phase.kind === 'shown' && bundle ? (
+              <>
             {vm.quietHouse ? <p className="quiet-house">{vm.quietHouse}</p> : null}
 
             <h2>Ghosts</h2>
@@ -357,6 +462,8 @@ export function App({
             ) : null}
             <p className="note">{askAt === null ? TEMPLATE_NOTE_DIRECT : bundle.findings.some(byModel) ? MODEL_NOTE : wordsTried || phase.sampleNote ? TEMPLATE_NOTE : ''}</p>
             <Letter bundle={bundle} words={words} />
+              </>
+            ) : null}
           </section>
         ) : null}
 
@@ -381,5 +488,48 @@ export function App({
       </footer>
       <SourcePanel panel={panel} onClose={() => setPanelKey(null)} />
     </>
+  );
+}
+
+/** 06:5.2, 06:8.2: one row per source while reading; after the lookup, a row for each source that did not answer. */
+function StatusList({
+  rows,
+  reading,
+  retrying,
+  onRetry,
+}: {
+  rows: StatusRow[];
+  reading: boolean;
+  retrying: ProgressSource | null;
+  onRetry: (source: ProgressSource) => void;
+}): React.JSX.Element {
+  return (
+    <section className="status-list" aria-labelledby="status-h">
+      <h2 id="status-h">{reading ? 'The records, as they arrive' : 'Records that did not answer'}</h2>
+      <ul className="status-rows">
+        {rows.map((r) => (
+          <li key={r.source} className={`status-row ${r.state}`} data-source={r.source} data-state={r.state}>
+            <span className="row-name">{SOURCE_NAMES[r.source]}</span><span className="row-state">{ROW_WORDS[r.state]}</span>
+            {r.message ? <p className="row-reason">{r.message}</p> : null}
+            {canRetry(r) ? (
+              <>
+                <button type="button" className="btn retry" disabled={retrying !== null} onClick={() => onRetry(r.source)}>
+                  {retryLabel(r.source)}
+                </button>
+                {r.source === 'flood' ? (
+                  <p className="row-link">
+                    Look up the address point yourself on the{' '}
+                    <a href={FLOOD_VIEWER_LINK} target="_blank" rel="noopener noreferrer">
+                      {FLOOD_VIEWER_LABEL}
+                    </a>
+                    .
+                  </p>
+                ) : null}
+              </>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

@@ -24,6 +24,10 @@ export const CLAIMS_BUDGET_MS = 10_000;
 export const APP_CLAIMS_WAIT_MS = 12_000;
 /** 01:11.6, the least time left in a budget that allows one retry. */
 export const RETRY_MIN_REMAINING_MS = 1_500;
+/** 06:8.1, the wait before the one flood map retry. */
+export const FLOOD_RETRY_BACKOFF_MS = 600;
+/** 06:8.1, the least time left in the 9 second budget that allows the flood map retry. */
+export const FLOOD_RETRY_MIN_REMAINING_MS = 2_000;
 
 /** 01:12.1 */
 export const CACHE_TTL_MS = 24 * 60 * 60 * 1000;

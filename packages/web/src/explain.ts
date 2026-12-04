@@ -2,6 +2,8 @@
 import {
   cleanValue,
   COVERED_POPULATION,
+  FLOOD_VIEWER_LABEL,
+  FLOOD_VIEWER_LINK,
   nearbyLines,
   type Finding,
   formatCount,
@@ -47,6 +49,10 @@ export interface RoomNote {
   className?: string;
   lines: string[];
   links: NoteLink[];
+  /** The words before the links. "Sources:" when absent. */
+  lead?: string;
+  /** A source the visitor can ask again from this note (06:8.2). */
+  retry?: 'flood';
 }
 export interface FloodNote {
   why: string;
@@ -138,6 +144,20 @@ export function serviceLineNote(b: RecordBundle): RoomNote | null {
 }
 
 /** 06:2.3 to 06:2.7: the nearby counts in the basement card, never a ghost and never the address's own line (H10). */
+/** 06:8.2: when the flood map failed, the ground floor says so, with FEMA's own viewer and a retry button. Never blank. */
+export function floodFailedNote(b: RecordBundle): RoomNote | null {
+  const row = b.checked.find((c) => c.source === 'flood');
+  if (!row || row.result !== 'failed') return null;
+  return {
+    key: 'note:flood-failed',
+    className: 'failed',
+    lines: ['Flood zone: not read.', row.line],
+    lead: 'Look up the address point yourself on the',
+    links: [{ href: FLOOD_VIEWER_LINK as HttpsUrl, label: FLOOD_VIEWER_LABEL }],
+    retry: 'flood',
+  };
+}
+
 export function nearbyNote(b: RecordBundle): RoomNote | null {
   const r = b.nearby ?? { kind: 'not-covered' };
   if (r.kind === 'not-covered') return null;

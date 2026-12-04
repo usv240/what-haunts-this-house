@@ -2,7 +2,9 @@
 // 1440 px wide, in the day and night themes, with reduced motion set, on the first screen, after each sample and with a
 // source panel open. It fails when any piece of text, ghost button or room number overlaps another, when the page
 // scrolls sideways, when axe-core (colour contrast on) finds a violation, when a ghost is hidden, outside the drawing or
-// under 3:1 against it, or when anything animates with reduced motion set (02:7.5, 02:7.7).
+// under 3:1 against it, or when anything animates with reduced motion set (02:7.5, 02:7.7). Each sample plays the staged
+// reveal: at least 3 distinct house states and 7 status rows while the records arrive, and with reduced motion no
+// animation at any point (06:5.3, 06:5.4). A failed source row has no browser hook: the page tests cover it (06:8.2).
 //   node scripts/visual-check.ts                      serve packages/web/out (npm run build:pages first)
 //   node scripts/visual-check.ts --url <https url>    check a deployed copy instead
 //   node scripts/visual-check.ts --shots <dir>        also save one full-page PNG per width and state
@@ -263,6 +265,28 @@ const FIRST_SCREEN = String.raw`(() => {
   return out;
 })()`;
 
+/**
+ * Runs in the page before a sample opens (06:5.3, 06:5.4). Records each distinct drawing of the house while the
+ * records arrive, the status rows seen, and the most animations running at once.
+ */
+const RECORD = String.raw`(() => {
+  if (window.__reveal) return;
+  const rec = { states: [], rows: 0, running: 0, done: false };
+  window.__reveal = rec;
+  const tick = () => {
+    const r = document.querySelector('.results');
+    rec.rows = Math.max(rec.rows, document.querySelectorAll('.status-rows > li').length);
+    if (r && r.getAttribute('data-complete') === 'false') {
+      const h = r.querySelector('.house');
+      if (h && !rec.states.includes(h.innerHTML)) rec.states.push(h.innerHTML);
+    }
+    rec.running = Math.max(rec.running, document.getAnimations().filter((a) => a.playState === 'running').length);
+    if (r && r.getAttribute('data-complete') === 'true') { rec.done = true; return; }
+    setTimeout(tick, 20);
+  };
+  tick();
+})()`;
+
 const AXE_RUN = `axe.run(document, { resultTypes: ['violations'] }).then((r) => JSON.stringify(r.violations.map((v) => v.id + ' on ' + v.nodes.length + ': ' + v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(', '))))`;
 
 type Theme = 'day' | 'night';
@@ -294,7 +318,9 @@ async function main(): Promise<number> {
   };
   const motion = (value: 'reduce' | 'no-preference') => cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value }] });
   /** A fresh load, then the theme and the sample. Clicks before React hydrates do nothing, so each click repeats until it shows. */
-  const open = async (theme: Theme, s: number): Promise<string[]> => {
+  let reveal: { states: number; rows: number; running: number } | null = null;
+  const open = async (theme: Theme, s: number, midShot?: string): Promise<string[]> => {
+    reveal = null;
     // Each view starts as a first visit: no stored theme (06:4.6).
     await cdp.send('Storage.clearDataForOrigin', { origin: new URL(url!).origin, storageTypes: 'local_storage' });
     await cdp.send('Page.navigate', { url });
@@ -305,9 +331,22 @@ async function main(): Promise<number> {
     }
     const samples = (await evaluate(cdp, `[...document.querySelectorAll('.samples button')].map((b) => b.textContent)`)) as string[];
     if (s >= 0 && s < samples.length) {
-      const click = `(() => { if (document.querySelector('.room-card')) return true; document.querySelectorAll('.samples button')[${s}].click(); return false; })()`;
+      // 06:5.3: the sample plays the staged reveal; the recorder starts before the click.
+      const click = `(() => { ${RECORD}; if (document.querySelector('.status-list, .results')) return true; document.querySelectorAll('.samples button')[${s}].click(); return false; })()`;
       if (!(await until(cdp, click, 20_000))) throw new Error(`${samples[s]} did not open.`);
-      await sleep(400);
+      if (midShot) {
+        // One screenshot of the page while the records still arrive.
+        if (await until(cdp, `(window.__reveal?.states.length ?? 0) >= 2 && !!document.querySelector('.results[data-complete="false"]')`, 5_000)) {
+          await evaluate(cdp, `(document.querySelector('.status-list') ?? document.querySelector('.results')).scrollIntoView({ block: 'start' })`);
+          const shot = (await cdp.send('Page.captureScreenshot', { format: 'png' })) as { data: string };
+          writeFileSync(midShot, Buffer.from(shot.data, 'base64'));
+        }
+      }
+      if (!(await until(cdp, `!!document.querySelector('.results[data-complete="true"]') && window.__reveal?.done === true`, 20_000))) throw new Error(`${samples[s]} did not finish.`);
+      reveal = JSON.parse(String(await evaluate(cdp, `JSON.stringify({ states: window.__reveal.states.length, rows: window.__reveal.rows, running: window.__reveal.running })`))) as typeof reveal;
+      await evaluate(cdp, 'window.scrollTo(0, 0)');
+      // Each ghost's entrance is over by 240 ms plus 60 ms per ghost before it.
+      await sleep(900);
     }
     return samples;
   };
@@ -328,7 +367,20 @@ async function main(): Promise<number> {
         await cdp.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 600 });
         let samples: string[] = [];
         for (let s = -1; s < 0 || s < samples.length; s++) {
-          const listed = await open(theme, s);
+          const mid = shots && s === 0 && width !== 768 ? join(shots, `${theme}-${width}-sample-1-reading.png`) : undefined;
+          const listed = await open(theme, s, mid);
+          if (s >= 0) {
+            // 06:5.3, 06:5.4: at least 3 distinct house states while the records arrive, and nothing moves with reduced motion.
+            const rv = reveal as { states: number; rows: number; running: number } | null;
+            const p: string[] = [];
+            if (!rv) p.push('the staged reveal was not recorded');
+            else {
+              if (rv.states < 3) p.push(`only ${rv.states} house states were seen while the records arrived`);
+              if (rv.rows < 7) p.push(`only ${rv.rows} status rows were shown while the records arrived`);
+              if (rv.running > 0) p.push(`${rv.running} animations ran during the reveal with reduced motion set`);
+            }
+            report(`${theme}, ${width} px, ${samples[s] ?? s}, staged reveal: ${rv?.states ?? 0} house states while reading, ${rv?.rows ?? 0} status rows, at most ${rv?.running ?? 0} animations`, p);
+          }
           if (s < 0) samples = listed;
           const state = s < 0 ? 'first screen' : String(samples[s]);
           if (theme === 'night' && (await evaluate(cdp, `document.documentElement.classList.contains('night')`)) !== true) throw new Error('The night theme was lost.');
@@ -375,6 +427,8 @@ async function main(): Promise<number> {
     for (const theme of THEMES) {
       await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
       await open(theme, 0);
+      const rv = reveal as { states: number; running: number } | null;
+      report(`${theme}, 1440 px, first sample, motion allowed: the ghosts entered with ${rv?.running ?? 0} animations at most during the reveal`, rv && rv.running > 0 ? [] : ['no animation ran during the reveal with motion allowed']);
       const g = JSON.parse(String(await evaluate(cdp, GHOSTS))) as { ghosts: number; running: number };
       report(`${theme}, 1440 px, first sample, motion allowed: ${g.running} animations running`, g.ghosts > 0 && g.running === 0 ? ['no ghost moves with motion allowed'] : []);
     }

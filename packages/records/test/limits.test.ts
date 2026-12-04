@@ -14,6 +14,8 @@ const expected: ReadonlyArray<[string, string, number]> = [
   ['01:11.4', 'CLAIMS_BUDGET_MS', 10_000],
   ['01:10.12', 'APP_CLAIMS_WAIT_MS', 12_000],
   ['01:11.6', 'RETRY_MIN_REMAINING_MS', 1_500],
+  ['06:8.1', 'FLOOD_RETRY_BACKOFF_MS', 600],
+  ['06:8.1', 'FLOOD_RETRY_MIN_REMAINING_MS', 2_000],
   ['01:12.1', 'CACHE_TTL_MS', 24 * 60 * 60 * 1000],
   ['01:12.8', 'CACHE_MAX_ENTRIES', 500],
   ['01:1.2', 'MAX_ADDRESS_CHARS', 200],

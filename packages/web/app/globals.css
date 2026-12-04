@@ -744,6 +744,22 @@ path.room {
   animation: rise 4.5s ease-out infinite alternate;
 }
 
+/* 06:5.3: each ghost enters once, one by one, as its record arrives. It never runs on a key press or a focus. */
+@keyframes ghost-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.ghost.enter {
+  animation: ghost-enter 240ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: calc(var(--i) * 60ms);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -754,6 +770,11 @@ path.room {
   .ghost-svg {
     transform: none !important;
     opacity: 1 !important;
+  }
+  /* 06:5.4: each state shows still. */
+  .ghost.enter {
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -976,6 +997,53 @@ path.room {
 .status {
   margin-left: 8px;
   color: var(--muted);
+}
+
+/* 06:5.2: the status rows while the records arrive, and the rows of the sources that did not answer. */
+.status-list h2 {
+  font-size: 1.15rem;
+}
+.status-rows {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.status-row {
+  padding: 4px 10px;
+  border-left: 6px solid var(--line);
+  background: var(--panel);
+  border-radius: 8px;
+  font-size: 1rem;
+}
+/* A row with a reason takes the whole line, so the reason and its button read plainly. */
+.status-row:has(.row-reason) {
+  flex-basis: 100%;
+}
+.status-row.answered {
+  border-left-color: var(--lit-edge);
+}
+.status-row.failed,
+.status-row.timed-out {
+  border-left-color: var(--accent);
+}
+.row-name {
+  font-weight: 600;
+}
+.row-state {
+  color: var(--muted);
+}
+.row-state::before {
+  content: ': ';
+}
+.row-reason,
+.row-link {
+  margin: 4px 0;
+}
+.btn.retry {
+  margin-top: 6px;
 }
 
 .headline {

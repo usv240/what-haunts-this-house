@@ -13,6 +13,11 @@ export const CONNECTICUT_DISASTERS =
   "FEMA's disaster list uses Connecticut's former counties, which do not match the Census planning regions, so this record was not read.";
 /** 02:2.5, used only by the built-in samples. */
 export const NOT_RECORDED = 'This sample has no recording for this source.';
+/** 06:8.2: the flood map failed on both tries. "The other records are below." follows when another source answered. */
+export const FLOOD_TWICE = 'The FEMA flood map did not answer, twice.';
+/** 06:8.2: FEMA's own viewer, where the visitor can look the point up. */
+export const FLOOD_VIEWER_LINK = 'https://msc.fema.gov/portal/search';
+export const FLOOD_VIEWER_LABEL = 'FEMA Flood Map Service Center';
 
 export type MessageKind = FailureKind | 'no data';
 

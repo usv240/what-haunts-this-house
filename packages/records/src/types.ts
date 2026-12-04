@@ -38,7 +38,7 @@ export type FailureKind = 'timeout' | 'error';
 
 export type SourceResult<T> =
   | { state: 'answered'; data: T; fetchedAt: string; link: HttpsUrl }
-  | { state: 'failed'; kind: FailureKind; message: string }
+  | { state: 'failed'; kind: FailureKind; message: string; retried?: boolean }
   | { state: 'skipped'; message: string }
   /** Source 8 only (01:10.9). */
   | { state: 'pending' };

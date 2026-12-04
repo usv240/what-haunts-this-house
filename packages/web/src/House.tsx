@@ -1,8 +1,10 @@
 'use client';
 // The drawn house, its ghosts and its quiet rooms (spec 02 requirement 3, design section 5).
 import React from 'react';
+import type { ProgressSource } from '@what-haunts/records';
 import { floodChip } from './explain.ts';
 import { GhostForm } from './Ghost.tsx';
+import { retryLabel } from './progress.ts';
 import { HAZARD_ROOM, ROOM_LABELS, type Room, ROOMS } from './rooms.ts';
 import type { GhostView, QuietView, ViewModel } from './view.ts';
 
@@ -148,20 +150,33 @@ export function EmptyHouse({ line }: { line: string }): React.JSX.Element {
   );
 }
 
-export function House({ vm, onOpen }: { vm: ViewModel; onOpen: (key: string) => void }): React.JSX.Element {
+export function House({
+  vm,
+  onOpen,
+  onRetry,
+  retrying = null,
+}: {
+  vm: ViewModel;
+  onOpen: (key: string) => void;
+  /** 06:8.2: asks one failed source again. Absent: no retry button. */
+  onRetry?: (source: ProgressSource) => void;
+  retrying?: ProgressSource | null;
+}): React.JSX.Element {
   const nums = roomNumbers(vm);
   return (
     <div className="house-wrap">
       <div className="house" role="group" aria-label="The house. Each ghost is a record rated high. Press a ghost to see its record. The numbers on the drawing match the numbered room cards.">
         <Drawing vm={vm} />
-        {vm.ghosts.map((g) => {
+        {vm.ghosts.map((g, i) => {
           const pos = ghostPosition(g);
+          // 06:5.3: each ghost enters once, 60 ms after the one before it. Keyed by its record, so it never enters twice.
+          const style = { left: `${pos.left}%`, top: `${pos.top}%`, '--i': i } as React.CSSProperties;
           return (
             <button
-              key={g.key}
+              key={g.item.id}
               type="button"
-              className={`ghost ${g.motion}`}
-              style={{ left: `${pos.left}%`, top: `${pos.top}%` }}
+              className={`ghost enter ${g.motion}`}
+              style={style}
               aria-label={`${g.name}. ${g.item.line}`}
               onClick={() => onOpen(g.key)}
             >
@@ -210,7 +225,7 @@ export function House({ vm, onOpen }: { vm: ViewModel; onOpen: (key: string) => 
                     <p key={i}>{l}</p>
                   ))}
                   <p>
-                    Sources:{' '}
+                    {n.lead ?? 'Sources:'}{' '}
                     {n.links.map((k, i) => (
                       <React.Fragment key={k.href}>
                         {i > 0 ? ', ' : null}
@@ -221,6 +236,11 @@ export function House({ vm, onOpen }: { vm: ViewModel; onOpen: (key: string) => 
                     ))}
                     .
                   </p>
+                  {n.retry && onRetry ? (
+                    <button type="button" className="btn retry" disabled={retrying === n.retry} onClick={() => onRetry(n.retry!)}>
+                      {retryLabel(n.retry)}
+                    </button>
+                  ) : null}
                 </div>
               ))}
             </li>
