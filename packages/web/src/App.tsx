@@ -73,6 +73,9 @@ export type Phase =
   | { kind: 'refused'; message: string }
   | { kind: 'shown'; bundle: RecordBundle; sampleNote: string | null };
 
+/** Design sprint: one sentence in place of three numbered cards (craft-floor: no section numbers, no same-size cards). */
+export const NEW_HERE_LINE = 'Type an address or open a sample, press any ghost for its record and its public source, then copy or print the questions to ask before you sign.';
+
 export const PRIVACY_NOTE =
   'In this version your browser asks each public source directly. Each source sees what it is asked, such as the address or the point, and your network address. This page keeps no cookies and no logs. It stores one thing in this browser: your choice of the day or night theme.';
 export const PRIVACY_NOTE_SERVER =
@@ -386,11 +389,8 @@ export function App({
           </div>
           <section className="newhere" aria-labelledby="newhere-h">
             <h2 id="newhere-h">New here?</h2>
-            <ol>
-              <li>Type an address, or open a sample.</li>
-              <li>Open each ghost to see its record and the public source it came from.</li>
-              <li>Read the questions to ask before you sign, and copy or print them.</li>
-            </ol>
+            <p>{NEW_HERE_LINE}</p>
+
           </section>
         </section>
 

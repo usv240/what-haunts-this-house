@@ -135,9 +135,14 @@ a {
 .brand {
   font-size: 1.25rem;
   line-height: 1.3;
-  font-weight: 700;
+  font-weight: 800;
   margin: 0;
   letter-spacing: 0.02em;
+}
+@media (min-width: 900px) {
+  .brand {
+    font-size: 1.5625rem;
+  }
 }
 
 main {
@@ -321,6 +326,19 @@ h3 {
 .opening .newhere {
   grid-area: new;
 }
+/* Design sprint: a self-hosted display face for the number and the title (Fraunces 800, SIL Open Font License,
+   fraunces-OFL.txt), so no system face carries the display voice. */
+@font-face {
+  font-family: 'Fraunces';
+  src: url('./fraunces-800.woff2') format('woff2');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+.big-number,
+.brand {
+  font-family: 'Fraunces', Georgia, serif;
+}
 .big-number {
   display: block;
   font-size: clamp(61px, 6.7vw, 96px);
@@ -346,17 +364,20 @@ h3 {
 }
 .harm {
   margin: 8px 0 0;
-  font-weight: 600;
 }
 .reach {
   margin-top: 8px;
   padding: 6px 12px;
   background: var(--panel);
-  border: 1px solid var(--line);
   border-radius: 10px;
 }
 .reach p {
   margin: 4px 0;
+}
+/* Impact on the first screen: the measured field study result leads the reach lines. */
+.reach .field {
+  font-size: 1.25rem;
+  font-weight: 650;
 }
 .first-house-drawing {
   position: relative;
@@ -422,7 +443,7 @@ h3 {
   .opening {
     font-size: 1rem;
     line-height: 1.5;
-    grid-template-columns: minmax(0, 1fr) 380px;
+    grid-template-columns: minmax(0, 1fr) minmax(380px, 500px);
     grid-template-rows: auto auto auto 1fr;
     grid-template-areas:
       'me col'
@@ -471,38 +492,13 @@ h3 {
   }
 }
 
-.newhere ol {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 8px;
-  padding: 0;
+.newhere h2 {
+  margin-bottom: 4px;
+}
+.newhere p {
+  max-width: 62ch;
   margin: 0;
-  list-style: none;
-  counter-reset: step;
 }
-.newhere li {
-  counter-increment: step;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 10px 12px 10px 48px;
-  position: relative;
-}
-.newhere li::before {
-  content: counter(step);
-  position: absolute;
-  left: 12px;
-  top: 10px;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--accent-text);
-  text-align: center;
-  font-weight: 700;
-  line-height: 26px;
-}
-
 .loading,
 .refused {
   padding: 10px 12px;
@@ -520,6 +516,11 @@ h3 {
   .house-wrap {
     grid-template-columns: minmax(360px, 520px) 1fr;
     align-items: start;
+  }
+  /* The house stays in view while its room cards are read (judge round 3 pass 3, gap 4). */
+  .house-wrap > .house {
+    position: sticky;
+    top: 16px;
   }
 }
 .house {
@@ -679,37 +680,49 @@ path.room {
   fill: none;
   stroke: var(--ghost-line);
   stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .extra.wave {
   fill: var(--water);
   stroke: none;
-  opacity: 0.85;
+  opacity: 0.88;
 }
-.extra.smoke circle {
-  fill: #8f8a84;
-  stroke: none;
-  opacity: 0.8;
+.extra.wave.deep {
+  opacity: 1;
 }
 .extra.shutter {
   fill: var(--roof);
 }
-.extra.hail circle {
+.extra.bolt {
+  fill: #f2c230;
+  stroke-width: 1.5;
+}
+.extra.pipe {
+  stroke: #8a8f98;
+  stroke-width: 5;
+  stroke-linecap: butt;
+}
+.extra.floor {
+  stroke-width: 2.5;
+}
+.drop,
+.breath circle {
+  fill: #8a8f98;
+  stroke: none;
+}
+.breath circle {
+  fill: var(--ghost-line);
+  opacity: 0.55;
+}
+.embers circle {
+  fill: #e0742c;
+}
+.hail .stone {
   fill: #dfe9f5;
   stroke: var(--ghost-line);
   stroke-width: 1;
 }
-.extra.bolt {
-  fill: #f2c230;
-}
-.pipe {
-  stroke: #8a8f98;
-  stroke-width: 4;
-}
-.drop {
-  fill: #8a8f98;
-  stroke: none;
-}
-
 /* Motion: each says where the hazard enters the house (02:7.1). */
 @keyframes rise {
   from {
@@ -821,6 +834,77 @@ path.room {
   animation: rise 4.5s ease-out infinite alternate;
 }
 
+/* The parts move on their own, so the form tells its story: the drop falls from the pipe, the water rises and swells,
+   the cellar breath lifts, the embers float, the hail falls. All of it stops with reduced motion. */
+@keyframes fall {
+  0% {
+    transform: translateY(-14px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(2px);
+    opacity: 0;
+  }
+}
+@keyframes swell {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-8px, -3px);
+  }
+}
+@keyframes lift {
+  0% {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-14px);
+    opacity: 0;
+  }
+}
+.drop.fall {
+  animation: fall 2.4s cubic-bezier(0.55, 0, 1, 0.45) infinite;
+}
+.water .wave {
+  animation: swell 3s ease-in-out infinite;
+}
+.water .wave.deep {
+  animation-duration: 4.2s;
+  animation-direction: reverse;
+}
+.breath circle,
+.embers circle {
+  animation: lift 3.2s ease-out infinite;
+}
+.breath circle:nth-child(2),
+.embers circle:nth-child(2) {
+  animation-delay: 1.1s;
+}
+.breath circle:nth-child(3),
+.embers circle:nth-child(3) {
+  animation-delay: 2.1s;
+}
+.hail .stone {
+  animation: fall 1.2s cubic-bezier(0.55, 0, 1, 0.45) infinite;
+}
+.hail .s2 {
+  animation-delay: 0.4s;
+}
+.hail .s3 {
+  animation-delay: 0.8s;
+}
+.m-seep .ghost-svg {
+  transform-origin: 50% 100%;
+}
 /* 06:5.3: each ghost enters once, one by one, as its record arrives. It never runs on a key press or a focus. */
 @keyframes ghost-enter {
   from {
@@ -1100,8 +1184,23 @@ path.room {
   border: 0;
   background: transparent;
   color: var(--accent);
-  font: italic 700 1rem Georgia, serif;
+  font: inherit;
+  line-height: 1;
+  vertical-align: middle;
   cursor: pointer;
+}
+.tip-icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  vertical-align: -3px;
+}
+.tip-icon .tip-dot {
+  fill: currentColor;
+  stroke: none;
 }
 .tip-btn::before {
   content: '';

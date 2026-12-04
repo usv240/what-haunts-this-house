@@ -6,7 +6,7 @@ import { JSDOM } from 'jsdom';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { App, PRIVACY_NOTE, TEMPLATE_NOTE_DIRECT } from '../src/App.tsx';
+import { App, NEW_HERE_LINE, PRIVACY_NOTE, TEMPLATE_NOTE_DIRECT } from '../src/App.tsx';
 import { EPA_COUNT_CITE } from '../src/opening.ts';
 import { SAMPLES } from '../src/samples.ts';
 import { sampleBundle } from './helpers.ts';
@@ -42,7 +42,7 @@ describe('first screen', () => {
     expect(doc.querySelector('.big-number')?.textContent).toBe('4 million');
     expect(doc.body.textContent).toContain(EPA_COUNT_CITE);
     expect(doc.querySelector('label[for="address"]')?.textContent).toBe('US street address');
-    expect(doc.querySelectorAll('.newhere li')).toHaveLength(3);
+    expect(doc.querySelector('.newhere p')?.textContent).toBe(NEW_HERE_LINE);
     for (const s of SAMPLES) expect(doc.body.textContent).toContain(s.button);
     expect(doc.body.textContent).toContain(PRIVACY_NOTE);
     expect(render(null, 'server')).not.toContain(PRIVACY_NOTE);

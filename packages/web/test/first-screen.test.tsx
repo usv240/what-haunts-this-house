@@ -6,7 +6,7 @@ import { JSDOM } from 'jsdom';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { App, PRIVACY_NOTE, PRIVACY_NOTE_SERVER } from '../src/App.tsx';
+import { App, NEW_HERE_LINE, PRIVACY_NOTE, PRIVACY_NOTE_SERVER } from '../src/App.tsx';
 import { LCRR_LINE, LCRR_LINK, NY_ONLY_FIRST_SCREEN, POPULATION_LINE } from '../src/explain.ts';
 import {
   CDC_LINE,
@@ -182,14 +182,10 @@ describe('the house is the first screen (requirement 4)', () => {
     expect(new Set(ids2).size).toBe(ids2.length);
   });
 
-  it('06:4.2 the three New here steps sit beside the house at wide widths and under the form at narrow ones', () => {
+  it('06:4.2 (design sprint) the New here help is one sentence, not numbered cards, beside the house at wide widths and under the form at narrow ones', () => {
     const doc = page();
-    const steps = doc.querySelectorAll('.opening .newhere li');
-    expect([...steps].map((s) => s.textContent)).toEqual([
-      'Type an address, or open a sample.',
-      'Open each ghost to see its record and the public source it came from.',
-      'Read the questions to ask before you sign, and copy or print them.',
-    ]);
+    expect(doc.querySelectorAll('.opening .newhere li')).toHaveLength(0);
+    expect(doc.querySelector('.opening .newhere p')?.textContent).toBe(NEW_HERE_LINE);
     expect(before(doc.querySelector('form.lookup')!, doc.querySelector('.newhere')!)).toBe(true);
     // Narrow: one column, the form area before the steps. Wide: the steps in the left column, beside the house column.
     expect(css).toMatch(/\.opening\s*\{[^}]*grid-template-areas:[^;]*'act act'[^;]*'new new'/);

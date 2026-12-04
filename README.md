@@ -211,7 +211,9 @@ Direct dependencies:
 | rolldown | 1.2.19 | MIT | bundles the Lambda function |
 | @types/node, @types/react, @types/react-dom, @types/jsdom | 26.6.6, 19.3.3, 19.3.0, 30.0.0 | MIT | types |
 
-Their own dependencies are listed with licences in `package-lock.json`. No image, font or icon is downloaded: the house and ghosts are drawn in SVG and CSS, and the page uses system fonts.
+Their own dependencies are listed with licences in `package-lock.json`. No image or icon is downloaded: the house, the ghosts and the info icon are drawn in SVG and CSS.
+
+One font is bundled: Fraunces, weight 800, Latin subset, by the Fraunces Project Authors, under the SIL Open Font License 1.1 (packages/web/app/fraunces-OFL.txt). It sets only the title and the "4 million" number, and is served from this site, not from a font service. The rest of the page uses system fonts.
 
 Model: Claude Haiku 5.5 by Anthropic, through Amazon Bedrock, called only by the server version, under the AWS Service Terms and Anthropic's terms for Bedrock.
 

@@ -1,5 +1,5 @@
 'use client';
-// The "i" toggletip (spec 02 requirement 6).
+// The "i" toggletip (spec 02 requirement 6), drawn as an SVG info icon in the page's 2 px stroke (design sprint).
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { type Term, termPieces, TERMS } from './terms.ts';
 
@@ -25,7 +25,11 @@ export function Toggletip({ term }: { term: Term }): React.JSX.Element {
   return (
     <span className="tip" ref={wrap}>
       <button type="button" className="tip-btn" aria-label={`About ${term}`} aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
-        i
+        <svg className="tip-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+          <circle cx="10" cy="10" r="8.2" />
+          <path d="M10 9 V14.5" />
+          <circle className="tip-dot" cx="10" cy="5.9" r="1.2" />
+        </svg>
       </button>
       <span id={id} role="status" className={open ? 'tip-text open' : 'tip-text'}>
         {open ? TERMS[term] : ''}
