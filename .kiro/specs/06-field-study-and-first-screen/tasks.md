@@ -44,7 +44,7 @@ Built from requirements.md rev 0.1 and design.md rev 0.1. Working rules for ever
 - [x] 9. Records and the cloud review (requirements 11 and 12)
   - [x] 9.1 Spec 04 correction rows; README dates.
   - [x] 9.2 README judges path, power and MCP section, `docs/server-version.md`, cited claims; `mcp.json` path; `explain_ghost` plain words.
-- [ ] 10. The submission text (requirement 13), outside the repository.
+- [x] 10. The submission text (requirement 13), outside the repository.
 
 ## Notes
 
@@ -211,3 +211,21 @@ Subtasks 8.1 and 8.2, test first.
 - Left open: night card borders are 1.23:1 on a card, a little under the 1.3 aimed at; they are left soft because the cards also differ from the ground by their fill. The checked-sources table scrolls sideways inside itself at 390 px, as before. The top-level task 8 waits for this commit's ci run.
 - The ci run for 8c2b7f2, https://github.com/usv240/what-haunts-this-house/actions/runs/47308998989, failed in the visual check only: on the Linux runner the address field sat at 798 to 846 px of 844 at 390 px (06:4.4), 2 px out, after the brand moved to 20 px on the scale. Fix: the doorstep's top margin on a phone is 4 px in place of 12 (`app/globals.css`). Local rerun after a commit charge check (53,591,416 KB used of 66,117,932 KB) and `npm run build:pages`: "visual check ok", and the README screenshots and the Open Graph image were taken again. The pages run for 8c2b7f2 passed: https://github.com/usv240/what-haunts-this-house/actions/runs/47308998918.
 - The ci run for 9b6a8d4 passed, every step including `npm test` and the visual check: https://github.com/usv240/what-haunts-this-house/actions/runs/47309721883. Its pages run passed too: https://github.com/usv240/what-haunts-this-house/actions/runs/47309721871. They close the top-level task 8.
+
+### Task 10 (2026-12-04, Kiro CLI)
+
+Requirement 13. The two files outside the repository were updated, and a third was created. None of them is committed, by design: they live in the submission folder beside the repository.
+
+- The Devpost write-up: every Devpost field kept and rewritten to be current. It opens with the same cited figures as the page and the README, with a placeholder for the owner's own line. It describes the server version as live, adds the field study with its limits, and has a Kiro surfaces paragraph on the IDE, Kiro CLI 3.8.1 and the cloud session, with the command used and the sandbox's network failures. The internal sections are gone from it.
+- The demo script: one script, about 2:50, time-coded, with the same opening in its first 15 seconds. The second script that sat in the write-up is deleted.
+- The new notes file: the internal checks, the owner's open questions, the human-only fixes from the judge report, and every claim left out because it could not be verified.
+- Numbers used, each read on Dec 4, 2026:
+  - `npm run evidence:verify`: "evidence log ok: 89 entries".
+  - `npx vitest --run --no-file-parallelism --maxWorkers=1`, after a commit charge check (54,505,812 KB used of 66,117,932 KB): 53 files, 549 tests passed. The log of ci run 47310130323 shows the same counts.
+  - The latest green runs on main before this commit, on d45df00: ci https://github.com/usv240/what-haunts-this-house/actions/runs/47310130323 and pages https://github.com/usv240/what-haunts-this-house/actions/runs/47310130286.
+  - Properties: 55 distinct ids, P01.1 to P06.8, across the six design.md files, counted with the regex of `scripts/property-ids.test.ts`.
+  - The server version's records route answered the test address with HTTP 200 in 2,563 ms.
+  - The field study figures, copied from `docs/field-study.md`: 48 of 50 houses drawn, median 2.0 s, 90th percentile 5.5 s, the flood map 42 of 50 answered and 6 timed out.
+  - The opening figures, copied from `packages/web/src/opening.ts`: 4 million (EPA), the CDC line, 11.6 percent (Census), and 1,920 to 5,400 US dollars, median 3,273 (EPA).
+- Each file was searched for "381", "not deployed", "47065136864", "Imagine you", em and en dashes, other Unicode dashes and "!". The last search found no hit.
+- Only this file changed in the repository. No fixture changed.
