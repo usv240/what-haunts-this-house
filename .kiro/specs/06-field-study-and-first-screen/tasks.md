@@ -38,7 +38,7 @@ Built from requirements.md rev 0.1 and design.md rev 0.1. Working rules for ever
   - [x] 6.2 Red: P06.4 and 06:7.1 to 7.6. Green: `voice-check.ts`, the words route and prompt, the page, no model text in the letter. Redeploy the function and check it with the test address only.
 - [x] 7. The Pipe Test (requirement 9)
   - [x] 7.1 Red: P06.7 and 06:9.1 to 9.4. Green: the stepper, EPA's results, the letter line.
-- [-] 8. Polish and the browser checks (requirement 10)
+- [x] 8. Polish and the browser checks (requirement 10)
   - [x] 8.1 Palette, type scale, press feedback, hover gating, panel entrance.
   - [x] 8.2 The visual check at 390, 768 and 1440 px, light and night, for every changed state; baselines and README screenshots updated; axe at zero.
 - [x] 9. Records and the cloud review (requirements 11 and 12)
@@ -210,3 +210,4 @@ Subtasks 8.1 and 8.2, test first.
 - Final run, `npx vitest --run --no-file-parallelism --maxWorkers=1 packages/web/test scripts`: 27 files, 190 tests passed. `npm run typecheck` passed. No fixture changed. packages/mcp does not import the web package, so its bundle is unchanged.
 - Left open: night card borders are 1.23:1 on a card, a little under the 1.3 aimed at; they are left soft because the cards also differ from the ground by their fill. The checked-sources table scrolls sideways inside itself at 390 px, as before. The top-level task 8 waits for this commit's ci run.
 - The ci run for 8c2b7f2, https://github.com/usv240/what-haunts-this-house/actions/runs/47308998989, failed in the visual check only: on the Linux runner the address field sat at 798 to 846 px of 844 at 390 px (06:4.4), 2 px out, after the brand moved to 20 px on the scale. Fix: the doorstep's top margin on a phone is 4 px in place of 12 (`app/globals.css`). Local rerun after a commit charge check (53,591,416 KB used of 66,117,932 KB) and `npm run build:pages`: "visual check ok", and the README screenshots and the Open Graph image were taken again. The pages run for 8c2b7f2 passed: https://github.com/usv240/what-haunts-this-house/actions/runs/47308998918.
+- The ci run for 9b6a8d4 passed, every step including `npm test` and the visual check: https://github.com/usv240/what-haunts-this-house/actions/runs/47309721883. Its pages run passed too: https://github.com/usv240/what-haunts-this-house/actions/runs/47309721871. They close the top-level task 8.
