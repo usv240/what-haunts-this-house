@@ -128,6 +128,31 @@ describe('explain_ghost', () => {
     expect((await callTool('explain_ghost', { ghost: 'Nobody' }, { svc })).isError).toBe(true);
     expect(svc.calls).toBe(0);
   });
+
+  it('06:12.4 accepts plain words such as radon, flood, lead and hurricane, and its error lists hazard codes and ghost names', async () => {
+    const svc = spy();
+    expect(explainGhost('radon')?.name).toBe('The Cellar Breath');
+    expect(explainGhost('Radon zone')?.name).toBe('The Cellar Breath');
+    expect(explainGhost('flood')?.name).toBe('The Floorboard Tide');
+    expect(explainGhost('flood zone')?.name).toBe('The Floorboard Tide');
+    expect(explainGhost('lead')?.name).toBe('The Pipe Keeper');
+    expect(explainGhost('lead service line')?.name).toBe('The Pipe Keeper');
+    expect(explainGhost('hurricane')?.name).toBe('The Shutter Puller');
+    expect(explainGhost('Hurricanes')?.name).toBe('The Shutter Puller');
+    expect(explainGhost('tornadoes')?.name).toBe('The Funnel in the Chimney');
+    expect(explainGhost('wildfire')?.name).toBe('The Smoke at the Eaves');
+    expect(explainGhost('inland flooding')?.name).toBe('The Rising Water');
+    const r = await callTool('explain_ghost', { ghost: 'Nobody' }, { svc });
+    expect(r.isError).toBe(true);
+    const msg = textOf(r);
+    for (const code of ['AVLN', 'CFLD', 'HRCN', 'IFLD', 'WNTW']) expect(msg).toContain(code);
+    for (const name of ['The Shutter Puller', 'The Pipe Keeper', 'The Cellar Breath', 'The Floorboard Tide', 'The Unnamed Pipe']) expect(msg).toContain(name);
+    expect(msg).toContain('radon');
+    const answered = await callTool('explain_ghost', { ghost: 'radon' }, { svc });
+    expect(answered.isError).toBeUndefined();
+    expect(JSON.parse(textOf(answered)).room).toBe('Basement and cellar');
+    expect(svc.calls).toBe(0);
+  });
 });
 
 describe('refusals', () => {

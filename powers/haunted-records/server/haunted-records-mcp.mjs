@@ -2631,13 +2631,13 @@ const TOOLS = [
 	},
 	{
 		name: "explain_ghost",
-		description: "Explains one ghost of What Haunts This House by its name or its National Risk Index hazard code: the record it comes from, the rating rule that makes it a ghost, its scope word, its room and its source link. No network call.",
+		description: "Explains one ghost of What Haunts This House by its name, its National Risk Index hazard code or a plain word such as radon, flood, lead or hurricane: the record it comes from, the rating rule that makes it a ghost, its scope word, its room and its source link. No network call.",
 		inputSchema: {
 			type: "object",
 			properties: { ghost: {
 				type: "string",
 				maxLength: 80,
-				description: "A ghost name such as \"The Shutter Puller\", or a hazard code such as HRCN."
+				description: "A ghost name such as \"The Shutter Puller\", a hazard code such as HRCN, or a plain word such as radon."
 			} },
 			required: ["ghost"],
 			additionalProperties: false
@@ -2742,17 +2742,59 @@ const SPECIAL_GHOSTS = {
 		link: FLOOD_BASE.replace(/\/query$/, "")
 	}
 };
-/** 05:2.5: no network call. */
+/** 06:12.4: plain words a person may use for a ghost that is not a National Risk Index hazard. */
+const PLAIN_WORDS = {
+	radon: "the cellar breath",
+	"radon zone": "the cellar breath",
+	flood: "the floorboard tide",
+	"flood zone": "the floorboard tide",
+	"flood hazard area": "the floorboard tide",
+	"special flood hazard area": "the floorboard tide",
+	lead: "the pipe keeper",
+	"lead pipe": "the pipe keeper",
+	"lead service line": "the pipe keeper",
+	"service line": "the pipe keeper",
+	galvanized: "the pipe keeper",
+	"unknown service line": "the unnamed pipe",
+	"unknown pipe": "the unnamed pipe"
+};
+/** The ghost names and hazard codes the tool accepts, for its error message. */
+const EXPLAIN_HELP = `No ghost has that name. Ghost names: ${[
+	"The Pipe Keeper",
+	"The Unnamed Pipe",
+	"The Cellar Breath",
+	"The Floorboard Tide",
+	...HAZARDS.map(([code]) => HAZARD_GHOST_NAMES[code])
+].join(", ")}. Hazard codes: ${HAZARDS.map(([code, hazard]) => `${code} (${hazard.toLowerCase()})`).join(", ")}. Plain words such as radon, flood, lead or hurricane work too.`;
+function titleCase(s) {
+	return s.replace(/\b\w/g, (c) => c.toUpperCase());
+}
+/** The query as typed, and with a plural ending taken off ("hurricanes", "tornadoes"). */
+function queryForms(ghost) {
+	const q = ghost.trim().toLowerCase().replace(/\s+/g, " ");
+	const forms = [q];
+	if (q.endsWith("es")) forms.push(q.slice(0, -2));
+	if (q.endsWith("s")) forms.push(q.slice(0, -1));
+	return forms;
+}
+/** 05:2.5: no network call. 06:12.4: plain words too. */
 function explainGhost(ghost) {
-	const q = ghost.trim().toLowerCase();
-	const special = SPECIAL_GHOSTS[q];
+	for (const form of queryForms(ghost)) {
+		const found = explainOne(form);
+		if (found) return found;
+	}
+	return null;
+}
+function explainOne(q) {
+	const key = PLAIN_WORDS[q] ?? q;
+	const special = SPECIAL_GHOSTS[key];
 	if (special) return {
-		name: ghost.trim().replace(/\b\w/g, (c) => c.toUpperCase()),
+		name: titleCase(key),
 		...special
 	};
 	for (const [code, hazard] of HAZARDS) {
 		const name = HAZARD_GHOST_NAMES[code];
-		if (q === code.toLowerCase() || q === name.toLowerCase()) return {
+		if (q === code.toLowerCase() || q === name.toLowerCase() || q === hazard.toLowerCase()) return {
 			name,
 			record: `The FEMA National Risk Index (December 2025) rating for ${hazard.toLowerCase()} (${code}_RISKR) for the census tract.`,
 			ratingRule: "A ghost when the tract is rated \"Very High\" or \"Relatively High\". Every other rating is a quiet room.",
@@ -2797,7 +2839,7 @@ async function callTool(name, args, deps) {
 		}
 		case "explain_ghost": {
 			const e = explainGhost(a.ghost);
-			return guard(e ? text(e) : text("No ghost has that name. Ghost names include The Shutter Puller, The Pipe Keeper, The Cellar Breath and The Floorboard Tide, or use a hazard code such as HRCN.", true));
+			return guard(e ? text(e) : text(EXPLAIN_HELP, true));
 		}
 	}
 }
