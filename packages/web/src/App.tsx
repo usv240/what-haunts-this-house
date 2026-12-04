@@ -390,7 +390,18 @@ export function App({
           <section className="newhere" aria-labelledby="newhere-h">
             <h2 id="newhere-h">New here?</h2>
             <p>{NEW_HERE_LINE}</p>
-
+          </section>
+          {/* Design sprint: the New York number sits on the first screen, beside the house, once. */}
+          <section className="headline" aria-labelledby="headline-h">
+            <h2 id="headline-h">One number from the New York inventory</h2>
+            <p>{HEADLINE.line}</p>
+            <p className="small">
+              Source:{' '}
+              <a href={HEADLINE.link} target="_blank" rel="noopener noreferrer">
+                New York State Lead Service Line Inventory
+              </a>
+              , {HEADLINE.asOf}.
+            </p>
           </section>
         </section>
 
@@ -532,17 +543,6 @@ export function App({
           </section>
         ) : null}
 
-        <section className="headline" aria-labelledby="headline-h">
-          <h2 id="headline-h">One number from the New York inventory</h2>
-          <p>{HEADLINE.line}</p>
-          <p className="small">
-            Source:{' '}
-            <a href={HEADLINE.link} target="_blank" rel="noopener noreferrer">
-              New York State Lead Service Line Inventory
-            </a>
-            , {HEADLINE.asOf}.
-          </p>
-        </section>
       </main>
       <footer className="foot">
         <p>

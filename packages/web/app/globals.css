@@ -236,7 +236,7 @@ h3 {
   gap: 8px;
 }
 .lookup input {
-  flex: 1 1 260px;
+  flex: 1 1 100%;
   min-height: 48px;
   padding: 8px 12px;
   font: inherit;
@@ -279,7 +279,8 @@ h3 {
     'why why'
     'act act'
     'reach reach'
-    'new new';
+    'new new'
+    'ny ny';
   column-gap: 12px;
   align-items: start;
 }
@@ -325,6 +326,10 @@ h3 {
 }
 .opening .newhere {
   grid-area: new;
+}
+.opening .headline {
+  grid-area: ny;
+  margin-top: 20px;
 }
 /* Design sprint: a self-hosted display face for the number and the title (Fraunces 800, SIL Open Font License,
    fraunces-OFL.txt), so no system face carries the display voice. */
@@ -376,7 +381,6 @@ h3 {
 }
 /* Impact on the first screen: the measured field study result leads the reach lines. */
 .reach .field {
-  font-size: 1.25rem;
   font-weight: 650;
 }
 .first-house-drawing {
@@ -444,7 +448,8 @@ h3 {
       'cite house'
       'why house'
       'act act'
-      'new new';
+      'new new'
+      'ny ny';
     column-gap: 24px;
   }
 }
@@ -454,12 +459,13 @@ h3 {
     font-size: 1rem;
     line-height: 1.5;
     grid-template-columns: minmax(0, 1fr) minmax(380px, 500px);
-    grid-template-rows: auto auto auto 1fr;
+    grid-template-rows: auto auto auto auto 1fr;
     grid-template-areas:
       'me col'
       'num col'
       'why col'
-      'new col';
+      'new col'
+      'ny col';
     column-gap: 48px;
   }
   .number-block {
