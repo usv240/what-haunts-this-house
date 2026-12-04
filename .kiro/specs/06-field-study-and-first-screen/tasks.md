@@ -41,7 +41,7 @@ Built from requirements.md rev 0.1 and design.md rev 0.1. Working rules for ever
 - [ ] 8. Polish and the browser checks (requirement 10)
   - [ ] 8.1 Palette, type scale, press feedback, hover gating, panel entrance.
   - [ ] 8.2 The visual check at 390, 768 and 1440 px, light and night, for every changed state; baselines and README screenshots updated; axe at zero.
-- [-] 9. Records and the cloud review (requirements 11 and 12)
+- [x] 9. Records and the cloud review (requirements 11 and 12)
   - [x] 9.1 Spec 04 correction rows; README dates.
   - [x] 9.2 README judges path, power and MCP section, `docs/server-version.md`, cited claims; `mcp.json` path; `explain_ghost` plain words.
 - [ ] 10. The submission text (requirement 13), outside the repository.
@@ -184,3 +184,4 @@ Closing earlier tasks: the top-level tasks 2, 3, 4 and 5 are closed by the green
 - Final run, `npx vitest --run --no-file-parallelism --maxWorkers=1 packages/mcp/test packages/records/test scripts`: 36 files, 434 tests passed. `npm run typecheck` passed. packages/web was not run here, because another agent is changing it.
 - Files: `packages/mcp/src/tools.ts`, `packages/mcp/test/tools.test.ts`, `powers/haunted-records/server/haunted-records-mcp.mjs`, `.kiro/specs/04-headline-and-deploy/requirements.md`, `design.md`, `tasks.md`, `docs/agent-runs/judge-audit-2026-12-04.md`, `README.md`, `docs/server-version.md` (new), this file. No fixture changed, so `node scripts/check-fixture.ts --all` was not needed. It was run anyway as `npm run check:fixtures`.
 - Left open: the README links `docs/screenshots/first-screen-1440.png`. The other agent's task 8.2 makes it, and that agent commits it. This task does not. Until that commit, the image is broken on GitHub. The top-level task 9 closes with a green ci run on the commit that holds these changes.
+- The ci run for deb0366 passed, every step including `npm test` and the visual check: https://github.com/usv240/what-haunts-this-house/actions/runs/47308259901. It closes the top-level task 9.
